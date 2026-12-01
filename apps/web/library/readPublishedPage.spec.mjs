@@ -25,7 +25,7 @@ import { readPublishedPage } from "./readPublishedPage";
 describe("readPublishedPage", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    process.env.ZEROSPIN_API_URL = "https://zerospin.qrk.localhost";
+    process.env.ZEROSPIN_SYSTEM_URL = "https://zerospin.qrk.localhost";
     process.env.ZEROSPIN_SECRET_KEY = "test-only-secret";
     mocks.executeServiceQuery.mockReturnValue(
       Effect.succeed({ siteId: "sit_one", userId: "usr_one", aggregateId: "user_123" }),

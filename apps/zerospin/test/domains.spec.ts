@@ -12,7 +12,7 @@ import { system } from "../src/system";
 const mocks = vi.hoisted(() => ({ query: vi.fn() }));
 vi.mock("cloudflare:workers", () => ({
   env: {
-    ZEROSPIN_API_URL: "https://zerospin.qrk.localhost",
+    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
     ZEROSPIN_SECRET_KEY: "test-only-secret",
   },
 }));

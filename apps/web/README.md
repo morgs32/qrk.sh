@@ -18,7 +18,7 @@ reads published snapshots and public Site settings from the registered User V1
 release. Site or Page unpublication makes the page unavailable once that
 release has materialized the command.
 
-Web's server requires `ZEROSPIN_API_URL` and `ZEROSPIN_SECRET_KEY` matching
+Web's server requires `ZEROSPIN_SYSTEM_URL` and `ZEROSPIN_SECRET_KEY` matching
 the local Zerospin service in its own ignored
 `.env.local`. Never use a `NEXT_PUBLIC_` prefix for this administrative key.
 Set `NEXT_PUBLIC_API_URL=https://api.qrk.localhost` in the same file for

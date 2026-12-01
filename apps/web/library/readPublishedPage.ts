@@ -39,7 +39,7 @@ export async function readPublishedPage(props: {
   }
   const pageSlug = path === undefined || path.length === 0 ? null : path.join("/");
   const secret = process.env.ZEROSPIN_SECRET_KEY;
-  const endpoint = process.env.ZEROSPIN_API_URL;
+  const endpoint = process.env.ZEROSPIN_SYSTEM_URL;
   if (!secret || !endpoint) throw new Error("The published-page System API is not configured");
 
   return Effect.runPromise(

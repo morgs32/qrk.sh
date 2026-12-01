@@ -194,7 +194,7 @@ port, and Zerospin runs on port 8788. API
 owns module RPCs, Clerk-authenticated uploads, and asset serving. See
 [API's README](apps/api/README.md) for bindings and private provider settings. Set
 `NEXT_PUBLIC_API_URL=https://api.qrk.localhost` and
-`NEXT_PUBLIC_ZEROSPIN_API_URL=https://zerospin.qrk.localhost` in
+`NEXT_PUBLIC_ZEROSPIN_SYSTEM_URL=https://zerospin.qrk.localhost` in
 `apps/app/.env.local`. Worker authorized-party settings use
 `https://app.qrk.localhost`, matching App's browser origin. New public
 asset URLs use `https://api.qrk.localhost/assets`.

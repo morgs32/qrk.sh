@@ -58,7 +58,7 @@ it.effect(
         aggregateId: "acct_drawer",
         nodeId: "node_drawer",
         sessionName: "userSession",
-        claims: { aggregateId: "acct_drawer", clerkUserId: "user_drawer" },
+        claims: { aggregateId: "acct_drawer", userId: "user_drawer", clerkUserId: "user_drawer" },
       };
       yield* harness.push({
         ...actor,

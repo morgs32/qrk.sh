@@ -32,7 +32,7 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
       aggregateId: "acct_stack",
       actorName: "web",
       actorVersion: 1,
-      claims: { aggregateId: "acct_stack", clerkUserId: "user_stack" },
+      claims: { aggregateId: "acct_stack", userId: "user_stack", clerkUserId: "user_stack" },
       nodeId: "node_stack",
       sessionName: "userSession",
     };

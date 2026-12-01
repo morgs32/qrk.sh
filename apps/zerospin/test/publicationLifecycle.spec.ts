@@ -14,12 +14,13 @@ vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
 });
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
+import type { QuerySelection } from "@zerospin/core/models/make/makeQueryDbVersion";
+import { scopeContractReadDb } from "@zerospin/core/contracts/make/makeContractReadDb";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
 import * as Effect from "effect/Effect";
 
 import { getReferencedAssetIds } from "../src/fresh/getReferencedAssetIds";
 import { system } from "../src/system";
-import { assetsV1 } from "../src/services/assets/assetsV1";
 
 it.effect("publishes, unpublishes, and republishes the current saved Page snapshot", () =>
   Effect.gen(function* () {
@@ -46,7 +47,11 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       aggregateId: owner.aggregateId,
       nodeId: "node_publication",
       sessionName: "userSession",
-      claims: { aggregateId: owner.aggregateId, clerkUserId: "user_publication" },
+      claims: {
+        aggregateId: owner.aggregateId,
+        userId: "user_publication",
+        clerkUserId: "user_publication",
+      },
     };
     yield* harness.push({
       ...actor,
@@ -77,6 +82,55 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       },
     });
     yield* harness.flush();
+    const selectors: Record<
+      string,
+      {
+        findFirst(options: object): QuerySelection<unknown>;
+        findMany(options: object): QuerySelection<unknown>;
+      }
+    > = db.query;
+    const readDb = scopeContractReadDb(
+      {
+        read: (model, options, first) => {
+          const table = selectors[model.modelName];
+          if (table === undefined) throw new Error("Missing test model " + model.modelName);
+          if (first) return harness.query(owner, table.findFirst(options)).pipe(Effect.orDie);
+          return harness.query(owner, table.findMany(options)).pipe(Effect.orDie);
+        },
+      },
+      release.models,
+    );
+    const fileId = "ast_publication";
+    const read = (viewer: string | null) =>
+      release.api.findReadableCreatorFile.execute(readDb, {
+        owner: "user_publication",
+        viewer,
+        fileId,
+      });
+    const uploadSite = (clerkUserId: string) =>
+      release.api.ownsUploadSite.execute(readDb, { owner: clerkUserId, siteId: "sit_publication" });
+    expect(yield* uploadSite("user_publication")).toBe(true);
+    expect(yield* uploadSite("other_user")).toBe(false);
+    expect(yield* read(null).pipe(Effect.flip)).toBe("file-not-found");
+    yield* harness.push({
+      kind: "system",
+      id: "cmd_register_publication_file",
+      commandName: "registerCreatorFile",
+      contractVersion: 1,
+      aggregateName: "user",
+      aggregateVersion: 1,
+      aggregateId: owner.aggregateId,
+      payload: {
+        fileId,
+        siteId: "sit_publication",
+        contentType: "image/png",
+        size: 120,
+        sha256: "a".repeat(64),
+      },
+    });
+    expect(yield* read("user_publication")).toEqual({ contentType: "image/png" });
+    expect(yield* read("other_user").pipe(Effect.flip)).toBe("file-forbidden");
+    expect(yield* read(null).pipe(Effect.flip)).toBe("file-forbidden");
     const image = {
       imageUrl: "ast_publication",
       altText: "Photo",
@@ -151,6 +205,8 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
         db.query.page.findFirst({ where: { id: { eq: "pag_publication" } } }),
       ),
     ).toMatchObject({ isPublished: true, publishedSnapshotId: "psn_first" });
+    expect(yield* read(null)).toEqual({ contentType: "image/png" });
+    expect(yield* read("other_user").pipe(Effect.flip)).toBe("file-forbidden");
     const firstPublishedAssets = db.query.pageSnapshot.findFirst({
       columns: { referencedAssetIds: true },
       where: {
@@ -181,7 +237,10 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       pushIndex: 7,
       commandName: "updateImageBrick",
       contractVersion: release.actors.web.contracts.updateImageBrick.version,
-      payload: { brickId: "brk_publication", state: { ...image, imageUrl: "https://example.com/new.png" } },
+      payload: {
+        brickId: "brk_publication",
+        state: { ...image, imageUrl: "https://example.com/new.png" },
+      },
     });
     yield* harness.push({
       ...actor,
@@ -234,17 +293,48 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       },
     });
     yield* harness.flush();
+    expect(yield* read(null).pipe(Effect.flip)).toBe("file-forbidden");
     expect(yield* harness.query(owner, firstPublishedAssets)).toBeUndefined();
 
+    const updateSiteMedia = (
+      pushIndex: number,
+      logoUrl: typeof fileId | null,
+      faviconDarkUrl: typeof fileId | null,
+    ) =>
+      harness.push({
+        ...actor,
+        id: `cmd_media_${pushIndex}`,
+        pushIndex,
+        commandName: "updateSiteSettings",
+        contractVersion: release.actors.web.contracts.updateSiteSettings.version,
+        payload: {
+          id: "sit_publication",
+          logoUrl,
+          faviconDarkUrl,
+          faviconLightUrl: null,
+          name: null,
+          description: null,
+          cardStyle: false,
+          brickGap: 1,
+          stickyNavbar: true,
+        },
+      });
+    yield* updateSiteMedia(10, fileId, null);
+    expect(yield* read(null).pipe(Effect.flip)).toBe("file-forbidden");
+    yield* updateSiteMedia(11, null, fileId);
+    expect(yield* read(null)).toEqual({ contentType: "image/png" });
     yield* harness.push({
       ...actor,
       id: "cmd_unpublish",
-      pushIndex: 10,
+      pushIndex: 12,
       commandName: "unpublishSite",
       contractVersion: release.actors.web.contracts.unpublishSite.version,
       payload: { siteId: "sit_publication" },
     });
     yield* harness.flush();
+    expect(yield* read(null).pipe(Effect.flip)).toBe("file-forbidden");
+    expect(yield* read("user_publication")).toEqual({ contentType: "image/png" });
+
     expect(
       yield* harness.query(
         owner,
@@ -261,7 +351,7 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       .push({
         ...actor,
         id: "cmd_publish_while_unpublished",
-        pushIndex: 11,
+        pushIndex: 13,
         commandName: "publishPage",
         contractVersion: release.actors.web.contracts.publishPage.version,
         payload: {
@@ -278,7 +368,7 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     yield* harness.push({
       ...actor,
       id: "cmd_republish_site",
-      pushIndex: 12,
+      pushIndex: 14,
       commandName: "publishSite",
       contractVersion: release.actors.web.contracts.publishSite.version,
       payload: {
@@ -325,53 +415,42 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
   }).pipe(Effect.provide(NanoIdFactory)),
 );
 
-it.effect("preserves an immutable Asset reservation through retries and readiness", () =>
+it.effect("registers an immutable creator file on its owner and rejects conflicting retries", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
-    const db = makeQueryDbVersion({ models: assetsV1.models });
-    const assetId = "ast_publication";
-    const reservation = {
+    const release = system.aggregates.user.releases[1];
+    const db = makeQueryDbVersion({ models: release.models });
+    const aggregateId = "user_publication";
+    const command = {
       kind: "system",
-      commandName: "reserveAsset",
-      serviceName: "assets",
-      serviceVersion: 1,
+      commandName: "registerCreatorFile",
+      aggregateName: "user",
+      aggregateVersion: 1,
+      aggregateId,
       contractVersion: 1,
       payload: {
-        assetId,
-        ownerAggregateId: "user_publication",
-        uploadSiteId: "sit_publication",
-        objectKey: `creator/${assetId}`,
+        fileId: "ast_publication",
+        siteId: "sit_publication",
         contentType: "image/png",
         size: 120,
         sha256: "a".repeat(64),
       },
     } as const;
-    const current = db.query.asset.findFirst({ where: { id: { eq: assetId } } });
-    yield* harness.push({ ...reservation, id: "cmd_reserve_publication" });
-    yield* harness.flush();
-    expect(yield* harness.query({ release: assetsV1 }, current)).toMatchObject({ ready: false });
-
-    yield* harness.push({
-      kind: "system",
-      id: "cmd_ready_publication",
-      commandName: "markAssetReady",
-      serviceName: "assets",
-      serviceVersion: 1,
-      contractVersion: 1,
-      payload: { assetId },
+    yield* harness.push({ ...command, id: "cmd_register" });
+    yield* harness.push({ ...command, id: "cmd_retry" });
+    const conflict = yield* harness
+      .push({
+        ...command,
+        id: "cmd_conflict",
+        payload: { ...command.payload, sha256: "b".repeat(64) },
+      })
+      .pipe(Effect.flip);
+    expect(conflict).toMatchObject({ code: "creator-file-conflict" });
+    const file = db.query.creatorFile.findFirst({ where: { id: { eq: command.payload.fileId } } });
+    expect(yield* harness.query({ release, aggregateId }, file)).toMatchObject({
+      id: command.payload.fileId,
+      sha256: command.payload.sha256,
     });
-    yield* harness.push({ ...reservation, id: "cmd_retry_publication" });
-    yield* harness.flush();
-    const conflict = yield* harness.push({
-      ...reservation,
-      id: "cmd_conflict_publication",
-      payload: { ...reservation.payload, sha256: "b".repeat(64) },
-    }).pipe(Effect.flip);
-    expect(conflict).toMatchObject({ code: "asset-reservation-conflict" });
-    expect(yield* harness.query({ release: assetsV1 }, current)).toMatchObject({
-      id: assetId,
-      sha256: reservation.payload.sha256,
-      ready: true,
-    });
+    expect(yield* harness.query({ release, aggregateId: "user_other" }, file)).toBeUndefined();
   }).pipe(Effect.provide(NanoIdFactory)),
 );

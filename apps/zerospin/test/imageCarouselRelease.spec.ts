@@ -34,7 +34,7 @@ it.effect(
         aggregateId: owner.aggregateId,
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: owner.aggregateId, clerkUserId: "user_carousel" },
+        claims: { aggregateId: owner.aggregateId, userId: "user_carousel", clerkUserId: "user_carousel" },
         nodeId: "node_carousel",
         sessionName: "userSession",
         contractVersion: 1,

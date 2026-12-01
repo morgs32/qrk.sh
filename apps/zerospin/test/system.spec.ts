@@ -63,7 +63,7 @@ it.effect(
         aggregateId: "acct_system",
         nodeId: "node_system",
         sessionName: "userSession",
-        claims: { aggregateId: "acct_system", clerkUserId: "user_system" },
+        claims: { aggregateId: "acct_system", userId: "user_system", clerkUserId: "user_system" },
       };
       yield* harness.push({
         ...actor,

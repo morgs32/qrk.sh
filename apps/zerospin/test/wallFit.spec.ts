@@ -183,7 +183,7 @@ it.effect(
         aggregateId: owner.aggregateId,
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: owner.aggregateId, clerkUserId: "user_fit" },
+        claims: { aggregateId: owner.aggregateId, userId: "user_fit", clerkUserId: "user_fit" },
         nodeId: "node_fit",
         sessionName: "userSession",
       };
@@ -307,7 +307,7 @@ it.effect(
           commandName: "insertStack",
           contractVersion: 1,
           pushIndex: pushIndex++,
-          claims: { aggregateId: owner.aggregateId, clerkUserId: "user_other" },
+          claims: { aggregateId: owner.aggregateId, userId: "user_other", clerkUserId: "user_other" },
           payload: {
             id: "fit_foreign",
             wallId: large.id,

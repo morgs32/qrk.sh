@@ -1,3 +1,4 @@
+import type { system } from "@qrk.sh/zerospin/src/system";
 import { makeAggregateSessionDefinition } from "@zerospin/browser";
 import { brickContracts } from "@qrk.sh/bricks/zerospin/brickContracts";
 import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
@@ -33,7 +34,7 @@ import { setRowPreferredWidthV1 as setRowPreferredWidth } from "@qrk.sh/zerospin
 import { setRowAlignmentV1 as setRowAlignment } from "@qrk.sh/zerospin/src/fresh/contracts/wall/SetRowAlignmentV1";
 import { setStackWidthWeightsV1 as setStackWidthWeights } from "@qrk.sh/zerospin/src/fresh/contracts/wall/SetStackWidthWeightsV1";
 
-export const userSessionDefinition = makeAggregateSessionDefinition({
+export const userSessionDefinition = makeAggregateSessionDefinition<typeof system>()({
   systemName: "qrk-sh",
   claimsSchema: userClaims,
   aggregateName: "user",

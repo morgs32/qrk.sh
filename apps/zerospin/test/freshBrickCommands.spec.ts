@@ -227,7 +227,7 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
       aggregateId: "acct_bricks",
       nodeId: "node_bricks",
       sessionName: "userSession",
-      claims: { aggregateId: "acct_bricks", clerkUserId: "user_bricks" },
+      claims: { aggregateId: "acct_bricks", userId: "user_bricks", clerkUserId: "user_bricks" },
     };
     yield* harness.push({
       ...actor,
@@ -361,7 +361,7 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
         id: "cmd_wrong_owner",
         pushIndex: pushIndex++,
         commandName: "updateSpotifyBrick",
-        claims: { aggregateId: "acct_bricks", clerkUserId: "user_other" },
+        claims: { aggregateId: "acct_bricks", userId: "user_other", clerkUserId: "user_other" },
         payload: { brickId: "brk_case_12", state: { url: "https://open.spotify.com/track/2" } },
       })
       .pipe(Effect.flip);

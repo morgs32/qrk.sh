@@ -1,20 +1,16 @@
 import {
   CuidFactory,
   defineAggregateActor,
-  makeActorIdentity,
   makeAggregateActorRelease,
   makeId,
   makeQueryDbVersion,
   makeZerospinError,
   resolveFailure,
-  ZerospinError,
 } from "@zerospin/sdk";
-import { verifyToken } from "@clerk/backend";
-import { RoutePattern } from "@remix-run/route-pattern";
-import { mapParseError, prettyUnknownFailure, type IAnyError } from "@zerospin/error";
+import { authenticateClerk } from "../authenticateClerk";
+import type { IAnyError } from "@zerospin/error";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { siteFailureV1 } from "@qrk.sh/bricks/zerospin/models/siteFailure/SiteFailureV1";
 import { signature } from "../signature";
 import { createUserV1 } from "./contracts/CreateUserV1";
@@ -51,10 +47,6 @@ import { pageSnapshotV1 as PageSnapshot } from "@qrk.sh/bricks/zerospin/models/p
 import { siteV1 as Site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 as User } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 
-const identity = makeActorIdentity({
-  claims: userClaims,
-  actorPath: RoutePattern.parse("/:clerkUserId"),
-});
 const db = makeQueryDbVersion({
   models: {
     wall: Wall,
@@ -71,49 +63,18 @@ const db = makeQueryDbVersion({
 export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name: "web" }), {
   version: 1,
   db,
-  identity,
   authentication: {
     credentialsSchema: signature,
-    authenticate: Effect.fn("userActor.authenticate")(function* (props) {
-      const { credentials } = props;
-      const { env } = yield* Effect.promise(() => import("cloudflare:workers"));
-      const { CLERK_SECRET_KEY, CLERK_AUTHORIZED_PARTY } = yield* Schema.decodeUnknownEffect(
-        Schema.Struct({
-          CLERK_SECRET_KEY: Schema.NonEmptyString,
-          CLERK_AUTHORIZED_PARTY: Schema.NonEmptyString,
-        }),
-      )(env).pipe(
-        mapParseError({
-          code: "clerk-authentication-binding-unavailable",
-          prefix: "Clerk authentication bindings are unavailable",
-        }),
-      );
-      const verifiedToken = yield* Effect.tryPromise({
-        try: () =>
-          verifyToken(credentials.sessionToken, {
-            secretKey: CLERK_SECRET_KEY,
-            authorizedParties: [CLERK_AUTHORIZED_PARTY],
-          }),
-        catch: (cause) =>
-          new ZerospinError({
-            code: "user-session-token-invalid",
-            message: "The Clerk session token could not be verified",
-            cause: prettyUnknownFailure(cause),
-            status: 401,
-          }),
-      });
-      return {
-        aggregateId: verifiedToken.sub,
-        clerkUserId: verifiedToken.sub,
-      };
-    }),
+    claimsSchema: Schema.Struct({ clerkUserId: Schema.String }),
+    authenticate: authenticateClerk,
   },
   authorize: Effect.fn("userActor.authorize")(function* (props): Effect.fn.Return<
     void,
     IAnyError,
     CuidFactory
   > {
-    const { claims, db, executeCommand } = props;
+    const { claims, db, executeCommand, aggregateId } = props;
+    if (aggregateId !== claims.userId) return yield* makeZerospinError("user-aggregate-mismatch");
     const existingUser = db.query.user
       .findFirst({
         where: { clerkUserId: { eq: claims.clerkUserId } },
@@ -192,39 +153,39 @@ export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name
   },
   selections: {
     siteFailure: db.query.siteFailure.findMany({
-      where: { site: { user: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } } } },
+      where: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
     }),
     wall: db.query.wall.findMany({
       where: {
-        page: { site: { user: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } } } },
+        page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
       },
     }),
     brick: db.query.brick.findMany({
       where: {
-        page: { site: { user: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } } } },
+        page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
       },
     }),
     placement: db.query.placement.findMany({
       where: {
         wall: {
           page: {
-            site: { user: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } } },
+            site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } },
           },
         },
       },
     }),
     page: db.query.page.findMany({
-      where: { site: { user: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } } } },
+      where: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
     }),
     site: db.query.site.findMany({
-      where: { user: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } } },
+      where: { user: { clerkUserId: { eq: sql.placeholder("userId") } } },
     }),
     user: db.query.user.findMany({
-      where: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } },
+      where: { clerkUserId: { eq: sql.placeholder("userId") } },
     }),
     pageSnapshot: db.query.pageSnapshot.findMany({
       where: {
-        page: { site: { user: { clerkUserId: { eq: identity.sql.placeholder("clerkUserId") } } } },
+        page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
         RAW: (snapshot) =>
           sql`exists (select 1 from ${db.config.schema.page} where ${db.config.schema.page.id} = ${snapshot.pageId} and ${db.config.schema.page.publishedSnapshotId} = ${snapshot.id})`,
       },

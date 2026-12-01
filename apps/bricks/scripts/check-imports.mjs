@@ -19,12 +19,14 @@ const excludes = [
   "**/storybook-static/**",
   "**/vendor/**",
 ];
-const projects = ["apps", "packages"].flatMap((folder) =>
-  readdirSync(join(workspace, folder), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => join(workspace, folder, entry.name))
-    .filter((directory) => existsSync(join(directory, "package.json"))),
-);
+const projects = ["apps", "packages"]
+  .filter((folder) => existsSync(join(workspace, folder)))
+  .flatMap((folder) =>
+    readdirSync(join(workspace, folder), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => join(workspace, folder, entry.name))
+      .filter((directory) => existsSync(join(directory, "package.json"))),
+  );
 const hosts = projects.filter(
   (directory) => directory !== bricks && inside(directory, join(workspace, "apps")),
 );

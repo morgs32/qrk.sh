@@ -42,7 +42,7 @@ it.effect("enforces unique, unambiguous Page paths within each Site", () =>
       aggregateId: "acct_paths",
       nodeId: "node_paths",
       sessionName: "userSession",
-      claims: { aggregateId: "acct_paths", clerkUserId: "user_paths" },
+      claims: { aggregateId: "acct_paths", userId: "user_paths", clerkUserId: "user_paths" },
     };
     for (const [index, id] of ["sit_paths", "sit_second"].entries()) {
       yield* harness.push({
@@ -151,7 +151,7 @@ it.effect("enforces unique, unambiguous Page paths within each Site", () =>
     const forbidden = yield* harness
       .push({
         ...actor,
-        claims: { aggregateId: "acct_paths", clerkUserId: "other_user" },
+        claims: { aggregateId: "acct_paths", userId: "other_user", clerkUserId: "other_user" },
         id: "cmd_path_other_owner",
         pushIndex: 14,
         commandName: "createPage",
@@ -216,7 +216,7 @@ it.effect("rejects backslashes in Page paths on the initial release", () =>
       aggregateId: "acct_backslash",
       nodeId: "node_backslash",
       sessionName: "userSession",
-      claims: { aggregateId: "acct_backslash", clerkUserId: "user_backslash" },
+      claims: { aggregateId: "acct_backslash", userId: "user_backslash", clerkUserId: "user_backslash" },
     };
     yield* harness.push({
       ...actor,

@@ -10,14 +10,13 @@ pnpm --filter @qrk.sh/zerospin dev
 
 ### Local V1 reboot
 
-QRK uses Zerospin `48.0.0`. The 44 and 46 storage cutovers reject old catalogs
-and chains. The fresh V1 System registers User, Domains, Users and Assets.
+QRK uses the published `1.0.0-alpha.13` runtime. Its V1 System registers the
+User Aggregate and the Domains and Users Services. File metadata lives on the
+owner’s User Aggregate and file bytes live in the API Worker’s private R2 bucket.
 
-For an explicitly authorized local reset, stop the existing QRK System Worker.
-First check real paths: from this package `zerospin dev --clean` removes the
-whole `.wrangler/zerospin/dev-worker/sys_qrk_sh_1` tree. API Worker R2 persistence
-(`../api/.wrangler/state` by default) must be outside it. If a configured
-persistence path is inside the reset tree, stop and preserve it first.
+With an explicit local reset, stop the running development processes first.
+The CLI’s default System state directory is `.wrangler/zerospin/dev-worker/qrk-sh`.
+Wrangler keeps the API Worker’s local R2 state under `../api/.wrangler/state`.
 
 From `apps/zerospin`, start the clean System on its existing local origin:
 
@@ -53,6 +52,6 @@ show the authored Declaration Board. Restart Studio after declaration changes.
 Deployment credentials are unnecessary. Repo/table inspection belongs in
 Zerospin Cloud under Organization → System → Instance → Studio.
 
-The consumer framework packages use the exact `48.0.0` release. The Studio
+The consumer framework packages use the exact `1.0.0-alpha.13` release. The Studio
 process is separate from the existing development scripts and does not deploy
 or reset application storage.

@@ -1,15 +1,10 @@
 import { UserButton, useClerk } from "@clerk/react";
-import { useClearSessionAuthentication } from "@zerospin/react/useClearSessionAuthentication";
+import { clearConnectedUser } from "@zerospin/react";
 import { LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { Skeleton } from "@qrk.sh/bricks/components/skeleton";
-import { userSessionDefinition } from "@/zerospin/userSessionDefinition";
-
-import { usersSessionDefinition } from "@/zerospin/usersSessionDefinition";
 
 export function AccountMenu() {
-  const clearAuthentication = useClearSessionAuthentication(userSessionDefinition);
-  const clearUsersAuthentication = useClearSessionAuthentication(usersSessionDefinition);
   const { signOut } = useClerk();
 
   return (
@@ -28,7 +23,7 @@ export function AccountMenu() {
             label="Sign out"
             labelIcon={<LogOut />}
             onClick={() => {
-              void Promise.all([clearAuthentication(), clearUsersAuthentication()])
+              void clearConnectedUser()
                 .then(() => signOut())
                 .catch(() => toast.error("Could not sign out. Please try again."));
             }}

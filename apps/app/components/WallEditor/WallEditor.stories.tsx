@@ -8,7 +8,7 @@ import {
 } from "@zerospin/react";
 import { prefixId, stageAggregateSessionCommand } from "@zerospin/sdk/browser";
 import type { IInferResource } from "@zerospin/core/models/types";
-import { sessionRepoDbConfig } from "@zerospin/core/aggregateSession/sessionRepoDbConfig";
+import { aggregateSessionRepoDbConfig } from "@zerospin/core/aggregateSession/aggregateSessionRepoDbConfig";
 import { makeShapeCodecs } from "@zerospin/shapes";
 import * as Schema from "effect/Schema";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
@@ -32,7 +32,7 @@ const { user, site, page, wall, brick, placement } = userSessionDefinition.model
 const userId = prefixId(user, "story");
 const siteId = prefixId(site, "story");
 const pageId = prefixId(page, "story");
-const claims = { aggregateId: "wall-story", clerkUserId: "wall-story" };
+const claims = { userId: "wall-story", aggregateId: "wall-story", clerkUserId: "wall-story" };
 
 function makeResources(
   emptyWall: boolean,
@@ -317,7 +317,7 @@ function ResizeDiagnostics(props: { wallId: IInferResource<typeof wall>["id"] })
             JSON.stringify(
               state.initialized.db
                 .select()
-                .from(sessionRepoDbConfig.schema.commands)
+                .from(aggregateSessionRepoDbConfig.schema.commands)
                 .all()
                 .filter(
                   ({ commandName }) =>
@@ -501,19 +501,20 @@ function WallEditorStory(props: {
   };
 
   const session = useMockAggregateSession(userSessionDefinition, { claims, resources });
+  if (session.error) return (
+          <div role="alert">
+            {session.error.message}
+            <Button type="button" variant="outline" onClick={() => window.location.reload()}>
+              Retry
+            </Button>
+          </div>
+          );
   return (
     <SessionProvider session={session}>
       <SessionReady
         definition={userSessionDefinition}
         fallback={<p role="status">Opening local session…</p>}
-        renderError={(error, retry) => (
-          <div role="alert">
-            {error.message}
-            <Button type="button" variant="outline" onClick={retry}>
-              Retry
-            </Button>
-          </div>
-        )}
+
       >
         <div
           ref={(element) => {

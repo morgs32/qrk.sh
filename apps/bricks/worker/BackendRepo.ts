@@ -9,8 +9,8 @@ import * as ManagedRuntime from "effect/ManagedRuntime";
 import * as Schema from "effect/Schema";
 import { identity } from "es-toolkit";
 import { DurableObject } from "cloudflare:workers";
-import { makeMigratableDORepo } from "system-worker/makeMigratableDORepo/makeMigratableDORepo";
-import { makeMigratableDORepoConfig } from "system-worker/makeMigratableDORepo/makeMigratableDORepoConfig";
+import { makeMigratableDORepo } from "@zerospin/system-worker/makeMigratableDORepo/makeMigratableDORepo";
+import { makeMigratableDORepoConfig } from "@zerospin/system-worker/makeMigratableDORepo/makeMigratableDORepoConfig";
 
 const managedRuntime = ManagedRuntime.make(Layer.empty);
 const responses = makeTable({

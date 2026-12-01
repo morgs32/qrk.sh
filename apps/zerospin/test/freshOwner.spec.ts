@@ -67,7 +67,7 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
       nodeId: "node_text",
       sessionName: "userSession",
       contractVersion: 1,
-      claims: { aggregateId: "acct_text", clerkUserId: "user_text" },
+      claims: { aggregateId: "acct_text", userId: "user_text", clerkUserId: "user_text" },
     } as const;
     yield* harness.push({
       ...actor,
@@ -168,7 +168,7 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
         id: "cmd_text_wrong_owner",
         pushIndex: 7,
         commandName: "updateTextBrick",
-        claims: { aggregateId: "acct_text", clerkUserId: "user_other" },
+        claims: { aggregateId: "acct_text", userId: "user_other", clerkUserId: "user_other" },
         payload: { brickId: "brk_text", state: { content: "Unauthorized" } },
       })
       .pipe(Effect.flip);

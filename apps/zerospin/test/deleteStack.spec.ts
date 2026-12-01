@@ -35,7 +35,7 @@ it.effect("deletes a Stack at one width or all widths and rejects a stale confir
       kind: "actor" as const,
       actorName: "web",
       actorVersion: 1,
-      claims: { aggregateId: owner.aggregateId, clerkUserId: "user_delete_stack" },
+      claims: { aggregateId: owner.aggregateId, userId: "user_delete_stack", clerkUserId: "user_delete_stack" },
       nodeId: "node_delete_stack",
       sessionName: "userSession",
     };

@@ -2,35 +2,14 @@
 
 ## Zerospin packages
 
-Zerospin owns its source, builds, and releases in the sibling `../zerospin`
-checkout. QRK installs exact `1.0.0-alpha.1` packages from the local Verdaccio registry;
-there is no vendored Zerospin source or consumer-side Zerospin build.
-Actor and agent selection identity uses the authored definition rather than
-generated SQL. Direct Drizzle dependencies use the same upstream
-`drizzle-orm@1.0.0-rc.6` as Zerospin.
+QRK installs exact `@zerospin/*@1.0.0-alpha.13` packages from public npm.
+The published CLI discovers the named System and owner release exports.
+Direct Drizzle dependencies use the same upstream `drizzle-orm@1.0.0-rc.6` as
+Zerospin. The workspace pins Effect to `4.0.2` and uses the framework’s
+SQL.js runtime.
 
-The credential-free project `.npmrc` routes all dependencies through
-`http://127.0.0.1:4873/`, including the unscoped `system-worker`. The registry
-serves Zerospin packages locally and proxies ordinary third-party packages to
-npm. The framework supplies its SQL.js runtime.
-Cloudflare Worker types and Zod peers match across App and the backend so
-they resolve the same Core and Drizzle package instances.
-The workspace pins Effect and `@effect/platform-node-shared` to `4.0.2` for the
-Zerospin CLI.
-Effect is installed from the registry; no Effect source is vendored.
-
-Zerospin `43.0.0` starts a migration-aware connected Node storage baseline.
-AggregateNode and ServiceNode databases use the complete authenticated
-`sessionKey`, independently of the executable hash. First adoption requires
-finishing every old producer's contiguous final prefix (`outcomeIndex ===
-pushIndex`), accounting for persisted tab journals, and closing older documents
-and SharedWorkers before starting the new runtime. Admission alone is insufficient.
-Old runtime-hash databases and discovery records remain intact; they are not
-adopted, copied, or reset. Later supported Node SQL upgrades drain retained work
-before committing forward schema changes and their migration record atomically.
-
-Repository tests and standalone automated checks are deferred until a test
-structure is agreed. See [Testing and checks](./AGENTS.md#testing-and-checks).
+Run the [authored backend tests](./AGENTS.md#testing-and-checks) with
+`pnpm --filter @qrk.sh/zerospin test`.
 
 The installed SDK package supplies six consumer skills: parallel-model data
 ownership, feature authoring, actor authorization, declaration evolution,
@@ -81,22 +60,11 @@ See [Modules](apps/app/modules/README.md) and [App](apps/app/README.md).
 
 ### Installation
 
-1. Start the populated local registry from the Zerospin checkout, then install
-   QRK dependencies from the QRK root:
+1. Install dependencies from the workspace root.
 
-   ```bash
-   # In ../zerospin; leave this process running.
-   pnpm nx run zerospin:local-registry
-
-   # In QRK; the registry must already contain the locked release.
+   ```sh
    pnpm install --frozen-lockfile
    ```
-
-   On the first registry bootstrap, install, build, verify, and publish the
-   release in Zerospin before installing QRK. Follow Zerospin's package release
-   instructions. Existing registry storage survives restarts. A fresh checkout
-   requires the running registry with the locked `1.0.0-alpha.1` packages; hosted
-   distribution and deployment-machine bootstrap are not configured here.
 
 2. Start the development servers through Portless:
 
@@ -106,14 +74,12 @@ See [Modules](apps/app/modules/README.md) and [App](apps/app/README.md).
 
 3. Open [https://qrk.localhost/](https://qrk.localhost/).
 
-An existing local checkout crossing the Zerospin 44/46 storage cutovers needs
-the one-time [local System reboot](apps/zerospin/README.md#local-v1-reboot)
-before starting the full stack. Do not reset API Worker storage.
-
-Local creator image uploads use the API Worker's private `CREATOR_FILES`
-binding and the Assets V1 service. The API Worker needs its own server-only
-`ZEROSPIN_SECRET_KEY` matching the local System, in an ignored env file. Image
-and Carousel uploads and Site media settings save a file ID, not a bucket URL.
+The [local System reboot](apps/zerospin/README.md#local-v1-reboot) starts
+a fresh V1 System. Local creator images use the API Worker’s private
+`CREATOR_FILES` binding. The owner’s User Aggregate registers each immutable
+file and checks read access. Set `ZEROSPIN_API_URL` and a matching
+server-only `ZEROSPIN_SECRET_KEY` on the API Worker. Image and Carousel
+uploads and Site media settings save the file ID.
 Editor preview requires the owning Clerk account. Anonymous delivery checks the
 owner's current published Page snapshots and live favicons; logo settings by
 themselves do not publish a file. Unpublishing the last use stops new anonymous
@@ -321,8 +287,7 @@ cutover preserved every Durable Object namespace identity and all other protecte
 bindings. App's package build emits static output; Web's saved build command runs
 its Nx `build` target and retains the Next build.
 
-Deploy locally built output because Vercel cannot reach the local package
-registry. Use an isolated checkout copy containing the current source and installed
+To deploy locally built output, use an isolated checkout copy containing the current source and installed
 dependencies, excluding development `.env*` files. Keep traced Next dependencies
 inside the copy; an external `.pnpm` symlink is rejected by prebuilt upload.
 From that copy's monorepo root, pull production settings and values securely:

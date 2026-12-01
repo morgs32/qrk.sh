@@ -87,6 +87,10 @@ before a retained-data cutover; this update establishes no production migration 
 
 ## Development
 
+The editor connects to the local Zerospin instance with its development
+publishable key, `pk_dev`. Clerk supplies the signed-in creator’s token through
+`ConnectedUserProvider` for both the User Aggregate and Users Service sessions.
+
 ```sh
 pnpm --filter @qrk.sh/app dev
 ```

@@ -1,19 +1,11 @@
-import {
-  makeActorIdentity,
-  defineServiceActor,
-  makeServiceActorRelease,
-  makeQueryDbVersion,
-} from "@zerospin/sdk";
-import { RoutePattern } from "@remix-run/route-pattern";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
-import { userActorV1 } from "../../fresh/userActorV1";
+import { defineServiceActor, makeServiceActorRelease, makeQueryDbVersion } from "@zerospin/sdk";
+import { sql } from "drizzle-orm";
+import * as Schema from "effect/Schema";
+import { authenticateClerk } from "../../authenticateClerk";
+import { signature } from "../../signature";
 import { usernameV1 } from "./UsernameV1";
 import { usernameFailureV1 } from "./UsernameFailureV1";
 
-const identity = makeActorIdentity({
-  claims: userClaims,
-  actorPath: RoutePattern.parse("/:clerkUserId"),
-});
 const db = makeQueryDbVersion({
   models: { username: usernameV1, usernameFailure: usernameFailureV1 },
 });
@@ -21,16 +13,19 @@ const db = makeQueryDbVersion({
 export const usersActorV1 = makeServiceActorRelease(defineServiceActor({ name: "web" }), {
   version: 1,
   db,
-  identity,
-  authentication: userActorV1.authentication,
+  authentication: {
+    credentialsSchema: signature,
+    claimsSchema: Schema.Struct({ clerkUserId: Schema.String, aggregateId: Schema.String }),
+    authenticate: authenticateClerk,
+  },
   exposedModels: { username: usernameV1, usernameFailure: usernameFailureV1 },
   contracts: {},
   selections: {
     username: db.query.username.findMany({
-      where: { aggregateId: { eq: identity.sql.placeholder("clerkUserId") } },
+      where: { aggregateId: { eq: sql.placeholder("userId") } },
     }),
     usernameFailure: db.query.usernameFailure.findMany({
-      where: { aggregateId: { eq: identity.sql.placeholder("clerkUserId") } },
+      where: { aggregateId: { eq: sql.placeholder("userId") } },
     }),
   },
 });

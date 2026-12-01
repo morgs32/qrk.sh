@@ -3,6 +3,8 @@
 import { RedirectToSignIn, useAuth, useUser } from "@clerk/react";
 import { ZerospinError } from "@zerospin/error";
 import {
+  ConnectedUserProvider,
+  clearConnectedUser,
   SessionProvider,
   SessionReady,
   useConnectedAggregateSession,
@@ -10,7 +12,6 @@ import {
   useLiveQuery,
   useSession,
 } from "@zerospin/react";
-import { signature } from "@qrk.sh/zerospin/src/signature";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -29,92 +30,72 @@ export default function UserLayout(props: { children: ReactNode }) {
   const { children } = props;
   const { isLoaded, user } = useUser();
   const { getToken } = useAuth();
-  const session = useConnectedAggregateSession(
-    userSessionDefinition,
-    () => {
-      if (!isLoaded || user === null || user === undefined) return null;
-      const clerkUserId = user.id;
-      const aggregateId = clerkUserId;
-      return {
-        sharedWorkerUrl: workerUrl,
-        credentialsSchema: signature,
-        layer: userApplicationLayer,
-        aggregateId,
-        expectedClaims: { aggregateId, clerkUserId },
-        getCredentials: Effect.fn("App.getCredentials")(function* () {
-          const acquisition = startupTiming.credentialsStarted();
-          const credentials = Effect.gen(function* () {
-            const sessionToken = yield* getClerkToken({ getToken });
-            if (sessionToken === null) {
-              return yield* new ZerospinError({
-                code: "user-session-token-unavailable",
-                message: "The Clerk session token could not be loaded",
-              });
-            }
-            return { sessionToken };
-          });
-          if (!import.meta.env.DEV) return yield* credentials;
-          return yield* credentials.pipe(
-            Effect.withSpan("app.credentials.acquire"),
-            Effect.onExit((exit) =>
-              Effect.sync(() => {
-                startupTiming.credentialsCompleted({
-                  acquisition,
-                  outcome: Exit.isSuccess(exit)
-                    ? "ready"
-                    : Cause.hasInterruptsOnly(exit.cause)
-                      ? "cancelled"
-                      : "failed",
-                  ...(Exit.isFailure(exit) ? { error: Cause.squash(exit.cause) } : {}),
-                });
-              }),
-            ),
-          );
-        }),
-      };
-    },
-    { onFailure: (error) => toast.error(error.message) },
-  );
-  const usersSession = useConnectedServiceSession(
-    usersSessionDefinition,
-    () => {
-      if (!isLoaded || user === null || user === undefined) return null;
-      return {
-        sharedWorkerUrl: usersWorkerUrl,
-        credentialsSchema: signature,
-        layer: userApplicationLayer,
-        expectedClaims: { aggregateId: user.id, clerkUserId: user.id },
-        getCredentials: Effect.fn("App.usersCredentials")(function* () {
-          const sessionToken = yield* getClerkToken({ getToken });
-          if (sessionToken === null)
-            return yield* new ZerospinError({
-              code: "user-session-token-unavailable",
-              message: "Sign in to load usernames",
-            });
-          return { sessionToken };
-        }),
-      };
-    },
-    { onFailure: (error) => toast.error(error.message) },
-  );
   useEffect(() => startupTiming.mountUserLayout(), []);
   useEffect(() => {
-    if (isLoaded) startupTiming.clerkReady(user !== null && user !== undefined);
+    if (!isLoaded) return;
+    startupTiming.clerkReady(Boolean(user));
+    if (!user) void clearConnectedUser().catch(error => toast.error(String(error)));
   }, [isLoaded, user]);
   if (!isLoaded) return null;
-  if (user === null || user === undefined) return <RedirectToSignIn />;
+  if (!user) return <RedirectToSignIn />;
+  const getCredentials = Effect.fn("App.getCredentials")(function* () {
+    const acquisition = startupTiming.credentialsStarted();
+    const credentials = Effect.gen(function* () {
+      const sessionToken = yield* getClerkToken({ getToken });
+      if (sessionToken === null) {
+        return yield* new ZerospinError({
+          code: "user-session-token-unavailable",
+          message: "The Clerk session token could not be loaded",
+        });
+      }
+      return { sessionToken };
+    });
+    if (!import.meta.env.DEV) return yield* credentials;
+    return yield* credentials.pipe(
+      Effect.withSpan("app.credentials.acquire"),
+      Effect.onExit((exit) =>
+        Effect.sync(() => {
+          startupTiming.credentialsCompleted({
+            acquisition,
+            outcome: Exit.isSuccess(exit)
+              ? "ready"
+              : Cause.hasInterruptsOnly(exit.cause)
+                ? "cancelled"
+                : "failed",
+            ...(Exit.isFailure(exit) ? { error: Cause.squash(exit.cause) } : {}),
+          });
+        }),
+      ),
+    );
+  });
+  return (
+    <ConnectedUserProvider auth={{ userId: user.id, getCredentials }}>
+      <UserSessions aggregateId={user.id}>{children}</UserSessions>
+    </ConnectedUserProvider>
+  );
+}
 
+function UserSessions({ aggregateId, children }: { aggregateId: string; children: ReactNode }) {
+  const session = useConnectedAggregateSession(userSessionDefinition, {
+    sharedWorkerUrl: workerUrl,
+    layer: userApplicationLayer,
+    aggregateId,
+  }, { onFailure: error => toast.error(error.message) });
+  const usersSession = useConnectedServiceSession(usersSessionDefinition, {
+    sharedWorkerUrl: usersWorkerUrl,
+    layer: userApplicationLayer,
+  }, { onFailure: error => toast.error(error.message) });
+  const error = session.error ?? usersSession.error;
+  if (error) return <UserStartupFailure error={error} retry={() => window.location.reload()} />;
   return (
     <SessionProvider session={session}>
       <SessionReady
         definition={userSessionDefinition}
-        renderError={(error, retry) => <UserStartupFailure error={error} retry={retry} />}
       >
         <UserSessionReadiness />
         <SessionProvider session={usersSession}>
           <SessionReady
             definition={usersSessionDefinition}
-            renderError={(error, retry) => <UserStartupFailure error={error} retry={retry} />}
           >
             {children}
           </SessionReady>

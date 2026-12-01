@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 vi.mock("cloudflare:workers", () => ({
   env: {
-    ZEROSPIN_API_URL: "https://zerospin.qrk.localhost",
+    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
     ZEROSPIN_SECRET_KEY: "test-only-secret",
   },
 }));

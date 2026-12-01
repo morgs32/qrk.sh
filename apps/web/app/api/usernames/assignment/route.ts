@@ -57,7 +57,7 @@ export async function POST(request: Request) {
   } catch {
     return Response.json({ error: "Expected a username" }, { status: 400, headers });
   }
-  const endpoint = process.env.ZEROSPIN_API_URL;
+  const endpoint = process.env.ZEROSPIN_SYSTEM_URL;
   const secret = process.env.ZEROSPIN_SECRET_KEY;
   if (!endpoint || !secret) throw new Error("The Users System API is not configured");
   try {

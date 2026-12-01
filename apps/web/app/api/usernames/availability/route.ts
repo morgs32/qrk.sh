@@ -57,7 +57,7 @@ export async function GET(request: Request) {
     return Response.json({ error: "Invalid username" }, { status: 400, headers });
   }
   const secret = process.env.ZEROSPIN_SECRET_KEY;
-  const endpoint = process.env.ZEROSPIN_API_URL;
+  const endpoint = process.env.ZEROSPIN_SYSTEM_URL;
   if (!secret || !endpoint) throw new Error("The Users System API is not configured");
   const available = await Effect.runPromise(
     Effect.gen(function* () {

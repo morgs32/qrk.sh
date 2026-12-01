@@ -61,7 +61,7 @@ it.effect(
         aggregateId: "account_one",
         nodeId: "node_domain",
         sessionName: "userSession",
-        claims: { aggregateId: "account_one", clerkUserId: "account_one" },
+        claims: { aggregateId: "account_one", userId: "account_one", clerkUserId: "account_one" },
         commandName: "createSite",
         contractVersion: 1,
       } as const;
@@ -216,7 +216,7 @@ it.effect("uses the observed username even when its owner renames before domain 
       aggregateId: "account_observed",
       nodeId: "node_observed",
       sessionName: "userSession",
-      claims: { aggregateId: "account_observed", clerkUserId: "account_observed" },
+      claims: { aggregateId: "account_observed", userId: "account_observed", clerkUserId: "account_observed" },
       id: "cmd_observed_site",
       pushIndex: 1,
       commandName: "createSite",

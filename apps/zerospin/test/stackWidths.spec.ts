@@ -52,7 +52,7 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
         kind: "actor",
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: "acct_stack_width", clerkUserId: "clerk_stack_width" },
+        claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
         nodeId: "node_stack_width",
         sessionName: "userSession",
         pushIndex: 1,
@@ -60,7 +60,7 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
         contractVersion: 1,
         payload,
       },
-      claims: { aggregateId: "acct_stack_width", clerkUserId: "clerk_stack_width" },
+      claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
     });
     expect(accepted.payload).toEqual(payload);
     for (const weight of [0, -1]) {
@@ -74,7 +74,7 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
           kind: "actor",
           actorName: "web",
           actorVersion: 1,
-          claims: { aggregateId: "acct_stack_width", clerkUserId: "clerk_stack_width" },
+          claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
           nodeId: "node_stack_width",
           sessionName: "userSession",
           pushIndex: 1,
@@ -82,7 +82,7 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
           contractVersion: 1,
           payload: { ...payload, leftWeight: weight },
         },
-        claims: { aggregateId: "acct_stack_width", clerkUserId: "clerk_stack_width" },
+        claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
       }).pipe(Effect.flip);
       expect(rejected).toMatchObject({ code: "encode-command-json-payload-field-failed" });
     }

@@ -36,7 +36,7 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
         kind: "actor",
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: "acct_border", clerkUserId: "user_border" },
+        claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
         nodeId: "node_border",
         sessionName: "userSession",
         pushIndex: 1,
@@ -44,7 +44,7 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
         contractVersion: 1,
         payload: { brickId: "brk_border", borderWidth: 1.5 },
       },
-      claims: { aggregateId: "acct_border", clerkUserId: "user_border" },
+      claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
     }).pipe(Effect.flip);
     expect(rejected).toMatchObject({ code: "validate-command-payload-failed" });
 
@@ -59,7 +59,7 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
           kind: "actor",
           actorName: "web",
           actorVersion: 1,
-          claims: { aggregateId: "acct_border", clerkUserId: "user_border" },
+          claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
           nodeId: "node_border",
           sessionName: "userSession",
           pushIndex: 1,
@@ -67,7 +67,7 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
           contractVersion: 1,
           payload: { brickId: "brk_border", borderWidth },
         },
-        claims: { aggregateId: "acct_border", clerkUserId: "user_border" },
+        claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
       });
       expect(accepted.payload).toEqual({ brickId: "brk_border", borderWidth });
     }
@@ -114,7 +114,7 @@ it.effect(
         aggregateId: "acct_border",
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: "acct_border", clerkUserId: "user_border" },
+        claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
         nodeId: "node_border",
         sessionName: "userSession",
       };

@@ -430,6 +430,7 @@ export const getOmniLinkData = Effect.fn("getOmniLinkData")(function* (input: st
         parsed.value !== null &&
         typeof parsed.value === "object" &&
         !Array.isArray(parsed.value) &&
+        "icons" in parsed.value &&
         Array.isArray(parsed.value.icons)
       ) {
         for (const icon of parsed.value.icons) {

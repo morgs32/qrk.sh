@@ -2,6 +2,8 @@
 
 ## Daily choices
 
+- For the 2026-12-01 Zerospin alpha.13 upgrade, use a branch and pull request. Codex runs local verification.
+
 - For the 2026-11-21 Zerospin alpha.1 upgrade, commit and push directly to `main`.
 - For the 2026-11-20 Wrangler upgrade, use branches and PRs. The user performs live Cloudflare Preview verification.
 - For 2026-11-18, commit and push the first-principles guidance directly to `main`.
@@ -86,7 +88,7 @@ branches. Fix the current development line and move in-scope consumers forward.
 This does not authorize deleting or resetting persisted data.
 
 Zerospin source and releases belong to the sibling `../zerospin` checkout.
-QRK consumes exact package versions from the local registry; never edit installed
+QRK consumes exact package versions from public npm; never edit installed
 Zerospin files or rebuild them in this consumer. Make upstream fixes in Zerospin,
 release a new package version, and update QRK's dependencies and lockfile.
 Treat any `vendor/**` paths as read-only and use `$update-vendor` for configured

@@ -46,7 +46,7 @@ it.effect(
         contractVersion: 1,
         nodeId: "node_moves",
         sessionName: "userSession",
-        claims: { aggregateId: "acct_moves", clerkUserId: "user_moves" },
+        claims: { aggregateId: "acct_moves", userId: "user_moves", clerkUserId: "user_moves" },
       };
       yield* harness.push({
         ...actor,
@@ -229,7 +229,7 @@ it.effect(
           id: "cmd_moves_unauthorized",
           pushIndex: pushIndex++,
           commandName: "movePlacementToRow",
-          claims: { aggregateId: "acct_moves", clerkUserId: "user_other" },
+          claims: { aggregateId: "acct_moves", userId: "user_other", clerkUserId: "user_other" },
           payload: { placementId: a, rowId: row.id, beforePlacementId: b },
         })
         .pipe(Effect.flip);

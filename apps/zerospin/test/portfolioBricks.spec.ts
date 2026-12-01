@@ -34,7 +34,7 @@ it.effect("saves and snapshots both portfolio Bricks", () =>
       aggregateId: owner.aggregateId,
       actorName: "web",
       actorVersion: 1,
-      claims: { aggregateId: owner.aggregateId, clerkUserId: "user_portfolio_bricks" },
+      claims: { aggregateId: owner.aggregateId, userId: "user_portfolio_bricks", clerkUserId: "user_portfolio_bricks" },
       nodeId: "node_portfolio_bricks",
       sessionName: "userSession",
       contractVersion: 1,

@@ -77,7 +77,7 @@ See [Modules](apps/app/modules/README.md) and [App](apps/app/README.md).
 The [local System reboot](apps/zerospin/README.md#local-v1-reboot) starts
 a fresh V1 System. Local creator images use the API Worker’s private
 `CREATOR_FILES` binding. The owner’s User Aggregate registers each immutable
-file and checks read access. Set `ZEROSPIN_API_URL` and a matching
+file and checks read access. Set `ZEROSPIN_SYSTEM_URL` and a matching
 server-only `ZEROSPIN_SECRET_KEY` on the API Worker. Image and Carousel
 uploads and Site media settings save the file ID.
 Editor preview requires the owning Clerk account. Anonymous delivery checks the

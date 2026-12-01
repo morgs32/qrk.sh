@@ -21,7 +21,7 @@ interface __BaseEnv_Env {
 	GOOGLE_PLACES_BACKEND: DurableObjectNamespace<import("./Worker").GooglePlacesBackend>;
 	LINK_BACKEND: DurableObjectNamespace<import("./Worker").LinkBackend>;
 	CREATOR_FILES?: R2Bucket;
-	ZEROSPIN_API_URL?: "https://zerospin.qrk.localhost/";
+	ZEROSPIN_SYSTEM_URL?: "https://zerospin.qrk.localhost/";
 }
 declare namespace Cloudflare {
 	interface GlobalProps {
@@ -55,7 +55,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "R2_PUBLIC_BASE_URL" | "CLERK_SECRET_KEY" | "GITHUB_TOKEN" | "STREAMLINE_API_KEY" | "FIGMA_TOKEN" | "GOOGLE_PLACES_API_KEY" | "OPENAI_API_KEY" | "CLERK_AUTHORIZED_PARTY" | "APIFY_API_TOKEN" | "ZEROSPIN_SECRET_KEY" | "ZEROSPIN_API_URL">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "R2_PUBLIC_BASE_URL" | "CLERK_SECRET_KEY" | "GITHUB_TOKEN" | "STREAMLINE_API_KEY" | "FIGMA_TOKEN" | "GOOGLE_PLACES_API_KEY" | "OPENAI_API_KEY" | "CLERK_AUTHORIZED_PARTY" | "APIFY_API_TOKEN" | "ZEROSPIN_SECRET_KEY" | "ZEROSPIN_SYSTEM_URL">> {}
 }
 
 // Begin runtime types

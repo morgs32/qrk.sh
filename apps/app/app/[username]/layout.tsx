@@ -75,7 +75,8 @@ export default function UserLayout(props: { children: ReactNode }) {
   );
 }
 
-function UserSessions({ aggregateId, children }: { aggregateId: string; children: ReactNode }) {
+function UserSessions(props: { aggregateId: string; children: ReactNode }) {
+  const { aggregateId, children } = props;
   const session = useConnectedAggregateSession(userSessionDefinition, {
     sharedWorkerUrl: workerUrl,
     layer: userApplicationLayer,

@@ -144,7 +144,7 @@ export async function handleCreatorFiles(request: Request, env: Env, pathname: s
   try {
     const {
       CREATOR_FILES: bucket,
-      ZEROSPIN_API_URL: endpoint,
+      ZEROSPIN_SYSTEM_URL: endpoint,
       ZEROSPIN_SECRET_KEY: secret,
     } = env;
     if (!bucket || !endpoint || !secret) {

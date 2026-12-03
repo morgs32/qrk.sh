@@ -33,7 +33,7 @@ export const Large = { args: { size: "lg" } } satisfies StoryObj<typeof meta>;
 
 export const Accent = {
   args: {
-    href: "/replace",
+    href: "https://app.qrk.sh/me",
     children: "Dashboard",
     size: "lg",
     variant: "accent",

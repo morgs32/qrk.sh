@@ -1,7 +1,6 @@
 {
   "private": true,
   "devSignInUrls": {
-    "web": "https://qrk.localhost/__dev/log-me-in/morgan.intrator%40gmail.com?returnTo=/replace",
     "app": "https://app.qrk.localhost/__dev/log-me-in/morgan.intrator%40gmail.com"
   },
   "scripts": {

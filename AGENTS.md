@@ -2,6 +2,8 @@
 
 ## Daily choices
 
+- For 2026-12-03, work on local `main`. Codex runs local browser verification.
+
 - For the 2026-12-01 Zerospin alpha.13 upgrade, use a branch and pull request. Codex runs local verification.
 
 - For the 2026-11-21 Zerospin alpha.1 upgrade, commit and push directly to `main`.
@@ -146,16 +148,10 @@ authorized storage isolation behind the existing URLs and follow this
 repository's storage rules. Use a different origin only when the user explicitly
 requests it.
 
-Open the existing sign-in links in the browser used for testing:
-
-- [Web sign-in and normal App handoff](https://qrk.localhost/__dev/log-me-in/morgan.intrator%40gmail.com?returnTo=/replace)
-- [App shortcut](https://app.qrk.localhost/__dev/log-me-in/morgan.intrator%40gmail.com)
-
-The route is `/__dev/log-me-in/<email>?returnTo=<path>`. Replace the URL-encoded email
-with an existing user in the configured Clerk development application. Unknown accounts
-are never created. Web remains the authentication owner. The App development shortcut
-forwards to Web; `/replace` performs the existing handoff to the signed-in username on
-App. `returnTo` paths belong to the Web origin.
+Open the [App development sign-in](https://app.qrk.localhost/__dev/log-me-in/morgan.intrator%40gmail.com)
+in the browser used for testing. The route is `/__dev/log-me-in/<email>?returnTo=<path>`.
+Use an existing account in the configured Clerk development application.
+App owns sign-in, sign-up, and the return path. Web links directly to App.
 
 The development page loads Clerk directly, without waiting for domain sessions. A
 same-origin POST looks up the user and issues a 60-second sign-in ticket when needed.
@@ -164,12 +160,10 @@ activating the requested user. Tickets stay out of URLs and responses are uncach
 does not sign in the browser.
 
 Only relative, same-origin return destinations are accepted; missing or unsafe values fall
-back to `/`. Both Clerk keys must be development keys. Web login requests return 404 in
-production and do not load the development login implementation. The App shortcut is
-registered only by the development server. Do not add authentication to unauthenticated
-scaffolds or change domain permissions for these shortcuts.
+back to `/`. Both Clerk keys must be development keys. Only the App development
+server registers this shortcut.
 
-Run the focused HTTP tests with `node --experimental-strip-types --test apps/web/dev/handleDevelopmentSignIn.spec.mjs`. These tests mock Clerk requests and create no accounts.
+Run the focused HTTP tests with `node --experimental-strip-types --test apps/app/dev/handleDevelopmentSignIn.spec.mjs`. These tests mock Clerk requests and create no accounts.
 
 <!-- zerospin:agent-rules:start -->
 

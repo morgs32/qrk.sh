@@ -3,6 +3,7 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
+import { text } from "node:stream/consumers";
 import { fileURLToPath } from "node:url";
 import { defineConfig, loadEnv } from "vite-plus";
 import { VitePWA, type VitePluginPWAAPI } from "vite-plugin-pwa";
@@ -52,10 +53,10 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       {
-        name: "development-sign-in-handoff",
+        name: "qrk-development-routes",
         apply: "serve",
         configureServer(server) {
-          server.middlewares.use((request, response, next) => {
+          server.middlewares.use(async (request, response, next) => {
             const url = new URL(
               request.url ?? "/",
               "http://development.invalid",
@@ -91,23 +92,24 @@ export default defineConfig(({ mode }) => {
               response.end("Not found");
               return;
             }
-            if (request.method !== "GET") {
-              response.statusCode = 405;
-              response.end("Method not allowed");
-              return;
+            try {
+              const { handleDevelopmentSignIn } = await import("./dev/handleDevelopmentSignIn");
+              const method = request.method ?? "GET";
+              const login = new Request(new URL(url.pathname + url.search, "https://app.qrk.localhost"), {
+                method,
+                headers: { Origin: request.headers.origin ?? "" },
+                body: method === "POST" ? await text(request) : undefined,
+              });
+              const result = await handleDevelopmentSignIn(
+                login,
+                decodeURIComponent(url.pathname.slice("/__dev/log-me-in/".length)),
+                env,
+              );
+              response.writeHead(result.status, Object.fromEntries(result.headers));
+              response.end(await result.text());
+            } catch (error) {
+              next(error);
             }
-            const target = new URL(
-              url.pathname,
-              env.NEXT_PUBLIC_WEB_ORIGIN ?? "https://qrk.localhost",
-            );
-            target.searchParams.set(
-              "returnTo",
-              url.searchParams.get("returnTo") ?? "/replace",
-            );
-            response.statusCode = 302;
-            response.setHeader("Cache-Control", "no-store");
-            response.setHeader("Location", target.href);
-            response.end();
           });
         },
       },

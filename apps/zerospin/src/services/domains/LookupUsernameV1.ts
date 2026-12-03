@@ -21,7 +21,7 @@ export const lookupUsernameV1 = makeServiceExternalContractRelease(lookupUsernam
     const { env } = yield* Effect.promise(() => import("cloudflare:workers"));
     const config = yield* Schema.decodeUnknownEffect(
       Schema.Struct({
-        ZEROSPIN_API_URL: Schema.NonEmptyString,
+        ZEROSPIN_SYSTEM_URL: Schema.NonEmptyString,
         ZEROSPIN_SECRET_KEY: Schema.NonEmptyString,
       }),
     )(env).pipe(
@@ -48,7 +48,7 @@ export const lookupUsernameV1 = makeServiceExternalContractRelease(lookupUsernam
           message: "The Users lookup outcome is unavailable",
         }),
       ),
-      Effect.provideService(ZerospinApiUrl, config.ZEROSPIN_API_URL),
+      Effect.provideService(ZerospinApiUrl, config.ZEROSPIN_SYSTEM_URL),
       Effect.provideService(SecretKey, Redacted.make(config.ZEROSPIN_SECRET_KEY)),
     );
     return { username: row?.username ?? null };

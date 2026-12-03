@@ -166,8 +166,8 @@ export default defineConfig(({ mode }) => {
       "process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": JSON.stringify(
         env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "",
       ),
-      "process.env.NEXT_PUBLIC_ZEROSPIN_API_URL": JSON.stringify(
-        env.NEXT_PUBLIC_ZEROSPIN_API_URL ?? "",
+      "process.env.NEXT_PUBLIC_ZEROSPIN_SYSTEM_URL": JSON.stringify(
+        env.NEXT_PUBLIC_ZEROSPIN_SYSTEM_URL ?? "",
       ),
       "process.env.NEXT_PUBLIC_ZEROSPIN_PUBLISHABLE_KEY": JSON.stringify(
         env.NEXT_PUBLIC_ZEROSPIN_PUBLISHABLE_KEY ?? "",

@@ -28,7 +28,7 @@ import { POST } from "../assignment/route";
 describe("username availability", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    process.env.ZEROSPIN_API_URL = "https://zerospin.qrk.localhost";
+    process.env.ZEROSPIN_SYSTEM_URL = "https://zerospin.qrk.localhost";
     process.env.ZEROSPIN_SECRET_KEY = "test-only-secret";
     process.env.NEXT_PUBLIC_APP_ORIGIN = "https://app.qrk.localhost";
     process.env.CLERK_SECRET_KEY = "test-only-clerk-secret";
@@ -124,7 +124,7 @@ describe("username availability", () => {
 describe("username assignment", () => {
   beforeEach(() => {
     vi.resetAllMocks();
-    process.env.ZEROSPIN_API_URL = "https://zerospin.qrk.localhost";
+    process.env.ZEROSPIN_SYSTEM_URL = "https://zerospin.qrk.localhost";
     process.env.ZEROSPIN_SECRET_KEY = "test-only-secret";
     process.env.NEXT_PUBLIC_APP_ORIGIN = "https://app.qrk.localhost";
     process.env.CLERK_SECRET_KEY = "test-only-clerk-secret";

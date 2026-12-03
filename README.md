@@ -2,7 +2,7 @@
 
 ## Zerospin packages
 
-QRK installs exact `@zerospin/*@1.0.0-alpha.13` packages from public npm.
+QRK installs exact `@zerospin/*@1.0.0-alpha.14` packages from public npm.
 The published CLI discovers the named System and owner release exports.
 Direct Drizzle dependencies use the same upstream `drizzle-orm@1.0.0-rc.6` as
 Zerospin. The workspace pins Effect to `4.0.2` and uses the framework’s

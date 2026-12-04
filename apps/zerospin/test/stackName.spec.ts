@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { userAggregateV1 } from "../src/fresh/userAggregateV1";
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";

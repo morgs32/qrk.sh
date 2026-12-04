@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { it } from "@effect/vitest";
 import { pageSnapshotSchema } from "@qrk.sh/bricks/zerospin/models/pageSnapshot/pageSnapshotSchema";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
@@ -48,6 +34,15 @@ it.effect("saves and snapshots both portfolio Bricks", () =>
       aggregateVersion: 1,
       aggregateId: owner.aggregateId,
       payload: { id: "usr_portfolio", clerkUserId: actor.claims.clerkUserId, displayName: null },
+    });
+    yield* harness.push({
+      kind: "system",
+      id: "cmd_portfolio_username",
+      serviceName: "users",
+      serviceVersion: 1,
+      commandName: "assignUsername",
+      contractVersion: 1,
+      payload: { userId: "usr_portfolio", aggregateId: owner.aggregateId, username: "testuser" },
     });
     yield* harness.flush();
     yield* harness.push({

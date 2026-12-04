@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
@@ -33,6 +19,15 @@ it.effect(
         aggregateVersion: 1,
         aggregateId: "acct_system",
         payload: { id: "usr_system", clerkUserId: "user_system", displayName: null },
+      });
+      yield* harness.push({
+        kind: "system",
+        id: "cmd_system_username",
+        serviceName: "users",
+        serviceVersion: 1,
+        commandName: "assignUsername",
+        contractVersion: 1,
+        payload: { userId: "usr_system", aggregateId: "acct_system", username: "testuser" },
       });
       const forbidden = yield* harness
         .push({

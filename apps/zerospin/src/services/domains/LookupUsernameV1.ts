@@ -7,7 +7,8 @@ import { completeDomainLookupV1 } from "./CompleteDomainLookupV1";
 
 export const lookupUsernameV1 = makeServiceExternalContractRelease(lookupUsername, {
   serviceApis: { users: { release: usersV1, methods: ["findUsername"] } },
-  request: Effect.fn("domains.lookupUsername.request")(function* ({ payload, serviceApis }) {
+  request: Effect.fn("domains.lookupUsername.request")(function* (props) {
+    const { payload, serviceApis } = props;
     const username = yield* serviceApis.users.findUsername({
       userId: payload.userId,
       aggregateId: payload.aggregateId,

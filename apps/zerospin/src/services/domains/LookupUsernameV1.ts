@@ -55,16 +55,16 @@ export const lookupUsernameV1 = makeServiceExternalContractRelease(lookupUsernam
   }),
   onSuccess: {
     contract: completeDomainLookupV1,
-    payload: Effect.fn("domains.lookupUsername.onSuccess")(function* (props) {
+    payload: (props) => {
       const { payload, response } = props;
       return { ...payload, username: response.username };
-    }),
+    },
   },
   onFailure: {
     contract: recordDomainLookupFailureV1,
-    payload: Effect.fn("domains.lookupUsername.onFailure")(function* (props) {
+    payload: (props) => {
       const { payload } = props;
       return payload;
-    }),
+    },
   },
 });

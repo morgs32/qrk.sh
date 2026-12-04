@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { freshCandidateLibrary } from "@qrk.sh/bricks/modules/candidateLibrary";
 import { swatchAndIconPreviewState } from "@qrk.sh/bricks/modules/swatchAndIcon/definition/swatchAndIconPreviewState";

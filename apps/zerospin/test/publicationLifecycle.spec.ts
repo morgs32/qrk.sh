@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
 import type { QuerySelection } from "@zerospin/core/models/make/makeQueryDbVersion";
@@ -37,6 +23,15 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       aggregateVersion: release.version,
       aggregateId: owner.aggregateId,
       payload: { id: "usr_publication", clerkUserId: "user_publication", displayName: null },
+    });
+    yield* harness.push({
+      kind: "system",
+      id: "cmd_publication_username",
+      serviceName: "users",
+      serviceVersion: 1,
+      commandName: "assignUsername",
+      contractVersion: 1,
+      payload: { userId: "usr_publication", aggregateId: owner.aggregateId, username: "testuser" },
     });
     const actor = {
       kind: "actor" as const,

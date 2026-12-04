@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { swatchAndIconPreviewState } from "@qrk.sh/bricks/modules/swatchAndIcon/definition/swatchAndIconPreviewState";
 import { makePlacementId } from "@qrk.sh/bricks/zerospin/wall/makePlacementId";
@@ -35,6 +21,15 @@ it.effect(
         aggregateVersion: 1,
         aggregateId: "acct_moves",
         payload: { id: "usr_moves", clerkUserId: "user_moves", displayName: null },
+      });
+      yield* harness.push({
+        kind: "system",
+        id: "cmd_moves_username",
+        serviceName: "users",
+        serviceVersion: 1,
+        commandName: "assignUsername",
+        contractVersion: 1,
+        payload: { userId: "usr_moves", aggregateId: "acct_moves", username: "testuser" },
       });
       const actor = {
         kind: "actor" as const,

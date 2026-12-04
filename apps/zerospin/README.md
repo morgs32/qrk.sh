@@ -10,7 +10,7 @@ pnpm --filter @qrk.sh/zerospin dev
 
 ### Local V1 reboot
 
-QRK uses the published `1.0.0-alpha.14` runtime. Its V1 System registers the
+QRK uses the published `1.0.0-alpha.15` runtime. Its V1 System registers the
 User Aggregate and the Domains and Users Services. File metadata lives on the
 owner’s User Aggregate and file bytes live in the API Worker’s private R2 bucket.
 
@@ -52,6 +52,6 @@ show the authored Declaration Board. Restart Studio after declaration changes.
 Deployment credentials are unnecessary. Repo/table inspection belongs in
 Zerospin Cloud under Organization → System → Instance → Studio.
 
-The consumer framework packages use the exact `1.0.0-alpha.14` release. The Studio
+The consumer framework packages use the exact `1.0.0-alpha.15` release. The Studio
 process is separate from the existing development scripts and does not deploy
 or reset application storage.

@@ -2,6 +2,8 @@
 
 ## Daily choices
 
+- For the 2026-12-05 Zerospin alpha.17 upgrade, use a branch and pull request. Codex runs local verification.
+
 - For the 2026-12-01 Zerospin alpha.13 upgrade, use a branch and pull request. Codex runs local verification.
 
 - For the 2026-11-21 Zerospin alpha.1 upgrade, commit and push directly to `main`.

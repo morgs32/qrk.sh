@@ -51,8 +51,8 @@ importers:
   apps/admin:
     dependencies:
       '@zerospin/system-diagrams':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       react:
         specifier: 19.2.7
         version: 19.2.7
@@ -76,8 +76,8 @@ importers:
         specifier: 6.0.3
         version: 6.0.3(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1)))(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))
       '@zerospin/sdk':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(zod@4.6.6)
       jiti:
         specifier: 2.7.0
         version: 2.7.0
@@ -103,11 +103,11 @@ importers:
         specifier: workspace:*
         version: link:../zerospin
       '@zerospin/core':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/sdk':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb:
         specifier: ^0.12.0
         version: 0.12.0
@@ -182,29 +182,29 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@types/node@25.5.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sass@1.104.1))(react@19.2.7)
       '@zerospin/browser':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/core':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/devtools':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/error':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(effect@4.0.2)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(effect@4.0.2)
       '@zerospin/logger':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(effect@4.0.2)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(effect@4.0.2)
       '@zerospin/react':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(fc76dcdf72e89ee951da42280cfacf7f)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(fc76dcdf72e89ee951da42280cfacf7f)
       '@zerospin/sdk':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/shapes':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -378,26 +378,26 @@ importers:
         specifier: 1.0.2
         version: 1.0.2(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@types/node@25.5.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sass@1.104.1))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@zerospin/core':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/error':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(effect@4.0.2)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(effect@4.0.2)
       '@zerospin/logger':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(effect@4.0.2)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(effect@4.0.2)
       '@zerospin/sdk':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/shapes':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/system-worker':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/zod':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb:
         specifier: ^0.12.0
         version: 0.12.0
@@ -505,8 +505,8 @@ importers:
         specifier: ^1.1.0
         version: 1.1.0
       '@zerospin/core':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb:
         specifier: ^0.12.0
         version: 0.12.0
@@ -554,11 +554,11 @@ importers:
         specifier: ^2.0.0
         version: 2.0.0(next@16.3.4(@babel/core@7.29.7)(@opentelemetry/api@1.10.0)(@types/node@25.5.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sass@1.104.1))(react@19.2.7)
       '@zerospin/core':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/sdk':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -648,26 +648,26 @@ importers:
         specifier: workspace:*
         version: link:../bricks
       '@zerospin/core':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/error':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(effect@4.0.2)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(effect@4.0.2)
       '@zerospin/logger':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(effect@4.0.2)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(effect@4.0.2)
       '@zerospin/sdk':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/shapes':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/system-worker':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       '@zerospin/zod':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb:
         specifier: ^0.12.0
         version: 0.12.0
@@ -688,8 +688,8 @@ importers:
         specifier: ^25.5.2
         version: 25.5.2
       '@zerospin/cli':
-        specifier: 1.0.0-alpha.15
-        version: 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)
+        specifier: 1.0.0-alpha.17
+        version: 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)
       cloudflare:
         specifier: ^6.1.0
         version: 6.5.0
@@ -5417,101 +5417,101 @@ packages:
   '@zag-js/utils@1.46.0':
     resolution: {integrity: sha512-SOKa832hWCoXaYB2Pcdb0c+ZcyNSuAAPpL5YRnVHskuc0BEsHPWOhxSIxuGF1gvz4RsfBKiAHrDoFDl8JLSOEg==}
 
-  '@zerospin/agent-worker@1.0.0-alpha.15':
-    resolution: {integrity: sha512-dhN93mTIslUTyQwAsg4+QU6P/svjwa0ZwTO0BhsaZ+85rV/oWKJ/lYOVa9yRwVE/+66uG8FOxTyf/vkGdLzFRA==}
+  '@zerospin/agent-worker@1.0.0-alpha.17':
+    resolution: {integrity: sha512-IPOtgUIpo6cwjYl5fWqNlN4EIXjChdoUHkBFfCVuQoOnN9MbGqMIXSwM1Jmj1hsUosQKY+zVMyL573MvyxIY7w==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/browser@1.0.0-alpha.15':
-    resolution: {integrity: sha512-4I2GSWNuNpXtGH+DJW4nTPTYXXOaKSxNEOrHzV7A/izOkTKdoXNRHbN/hckYE39n5PhJZGu1AJTyNCYScEamkg==}
+  '@zerospin/browser@1.0.0-alpha.17':
+    resolution: {integrity: sha512-nMChSe0ETBi/OZAnYL/LZEgoq1zcnBbXvYpjOr0KlNbA6yNsE04RdwZWgHYJoma3HqvlLPjauXxHYnytrDdqJg==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/cli@1.0.0-alpha.15':
-    resolution: {integrity: sha512-UZiUqfDujUph3RqA3C/g0Rwi+e6v0pcYScBqTf2b6OvO1NcZl590cuBw9aiVN90szbYMH2EcaIqB+Vyg3ppomg==}
+  '@zerospin/cli@1.0.0-alpha.17':
+    resolution: {integrity: sha512-zks9jti7NjUz/LAXN+j58KqG//QsWUrrd3asgDlxKo88FnWCER3Ghmc2KiELh2Qel++2z9MW5/WP1gTFN3SI5Q==}
     engines: {node: '>=18'}
     hasBin: true
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/core@1.0.0-alpha.15':
-    resolution: {integrity: sha512-yBbcG+mL65lxb2S1LWPwjjZYhWVLeLIFpTjfP2DWX0V2488QEi4prKZ+Z/d++tDI5QvMAPALr30TuBRxYKjPFQ==}
+  '@zerospin/core@1.0.0-alpha.17':
+    resolution: {integrity: sha512-JIWDTq2tZGp0a2cNQg8ZxscH9cDhKCPo4vrHgRVwXSdQw/TjJVaU4vUD+Eu4lPYtgNxKPtj22/bOrjZ3O9we/w==}
     peerDependencies:
       effect: 4.0.2
       react: 19.2.7
       react-dom: 19.2.7
       solid-js: '>=1.9.7'
 
-  '@zerospin/devtools@1.0.0-alpha.15':
-    resolution: {integrity: sha512-HNWGTl9I03Knl7OcWkVGfvtA9t4YiOk4IBbyfdKYWgVfQHVXni1mvetHOZJbOjdx3X5n86mv2LRQAdhRMFmZyA==}
+  '@zerospin/devtools@1.0.0-alpha.17':
+    resolution: {integrity: sha512-WKUN99kBVMwZmU80V6BVG1tgUwHi9BwFQgfO4r2vUbcV8pXFzTUdZfPiHKjhZtH+Qd07/Cnoo+YcqL0rw8O0Ew==}
     peerDependencies:
       effect: 4.0.2
       react: 19.2.7
       react-dom: 19.2.7
 
-  '@zerospin/error@1.0.0-alpha.15':
-    resolution: {integrity: sha512-At+DRM9QNncguuk5TLhgi1yrR1CbeSx39Mk0qTc/abMXWisahz/2vYKNH2QObiQ7dsFHfZqONIlqJCUrvhLHfg==}
+  '@zerospin/error@1.0.0-alpha.17':
+    resolution: {integrity: sha512-vZMvfZ5LH+iaR2vlhALPa4k0XwWk8f3HNHQ8RWN2puj++5OLoU/2Yw3qm6yh0nWa7HOmK0LiudV9MtaMqU/4Ng==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/live-query@1.0.0-alpha.15':
-    resolution: {integrity: sha512-vDub0pbiFctpGiu/jHq4tMTAhpJoP8tTQlwksXd6qkmt6rZz85Vh4oF9kn+3PmQh4SWEnR6yxpQIzHxcQAZE1w==}
+  '@zerospin/live-query@1.0.0-alpha.17':
+    resolution: {integrity: sha512-VsLNKNH9k9ExiCmGDjEI1a1UJFgWWGfC9xNxEDBJOlkvSZmHbNPqF8I3pt7FnZalYQz1A81tzcjEG/xq7E/JzQ==}
 
-  '@zerospin/logger@1.0.0-alpha.15':
-    resolution: {integrity: sha512-Fqben6+q8H+MAZWgLY9UnbukzM6Avw6TtOyUHo3y4a/wGkTOQITESVCX/jXmdDEi3vgWxogZUDmVzB/h7W8JdA==}
+  '@zerospin/logger@1.0.0-alpha.17':
+    resolution: {integrity: sha512-Y7BRA8ErIBKEuJOsx5FQqrxi8El5z9e0lMoqsOhnN4QWFRA1XuoOTknHBPHRb6PcUxjwuxdUxzdMYiZ+BEnPbA==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/native@1.0.0-alpha.15':
-    resolution: {integrity: sha512-3rT3MEZlPNt+A0bBMUySBmoUt7elMsTIa9tQ2uveEP2dD7518vA038IMxFiLAe0c9xOc2s8IILs23PYzICLgjA==}
+  '@zerospin/native@1.0.0-alpha.17':
+    resolution: {integrity: sha512-prR8hd/uEseKZJeNFbG1OipmxZO+6LYqCyWFwFLIPR3wcOsJI8pC2qA8j3HKIUUlcB3aIcwSTuk7jJdsfxyyLg==}
 
-  '@zerospin/owner-release-worker@1.0.0-alpha.15':
-    resolution: {integrity: sha512-Z5jaQ9Uy+LK5tW8ynxnYx0S6jY/dcdeAUIvdeIcXrmxZGjuoaGwGIb+r0Inr1vyv81gKSk30BcTlnjyCnkSQKw==}
+  '@zerospin/owner-release-worker@1.0.0-alpha.17':
+    resolution: {integrity: sha512-DPlDSc3jcIpSkwPz+YpFgp31Sg0MWuziBTlEr4bKwDA9PXjrwgvCKI+xHAh8CItRhoguPNuwqx8HPVWUCyxweA==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/react@1.0.0-alpha.15':
-    resolution: {integrity: sha512-MeU2djBOHwPkOswy/IY+VTemXYPtVgki2nrhgwovT4tUzeJ06NcZAAfOhhMBwwyM6BYpekYSiGBRo3VmsVqcpQ==}
+  '@zerospin/react@1.0.0-alpha.17':
+    resolution: {integrity: sha512-bnGCQJ+E1m72/5E/lD1um1O65ogoxPYoW1CulUwZAaCZ0FBboFlTU1Xd3Dx4M5CuOni7lElvrVfRJPCEjiRDiw==}
     peerDependencies:
       '@opentelemetry/sdk-trace-base': ^2.0.1
       effect: 4.0.2
       react: 19.2.7
       react-dom: 19.2.7
 
-  '@zerospin/sdk@1.0.0-alpha.15':
-    resolution: {integrity: sha512-02E2N856wZkCDteLcN2EJ6ftrLm6w0GzmBZIA904mZYFS/FR5hfODnP1IYF8Rr8I6mWN9UGcpZ6PpkTxQKol5g==}
+  '@zerospin/sdk@1.0.0-alpha.17':
+    resolution: {integrity: sha512-1l18Epsq+v+EiEZs69D3NVqju6rRE+dsj3vYZCuosd0pYPL+/uX+VQP/fEpdeqRIwZQBPfugKCXthIxhTem/3A==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/server-only@1.0.0-alpha.15':
-    resolution: {integrity: sha512-KurCI8RRoN6+Q8aX95kobozEdvTratFK/Nkbz0/DEkBFtRhU8Sasv2JPq/VbhWncscIHdisDBVwHNXf5+7AAdg==}
+  '@zerospin/server-only@1.0.0-alpha.17':
+    resolution: {integrity: sha512-mDjM7jYyAXbdnNiVpHHmYnV/RRZMn6BLtkEKGnatHSh3K6hjMEUfLiMWhYpnJC/2XkhoUEm8E7edG+AW/TdcxQ==}
 
-  '@zerospin/shapes@1.0.0-alpha.15':
-    resolution: {integrity: sha512-5N2FBBKuU+uYjdey4nvqEyoEOviCLDbA6W4eAd7M4a5P+RlqactaM3mv29WOcdqqsxL2+PvJVeBhs4JstOo0vw==}
+  '@zerospin/shapes@1.0.0-alpha.17':
+    resolution: {integrity: sha512-anBUK6iBzP/6ssJI774v9hFfp6XPRyCfUfqjn4XXRhWnUns/h4zwJaE4qPBEhCTI++fSnvMl/g4IFLL9o2AIVA==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/studio@1.0.0-alpha.15':
-    resolution: {integrity: sha512-bL8GDf0+hiFmT0prIR4Nvx5/ZV1XAxreF8v3L3J4HO5+E3b5q9nvfJOmwSM+dsOKHXfzYxfHDwHc4Oo/QA/BiQ==}
+  '@zerospin/studio@1.0.0-alpha.17':
+    resolution: {integrity: sha512-94pKxEzzAxqSripvh6+Ts72aE7F+ACzw82MtQ33OYxGEXgmbNY49VtezGZyWubYVzSrV7nBYVLFMvP9Ih3c2xA==}
     peerDependencies:
       effect: 4.0.2
 
-  '@zerospin/system-diagrams@1.0.0-alpha.15':
-    resolution: {integrity: sha512-4VqX/ws5Auu+PAP5+p/1JJsNLnO6D3M/i9sYOCEuE9UAC2MweYiK/jzcetMkUMOZRTGFP171TP8wZsZHkV2Npw==}
+  '@zerospin/system-diagrams@1.0.0-alpha.17':
+    resolution: {integrity: sha512-yKgc4Ja9u1PXveIB1nOH72pe8Z/AWDXq98QLjuSjldt/tsTPk6HNcsDUcl1GnQR9jhYIGc0tai5a/gehRvT2LA==}
     peerDependencies:
       react: 19.2.7
       react-dom: 19.2.7
 
-  '@zerospin/system-worker@1.0.0-alpha.15':
-    resolution: {integrity: sha512-xV56SFCOi5zuDYlMqa5cxrZM3zlf6+MnMK2YYblDhBx6cuy79GUhDQEgOv5GVMlfDE37XiK6jcKKCzPpY23eNg==}
+  '@zerospin/system-worker@1.0.0-alpha.17':
+    resolution: {integrity: sha512-FlONWMne0GkCssP9vXyAsW4DwqT0KHeLn9lmAyRGMRN1syBnLQDYM56btNOt59NNfLsK/EEB6CQ6TRBHil/XVA==}
     peerDependencies:
       '@opentelemetry/sdk-trace-base': ^2.0.1
       effect: 4.0.2
       react: 19.2.7
       react-dom: 19.2.7
 
-  '@zerospin/zod@1.0.0-alpha.15':
-    resolution: {integrity: sha512-TBBB2cIj2UAmEeOdKsmE1cEc+LeCv/ZAl1xIOog2vqQ1C15IYsQyRAygCTd4pWsCBwbb/KwgxiMYd4H6ha9b7w==}
+  '@zerospin/zod@1.0.0-alpha.17':
+    resolution: {integrity: sha512-qJHvZxejeayd9YAK/e2oJyuL08GJMe/1sG8rsK567ptj+xwXJXW1TLfabVid69fE779UvnUO38MZKi57FPC90Q==}
     peerDependencies:
       effect: 4.0.2
       zod: 4.6.6
@@ -14425,12 +14425,12 @@ snapshots:
 
   '@zag-js/utils@1.46.0': {}
 
-  '@zerospin/agent-worker@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/agent-worker@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/system-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/system-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
       es-toolkit: 1.53.2
@@ -14504,15 +14504,15 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/browser@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/browser@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
       '@remix-run/route-pattern': 0.22.1
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/devtools': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/system-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/devtools': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/system-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb: 0.12.0
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
@@ -14589,15 +14589,15 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/browser@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/browser@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
       '@remix-run/route-pattern': 0.22.1
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/devtools': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/system-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/devtools': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/system-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb: 0.12.0
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
@@ -14674,20 +14674,20 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/cli@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)':
+  '@zerospin/cli@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)':
     dependencies:
       '@effect/platform-node-shared': 4.0.2(effect@4.0.2)
       '@inkjs/ui': 2.0.0(ink@7.1.1(@types/react@19.2.17)(react@19.2.7))
-      '@zerospin/agent-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/native': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/owner-release-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/sdk': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/studio': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(@typescript/typescript6@6.0.2)(date-fns@4.4.0)(effect@4.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)(zod@4.6.6)
-      '@zerospin/system-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/agent-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/native': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/owner-release-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/sdk': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/studio': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(@typescript/typescript6@6.0.2)(date-fns@4.4.0)(effect@4.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)(zod@4.6.6)
+      '@zerospin/system-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       cfonts: 2.10.1
       dotenv: 17.4.2
       effect: 4.0.2
@@ -14806,14 +14806,14 @@ snapshots:
       - webpack
       - yaml
 
-  '@zerospin/core@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/core@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
       '@livestore/wa-sqlite': 1.0.5
       '@remix-run/route-pattern': 0.22.1
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/server-only': 1.0.0-alpha.15
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/server-only': 1.0.0-alpha.17
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb: 0.12.0
       dotenv: 17.4.2
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
@@ -14881,13 +14881,13 @@ snapshots:
       - valibot
       - zod
 
-  '@zerospin/devtools@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/devtools@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
       '@tanstack/react-table': 8.21.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/live-query': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/live-query': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
       effect: 4.0.2
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
@@ -14946,13 +14946,13 @@ snapshots:
       - valibot
       - zod
 
-  '@zerospin/error@1.0.0-alpha.15(effect@4.0.2)':
+  '@zerospin/error@1.0.0-alpha.17(effect@4.0.2)':
     dependencies:
       effect: 4.0.2
 
-  '@zerospin/live-query@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/live-query@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       zustand: 5.1.0(@types/react@19.2.17)(react@19.2.7)(use-sync-external-store@1.7.0(react@19.2.7))
     transitivePeerDependencies:
@@ -15011,19 +15011,19 @@ snapshots:
       - valibot
       - zod
 
-  '@zerospin/logger@1.0.0-alpha.15(effect@4.0.2)':
+  '@zerospin/logger@1.0.0-alpha.17(effect@4.0.2)':
     dependencies:
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
       effect: 4.0.2
 
-  '@zerospin/native@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/native@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
-      '@zerospin/browser': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/system-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/browser': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/system-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
       es-toolkit: 1.53.2
@@ -15097,13 +15097,13 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/owner-release-worker@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/owner-release-worker@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/system-worker': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/system-worker': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb: 0.12.0
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
@@ -15178,7 +15178,7 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/react@1.0.0-alpha.15(fc76dcdf72e89ee951da42280cfacf7f)':
+  '@zerospin/react@1.0.0-alpha.17(fc76dcdf72e89ee951da42280cfacf7f)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@opentelemetry/api': 1.10.0
@@ -15188,14 +15188,14 @@ snapshots:
       '@remix-run/route-pattern': 0.22.1
       '@stylexjs/stylex': 0.19.1
       '@tanstack/react-form': 1.33.5(@tanstack/react-start@1.169.3(@vitejs/plugin-rsc@0.5.38(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react-server-dom-webpack@19.2.7(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(esbuild@0.28.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(rollup@4.67.4))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
-      '@zerospin/browser': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/devtools': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/live-query': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/sdk': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/browser': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/devtools': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/live-query': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/sdk': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       capnweb: 0.12.0
       client-only: 0.0.1
       dotenv: 17.4.2
@@ -15275,12 +15275,12 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/sdk@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/sdk@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/server-only': 1.0.0-alpha.15
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/server-only': 1.0.0-alpha.17
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
       es-toolkit: 1.53.2
     transitivePeerDependencies:
@@ -15338,12 +15338,12 @@ snapshots:
       - valibot
       - zod
 
-  '@zerospin/sdk@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(zod@4.6.6)':
+  '@zerospin/sdk@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(zod@4.6.6)':
     dependencies:
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/server-only': 1.0.0-alpha.15
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/server-only': 1.0.0-alpha.17
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
       es-toolkit: 1.53.2
     transitivePeerDependencies:
@@ -15401,11 +15401,11 @@ snapshots:
       - valibot
       - zod
 
-  '@zerospin/server-only@1.0.0-alpha.15': {}
+  '@zerospin/server-only@1.0.0-alpha.17': {}
 
-  '@zerospin/shapes@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/shapes@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
       drizzle-orm: 1.0.0-rc.6(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
       es-toolkit: 1.53.2
@@ -15458,18 +15458,18 @@ snapshots:
       - valibot
       - zod
 
-  '@zerospin/studio@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(@typescript/typescript6@6.0.2)(date-fns@4.4.0)(effect@4.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)(zod@4.6.6)':
+  '@zerospin/studio@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@types/node@25.5.2)(@types/react@19.2.17)(@typescript/typescript6@6.0.2)(date-fns@4.4.0)(effect@4.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(solid-js@1.9.18)(sql.js@1.16.0)(terser@5.51.2)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(yaml@2.9.1)(zod@4.6.6)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@tailwindcss/vite': 4.3.4(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1)
       '@vitejs/plugin-react': 6.0.3(@rolldown/plugin-babel@0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0))(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))
       '@vitejs/plugin-rsc': 0.5.38(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(react-dom@19.2.7(react@19.2.7))(react-server-dom-webpack@19.2.7(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(react@19.2.7)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1)
-      '@zerospin/browser': 1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/system-diagrams': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/browser': 1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/system-diagrams': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       class-variance-authority: 0.7.1
       clsx: 2.1.1
       effect: 4.0.2
@@ -15570,11 +15570,11 @@ snapshots:
       - yaml
       - zod
 
-  '@zerospin/system-diagrams@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/system-diagrams@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(date-fns@4.4.0)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
       '@base-ui/react': 1.9.0(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@fontsource-variable/geist-mono': 5.3.0
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       es-toolkit: 1.53.2
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
@@ -15634,18 +15634,18 @@ snapshots:
       - valibot
       - zod
 
-  '@zerospin/system-worker@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/system-worker@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-trace-base': 2.12.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-trace-node': 2.12.0(@opentelemetry/api@1.10.0)
       '@remix-run/route-pattern': 0.22.1
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/server-only': 1.0.0-alpha.15
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/server-only': 1.0.0-alpha.17
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       agents: 0.17.4(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))(react@19.2.7)(zod@4.6.6)
       capnweb: 0.12.0
       cloudflare: 6.5.0
@@ -15723,18 +15723,18 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/system-worker@1.0.0-alpha.15(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/system-worker@1.0.0-alpha.17(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/sdk-trace-base@2.12.0(@opentelemetry/api@1.10.0))(@types/react@19.2.17)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(sql.js@1.16.0)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/core': 2.12.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-trace-base': 2.12.0(@opentelemetry/api@1.10.0)
       '@opentelemetry/sdk-trace-node': 2.12.0(@opentelemetry/api@1.10.0)
       '@remix-run/route-pattern': 0.22.1
-      '@zerospin/core': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
-      '@zerospin/error': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/logger': 1.0.0-alpha.15(effect@4.0.2)
-      '@zerospin/server-only': 1.0.0-alpha.15
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/core': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(@types/react@19.2.17)(effect@4.0.2)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(solid-js@1.9.18)(use-sync-external-store@1.7.0(react@19.2.7))(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/error': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/logger': 1.0.0-alpha.17(effect@4.0.2)
+      '@zerospin/server-only': 1.0.0-alpha.17
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       agents: 0.17.4(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@cloudflare/workers-types@5.20260918.1)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))(react@19.2.7)(zod@4.6.6)
       capnweb: 0.12.0
       cloudflare: 6.5.0
@@ -15812,9 +15812,9 @@ snapshots:
       - vite
       - zod
 
-  '@zerospin/zod@1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
+  '@zerospin/zod@1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)':
     dependencies:
-      '@zerospin/shapes': 1.0.0-alpha.15(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
+      '@zerospin/shapes': 1.0.0-alpha.17(@cloudflare/workers-types@5.20260918.1)(@opentelemetry/api@1.10.0)(effect@4.0.2)(sql.js@1.16.0)(valibot@1.5.0(typescript@6.0.2))(zod@4.6.6)
       effect: 4.0.2
       es-toolkit: 1.53.2
       zod: 4.6.6

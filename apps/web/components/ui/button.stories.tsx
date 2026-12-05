@@ -35,7 +35,7 @@ const meta = {
   render: (props) => {
     const { children, ...buttonProps } = props;
     return (
-      <Button {...buttonProps} nativeButton={false} render={<Link href="/replace" role="link" />
+      <Button {...buttonProps} nativeButton={false} render={<Link href="https://app.qrk.sh/me" role="link" />
         }>{children}
       </Button>
     );
@@ -53,22 +53,22 @@ export const AllVariants = {
 import { Button } from "@qrk.sh/bricks/components/button";
 
 <div className="flex flex-wrap items-center gap-4">
-  <Button nativeButton={false} render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Default
   </Button>
-  <Button nativeButton={false} variant="destructive" render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} variant="destructive" render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Destructive
   </Button>
-  <Button nativeButton={false} variant="outline" render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} variant="outline" render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Outline
   </Button>
-  <Button nativeButton={false} variant="secondary" render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} variant="secondary" render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Secondary
   </Button>
-  <Button nativeButton={false} variant="ghost" render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} variant="ghost" render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Ghost
   </Button>
-  <Button nativeButton={false} variant="link" render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} variant="link" render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Link
   </Button>
 </div>`,
@@ -77,22 +77,22 @@ import { Button } from "@qrk.sh/bricks/components/button";
   },
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
-      <Button nativeButton={false} render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Default
       </Button>
-      <Button nativeButton={false} variant="destructive" render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} variant="destructive" render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Destructive
       </Button>
-      <Button nativeButton={false} variant="outline" render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} variant="outline" render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Outline
       </Button>
-      <Button nativeButton={false} variant="secondary" render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} variant="secondary" render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Secondary
       </Button>
-      <Button nativeButton={false} variant="ghost" render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} variant="ghost" render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Ghost
       </Button>
-      <Button nativeButton={false} variant="link" render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} variant="link" render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Link
       </Button>
     </div>
@@ -108,16 +108,16 @@ export const Sizes = {
 import { Button } from "@qrk.sh/bricks/components/button";
 
 <div className="flex flex-wrap items-center gap-4">
-  <Button nativeButton={false} size="sm" render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} size="sm" render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Small
   </Button>
-  <Button nativeButton={false} render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Default
   </Button>
-  <Button nativeButton={false} size="lg" render={<Link href="/replace" role="link" />
+  <Button nativeButton={false} size="lg" render={<Link href="https://app.qrk.sh/me" role="link" />
     }>Large
   </Button>
-  <Button nativeButton={false} size="icon" render={<Link aria-label="Open Dashboard" href="/replace" role="link" />}>
+  <Button nativeButton={false} size="icon" render={<Link aria-label="Open Dashboard" href="https://app.qrk.sh/me" role="link" />}>
       →
     </Button>
 </div>`,
@@ -126,16 +126,16 @@ import { Button } from "@qrk.sh/bricks/components/button";
   },
   render: () => (
     <div className="flex flex-wrap items-center gap-4">
-      <Button nativeButton={false} size="sm" render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} size="sm" render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Small
       </Button>
-      <Button nativeButton={false} render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Default
       </Button>
-      <Button nativeButton={false} size="lg" render={<Link href="/replace" role="link" />
+      <Button nativeButton={false} size="lg" render={<Link href="https://app.qrk.sh/me" role="link" />
         }>Large
       </Button>
-      <Button nativeButton={false} size="icon" render={<Link aria-label="Open Dashboard" href="/replace" role="link" />}>
+      <Button nativeButton={false} size="icon" render={<Link aria-label="Open Dashboard" href="https://app.qrk.sh/me" role="link" />}>
           →
         </Button>
     </div>
@@ -150,7 +150,7 @@ export const Playground = {
         code: `import Link from "next/link";
 import { Button } from "@qrk.sh/bricks/components/button";
 
-<Button nativeButton={false} variant="default" size="default" render={<Link href="/replace" role="link" />}>Dashboard</Button>`,
+<Button nativeButton={false} variant="default" size="default" render={<Link href="https://app.qrk.sh/me" role="link" />}>Dashboard</Button>`,
       },
     },
   },

@@ -177,8 +177,7 @@ precached shell if the document fetch fails and continues to cache immutable
 build assets. Auth responses and request-specific HTML stay out of Cache Storage.
 Configure the App deployment's server-only `CLERK_SECRET_KEY` and its
 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_ORIGIN`, and
-`NEXT_PUBLIC_WEB_ORIGIN`. Keep the App origin and Web's allowed post-sign-in
-redirect origins aligned, including for previews. See the
+`NEXT_PUBLIC_WEB_ORIGIN`. Set the App origin to the deployment serving sign-in and sign-up, including for previews. See the
 [navigation and reload research](../../wiki/research/2026-11-18-pwa-navigation-and-reload.md).
 
 After a successful online visit, a previously verified user can reopen the exact
@@ -207,8 +206,8 @@ layout reopens normally. A supported SQL upgrade drains its retained old-format
 commands and commits forward schema changes before session readiness. QRK adds
 no command flush or shutdown protocol to the update button.
 
-Local verification uses the existing `app.qrk.localhost` origin, the documented Web
-`__dev` sign-in handoff and the production preview. Do not substitute another
+Local verification uses the existing `app.qrk.localhost` origin, the App
+`__dev` sign-in route and the production preview. Do not substitute another
 origin to obtain an empty cache. The resource cache is separate from Zerospin
 IndexedDB/SQLite state; do not delete domain storage to clear an application build.
 

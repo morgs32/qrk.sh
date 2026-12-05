@@ -18,15 +18,11 @@ export default function App(props: { children: ReactNode }) {
   return (
     <ClerkProvider
       publishableKey={publishableKey}
-      allowedRedirectOrigins={[webOrigin]}
-      isSatellite={import.meta.env.DEV}
-      domain={import.meta.env.DEV ? "app.qrk.localhost" : undefined}
-      satelliteAutoSync={import.meta.env.DEV}
-      signInUrl={new URL("/sign-in", webOrigin).href}
-      signUpUrl={new URL("/sign-up", webOrigin).href}
+      signInUrl="/sign-in"
+      signUpUrl="/sign-up"
       afterSignOutUrl={new URL("/", webOrigin).href}
-      signInFallbackRedirectUrl={new URL("/replace", webOrigin).href}
-      signUpFallbackRedirectUrl={new URL("/replace", webOrigin).href}
+      signInFallbackRedirectUrl={"/me"}
+      signUpFallbackRedirectUrl={"/me"}
       appearance={{
         elements: { userButtonPopoverActionButtonIcon: "!size-5" },
         variables: { fontSize: "1rem" },

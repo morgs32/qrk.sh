@@ -37,7 +37,7 @@ export default function UserLayout(props: { children: ReactNode }) {
     if (!user) void clearConnectedUser().catch(error => toast.error(String(error)));
   }, [isLoaded, user]);
   if (!isLoaded) return null;
-  if (!user) return <RedirectToSignIn />;
+  if (!user) return <RedirectToSignIn redirectUrl={window.location.href} />;
   const getCredentials = Effect.fn("App.getCredentials")(function* () {
     const acquisition = startupTiming.credentialsStarted();
     const credentials = Effect.gen(function* () {

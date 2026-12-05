@@ -24,7 +24,7 @@ SDK skill ID). Skill content follows the installed package version.
 
 The frontends have separate framework owners:
 
-- `apps/web` uses Next.js App Router at `qrk.sh` and owns the public homepage at `/` and the `/sign-in`, `/sign-up`, `/replace`, and `/ordered-outline` routes.
+- `apps/web` uses Next.js App Router at `qrk.sh` and owns the public homepage at `/` and the `/ordered-outline` route.
 - `apps/app` uses TanStack Start in SPA mode at `app.qrk.sh` and owns dashboards at `/:username` and site workspaces under `/:username/site`.
 - `apps/bricks` provides the `@qrk.sh/bricks` workspace package and runs the dedicated Brick Storybook.
 
@@ -105,9 +105,8 @@ Portless selects an unused internal frontend port. API and Zerospin keep ports
 
 Admin displays system diagrams from metadata projected at startup/build time; restart or rebuild Admin after declaration changes. It runs locally without authentication.
 
-Web has no `web.` prefix. Sign in through Web; `/replace` redirects to the
-authenticated username at `https://app.qrk.localhost`. App is served
-directly on its own hostname. The trusted HTTPS wildcard proxy on port 443 is
+Web links directly to `https://app.qrk.localhost/me`. App hosts sign-in and sign-up.
+The trusted HTTPS wildcard proxy on port 443 is
 shared with other projects. The root command pins HTTPS on port 443 and
 auto-starts that listener if needed; an explicit start uses
 `pnpm exec portless proxy start --port 443 --https --wildcard`. Portless's first
@@ -199,14 +198,11 @@ owns module RPCs, Clerk-authenticated uploads, and asset serving. See
 `https://app.qrk.localhost`, matching App's browser origin. New public
 asset URLs use `https://api.qrk.localhost/assets`.
 App's optional `NEXT_PUBLIC_WEB_ORIGIN` defaults to `https://qrk.localhost`
-in development and `https://qrk.sh` in production. Its authentication links use
-that absolute Web origin, including when App is opened on its own hostname.
-Web's optional `NEXT_PUBLIC_APP_ORIGIN` defaults to
-`https://app.qrk.localhost` in development and `https://app.qrk.sh` in
-production. Web permits this exact redirect origin and `/replace` sends the
-authenticated username there. Explicit App return URLs survive the Web
-sign-in flow. App enables Clerk satellite synchronization only in development;
-production uses the shared `qrk.sh` Clerk domain without the development satellite.
+in development and `https://qrk.sh` in production. App returns there after sign-out.
+Web's optional `NEXT_PUBLIC_APP_ORIGIN` selects the editor link destination.
+It defaults to `https://app.qrk.localhost` in development and `https://app.qrk.sh`
+in production. App serves `/sign-in` and `/sign-up` on its own origin. Successful
+authentication resumes the requested editor URL or opens `/me`.
 App's development and static-preview RPC proxies use the server-only
 `APP_WORKER_ORIGIN` override, defaulting to `http://127.0.0.1:8787`.
 `NEXT_PUBLIC_API_URL` remains the browser's HTTPS API origin; local Node proxy
@@ -248,7 +244,7 @@ writes static output to `apps/app/dist/client`, including `index.html` as
 the SPA shell. Run `pnpm nx run @qrk.sh/app:preview` for its local static
 preview on port 10010 (`PORT` overrides it). Web
 production startup defaults to port 10011. The separate preview configuration has no Start server
-plugin. Open App's own hostname; Web remains available for authentication.
+plugin. Open App's own hostname to sign in.
 
 App Storybook includes the Brick previews alongside editor stories. See
 [Modules README](apps/app/modules/README.md) for the backend-origin setting. API
@@ -259,7 +255,7 @@ need their origin updated separately.
 
 Web remains a Next.js deployment at `qrk.sh`; App's static TanStack Start SPA
 targets `app.qrk.sh`. Route each hostname to its own Vercel project. Web
-retains its public and authentication routes; it does not proxy App paths.
+serves public pages and links to the editor on App.
 
 App's Vercel configuration serves `dist/client`, resolves assets and RPC
 forwarding before falling back to `index.html` for application deep links.
@@ -338,8 +334,9 @@ Durable Object namespaces are configured. See [API's production deployment notes
 The existing **QRK.SH** Clerk application has a production instance for `qrk.sh`,
 cloned from development with required, immutable usernames. Its Frontend API is
 `https://clerk.qrk.sh`; its account portal is `https://accounts.qrk.sh`.
-Production Paths use `/sign-in`, `/sign-up`, and `/` for home/sign-out; the
-application retains `/replace` as its post-authentication destination.
+For the App-owned auth rollout, use `https://app.qrk.sh/sign-in` and
+`https://app.qrk.sh/sign-up` for Clerk's sign-in and sign-up URLs.
+The default editor destination is `https://app.qrk.sh/me`.
 
 Cloudflare has these additional DNS-only CNAME records:
 
@@ -355,7 +352,7 @@ Clerk's production DNS, email configuration, and both certificates are verified.
 Google OAuth uses the existing `qrksh-com` project and the
 `QRK.SH Production (Clerk)` Web client, configured with JavaScript origin
 `https://qrk.sh` and redirect URI `https://clerk.qrk.sh/v1/oauth_callback`.
-Its credentials are saved in Clerk. The live `https://qrk.sh/sign-in` Google
+Its credentials are saved in Clerk. The former Web sign-in Google
 redirect was verified against that client and callback with only `openid`,
 email, and profile scopes; no Google account was selected or production user
 created during verification.

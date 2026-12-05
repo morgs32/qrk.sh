@@ -140,12 +140,12 @@
     "@prosekit/pm": "0.1.20",
     "@remix-run/route-pattern": "^0.22.1",
     "@unpic/react": "1.0.2",
-    "@zerospin/core": "1.0.0-alpha.15",
-    "@zerospin/error": "1.0.0-alpha.15",
-    "@zerospin/logger": "1.0.0-alpha.15",
-    "@zerospin/sdk": "1.0.0-alpha.15",
-    "@zerospin/shapes": "1.0.0-alpha.15",
-    "@zerospin/zod": "1.0.0-alpha.15",
+    "@zerospin/core": "1.0.0-alpha.17",
+    "@zerospin/error": "1.0.0-alpha.17",
+    "@zerospin/logger": "1.0.0-alpha.17",
+    "@zerospin/sdk": "1.0.0-alpha.17",
+    "@zerospin/shapes": "1.0.0-alpha.17",
+    "@zerospin/zod": "1.0.0-alpha.17",
     "capnweb": "^0.12.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.3.0",
@@ -162,7 +162,7 @@
     "react-dom": "19.2.7",
     "react-json-view-lite": "^2.5.0",
     "swr": "^2.3.3",
-    "@zerospin/system-worker": "1.0.0-alpha.15"
+    "@zerospin/system-worker": "1.0.0-alpha.17"
   },
   "devDependencies": {
     "@shadcn/lint": "0.2.5",

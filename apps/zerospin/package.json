@@ -14,8 +14,8 @@
   },
   "dependencies": {
     "@clerk/backend": "^3.8.5",
-    "@json-render/core": "^0.20.0",
-    "@json-render/react": "^0.20.0",
+    "@json-render/core": "0.24.0",
+    "@json-render/react": "0.24.0",
     "@qrk.sh/bricks": "workspace:*",
     "@zerospin/core": "1.0.0-alpha.17",
     "@zerospin/error": "1.0.0-alpha.17",

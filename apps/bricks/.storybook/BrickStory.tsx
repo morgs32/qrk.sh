@@ -10,7 +10,7 @@ import { BrickWrapper } from "../src/components/BrickWrapper";
 import { Input } from "../src/components/Input";
 import { Alert, AlertDescription, AlertTitle } from "../src/components/alert";
 import { Checkbox } from "../src/components/checkbox";
-import { Button } from "../src/components/button";
+import { Button } from "@qrk.sh/bricks/components/button";
 import { StudioSidebar } from "../src/components/StudioSidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../src/components/tabs";
 import type { IModule } from "../src/modules/react/types";
@@ -57,10 +57,9 @@ export function BrickStory<STATE_SHAPE extends IShape>(props: {
   const decodeState = Schema.decodeUnknownSync(
     Schema.toType(makeEffectSchema<STATE_SHAPE>(definition.stateShape)),
   );
-  const sketch =
-    moduleState === null
-      ? null
-      : renderSketch(decodeState(moduleState, { onExcessProperty: "ignore" }));
+  const brickState = moduleState === null ? null : decodeState(moduleState, { onExcessProperty: "ignore" });
+  const canGenerate = view.canRenderSpec(brickState);
+  const sketch = brickState === null ? null : renderSketch(brickState);
 
   async function uploadImage(file: File, options: { signal: AbortSignal }): Promise<string> {
     const { signal } = options;
@@ -158,6 +157,7 @@ export function BrickStory<STATE_SHAPE extends IShape>(props: {
                     return width > 0 && height > 0 ? width / height : undefined;
                   }}
                   onSave={(state) => {
+                    activeGeneration.current?.abort();
                     setModuleState(state);
                     return { _tag: "Success", success: undefined };
                   }}
@@ -170,7 +170,7 @@ export function BrickStory<STATE_SHAPE extends IShape>(props: {
                 className="flex max-w-3xl flex-col gap-2"
                 onSubmit={async (event) => {
                   event.preventDefault();
-                  if (activeGeneration.current !== null) return;
+                  if (!canGenerate || activeGeneration.current !== null) return;
                   const request = new AbortController();
                   activeGeneration.current = request;
                   setIsGeneratingSpec(true);
@@ -183,7 +183,7 @@ export function BrickStory<STATE_SHAPE extends IShape>(props: {
                       const result = await api.generateSpec(
                         definition.id,
                         generatePrompt,
-                        { brickState: moduleState, placementState },
+                        { brickState, placementState },
                         spec,
                       );
                       if (request.signal.aborted) return;
@@ -216,7 +216,7 @@ export function BrickStory<STATE_SHAPE extends IShape>(props: {
                   onChange={(event) => setGeneratePrompt(event.target.value)}
                 />
                 <div className="flex flex-wrap gap-2">
-                  <Button disabled={isGeneratingSpec} type="submit">
+                  <Button disabled={!canGenerate || isGeneratingSpec} type="submit">
                     Generate
                   </Button>
                   {isGeneratingSpec ? (
@@ -245,6 +245,7 @@ export function BrickStory<STATE_SHAPE extends IShape>(props: {
                     Reset to default
                   </Button>
                 </div>
+                {!canGenerate && <p>Add content to preview a generated layout</p>}
               </form>
               {isGeneratingSpec ? <p role="status">Generating spec…</p> : null}
               {generateError === undefined ? null : (

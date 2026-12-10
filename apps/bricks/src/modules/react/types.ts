@@ -48,6 +48,8 @@ export type IModule<MODULE extends string> = {
     measureFrame?: (selector: string) => number | undefined;
   }) => ReactNode;
   def: IModuleBrickDef<MODULE>;
+  /** Whether the decoded Brick state displays its layout in the preview. */
+  canRenderSpec: (brickState: Readonly<Record<string, unknown>> | null) => boolean;
   Render: (props: { brickState: unknown; placementState: unknown; spec: Spec; layoutId: string }) => ReactNode;
   variants: {
     default: ReturnType<typeof makeModuleVersion>["variants"]["default"] & {

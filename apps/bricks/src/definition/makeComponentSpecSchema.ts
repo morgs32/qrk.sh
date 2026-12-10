@@ -1,4 +1,5 @@
-import { makeEffectSchema, type IShape } from "@zerospin/shapes";
+import { compileDescriptor, type IShape } from "@zerospin/shapes";
+import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { mapValues } from "es-toolkit";
 
@@ -16,26 +17,21 @@ export function makeComponentSpecSchema<
   slots?: readonly string[];
   description?: string;
 }) {
-  const propsSchema = makeEffectSchema(componentMetadata.propsShape);
-  const dynamicProps = Schema.Struct(
-    mapValues(propsSchema.fields, (fieldSchema, key) => {
-      const descriptor = componentMetadata.propsShape[key as keyof PROPS_SHAPE];
-      const dynamicField = Schema.Union([fieldSchema, stateRefSchema]);
-      if (
-        descriptor !== undefined &&
-        typeof descriptor === "object" &&
-        "nullable" in descriptor &&
-        descriptor.nullable === true
-      ) {
-        return Schema.optional(dynamicField);
-      }
-      return dynamicField;
-    }),
-  );
+  const fields = mapValues(componentMetadata.propsShape, (descriptor) => {
+    const { decodedSchema, defaultValue } = compileDescriptor(descriptor);
+    const field = Schema.Union([decodedSchema, stateRefSchema]);
+    if (descriptor.nullable === true) {
+      const fallback = defaultValue === undefined ? Effect.succeed(null) : Effect.sync(defaultValue);
+      return field.pipe(Schema.withDecodingDefaultTypeKey(fallback));
+    }
+    return field;
+  });
 
   return Schema.Struct({
     type: Schema.Literal(componentMetadata.type),
-    props: dynamicProps,
+    // An empty Effect Struct allows arbitrary keys, even in strict decoding.
+    props:
+      Object.keys(fields).length === 0 ? Schema.Record(Schema.String, Schema.Never) : Schema.Struct(fields),
     children: Schema.optional(Schema.Array(Schema.String)),
     slots: Schema.optional(Schema.Record(Schema.String, Schema.Array(Schema.String))),
     visible: Schema.optional(Schema.Unknown),

@@ -26,6 +26,14 @@ export function makeComponentSpecSchema<
     }
     return field;
   });
+  // json-render uses children for default content and reserves __proto__.
+  const namedSlots = componentMetadata.slots?.filter((name) => name !== "default" && name !== "__proto__");
+  const slots = Schema.Record(Schema.String, Schema.Array(Schema.String)).check(
+    Schema.makeFilter((writtenSlots) => {
+      const unknown = Object.keys(writtenSlots).find((name) => !namedSlots?.includes(name));
+      return unknown === undefined || { path: [unknown], issue: "Unsupported named slot" };
+    }),
+  );
 
   return Schema.Struct({
     type: Schema.Literal(componentMetadata.type),
@@ -33,7 +41,7 @@ export function makeComponentSpecSchema<
     props:
       Object.keys(fields).length === 0 ? Schema.Record(Schema.String, Schema.Never) : Schema.Struct(fields),
     children: Schema.optional(Schema.Array(Schema.String)),
-    slots: Schema.optional(Schema.Record(Schema.String, Schema.Array(Schema.String))),
+    slots: Schema.optional(slots),
     visible: Schema.optional(Schema.Unknown),
     on: Schema.optional(Schema.Unknown),
     repeat: Schema.optional(Schema.Unknown),

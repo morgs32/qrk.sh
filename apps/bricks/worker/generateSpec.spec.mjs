@@ -33,6 +33,30 @@ it.each([
   expect(result.left.message).toContain(property);
 });
 
+it.each([
+  ["ArticleBrick", { title: "A", subtitle: "", content: null }, "header", true],
+  ["ArticleBrick", { title: "A", subtitle: "", content: null }, "header", false],
+  ["Row", { gap: 2 }, "default", false],
+])("rejects %s with props %j and named slot %s when visible is %s", async (type, props, slot, visible) => {
+  const candidate = {
+    root: "a",
+    elements: {
+      a: { type, props, slots: { [slot]: ["b"] }, visible: { $state: "/showA" } },
+      b: { type: "ArticleBrick", props: { title: "B", subtitle: "", content: null } },
+    },
+  };
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({
+    choices: [{ finish_reason: "stop", message: { content: JSON.stringify(candidate) } }],
+  }));
+
+  const result = await generateSpec({ ...articleRequest, state: { showA: visible } });
+
+  expect(result).toMatchObject({
+    _tag: "Left",
+    left: { code: "invalid-generated-spec", message: expect.stringContaining(`a (${type}).slots.${slot}`) },
+  });
+});
+
 it.each([[2, 4], [4, 2]])("accepts numeric Row gap %i and Column gap %i", async (rowGap, columnGap) => {
   const candidate = {
     root: "outer",

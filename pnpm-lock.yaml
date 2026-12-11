@@ -146,8 +146,8 @@ importers:
         specifier: ^5.2.7
         version: 5.3.0
       '@json-render/core':
-        specifier: ^0.20.0
-        version: 0.20.0
+        specifier: 0.24.0
+        version: 0.24.0
       '@qrk.sh/bricks':
         specifier: workspace:*
         version: link:../bricks
@@ -351,11 +351,11 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@json-render/core':
-        specifier: ^0.20.0
-        version: 0.20.0
+        specifier: 0.24.0
+        version: 0.24.0
       '@json-render/react':
-        specifier: ^0.20.0
-        version: 0.20.0(react@19.2.7)
+        specifier: 0.24.0
+        version: 0.24.0(react@19.2.7)
       '@meowdown/core':
         specifier: 0.72.1
         version: 0.72.1(@lezer/common@1.5.3)(@shikijs/types@4.5.0)(@types/hast@3.0.5)(prosemirror-model@1.25.12)(prosemirror-state@1.4.4)(prosemirror-transform@1.12.2)(prosemirror-view@1.42.6)(typescript@6.0.2)(yjs@13.6.33)
@@ -446,6 +446,9 @@ importers:
       swr:
         specifier: ^2.3.3
         version: 2.4.1(react@19.2.7)
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@shadcn/lint':
         specifier: 0.2.5
@@ -639,11 +642,11 @@ importers:
         specifier: ^3.8.5
         version: 3.8.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@json-render/core':
-        specifier: ^0.20.0
-        version: 0.20.0
+        specifier: 0.24.0
+        version: 0.24.0
       '@json-render/react':
-        specifier: ^0.20.0
-        version: 0.20.0(react@19.2.7)
+        specifier: 0.24.0
+        version: 0.24.0(react@19.2.7)
       '@qrk.sh/bricks':
         specifier: workspace:*
         version: link:../bricks
@@ -2410,11 +2413,11 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@json-render/core@0.20.0':
-    resolution: {integrity: sha512-cXAXn7h3QaylefQgh85AEGPuVq4C8SJ3k9JqigWLJhaBSozF1Fmsrm43DP16RmkqNiVgj5pBRdmB48lEO5qlow==}
+  '@json-render/core@0.24.0':
+    resolution: {integrity: sha512-RoKG8fNTXJ2ovwT1tvb3f6xyjDrzqZo9LTelZZoYnssuMA50oxTlWyBgjWJNy4TP+C/iFNNaI/Qcv/JPS7Te1w==}
 
-  '@json-render/react@0.20.0':
-    resolution: {integrity: sha512-arRrlf7zeIJYM6i2JHcTBKW5Kl+ErBtoNR29h4i6rG4AtTzLmaWDgPTs35pr3MdSCTp0UxKwY4O3vWMdUihpRQ==}
+  '@json-render/react@0.24.0':
+    resolution: {integrity: sha512-xDz/yA3Uyw1d+dZXRWpXOT84+xBt7qF6DiNZtFVGk5sCXiPElfgaq1ixv260G1/kD3duGupctr4hs+tLpOA1RQ==}
     peerDependencies:
       react: 19.2.7
 
@@ -2506,6 +2509,7 @@ packages:
     engines: {node: '>=18'}
     peerDependencies:
       '@cfworker/json-schema': ^4.1.1
+      zod: 4.6.6
     peerDependenciesMeta:
       '@cfworker/json-schema':
         optional: true
@@ -10882,12 +10886,12 @@ snapshots:
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
 
-  '@cloudflare/codemode@0.4.4(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4))(zod@4.6.6)':
+  '@cloudflare/codemode@0.4.4(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4)(zod@4.6.6))(zod@4.6.6)':
     dependencies:
       '@types/json-schema': 7.0.15
       acorn: 8.19.0
     optionalDependencies:
-      '@modelcontextprotocol/sdk': 1.29.0(@cfworker/json-schema@4.1.4)
+      '@modelcontextprotocol/sdk': 1.29.0(@cfworker/json-schema@4.1.4)(zod@4.6.6)
       zod: 4.6.6
 
   '@cloudflare/kv-asset-handler@0.5.0': {}
@@ -11769,13 +11773,13 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@json-render/core@0.20.0':
+  '@json-render/core@0.24.0':
     dependencies:
       zod: 4.6.6
 
-  '@json-render/react@0.20.0(react@19.2.7)':
+  '@json-render/react@0.24.0(react@19.2.7)':
     dependencies:
-      '@json-render/core': 0.20.0
+      '@json-render/core': 0.24.0
       react: 19.2.7
 
   '@lezer/common@1.5.3': {}
@@ -11983,7 +11987,7 @@ snapshots:
       - y-prosemirror
       - yjs
 
-  '@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4)':
+  '@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4)(zod@4.6.6)':
     dependencies:
       '@hono/node-server': 1.19.18(hono@4.13.16)
       ajv: 8.20.0
@@ -15905,8 +15909,8 @@ snapshots:
     dependencies:
       '@babel/plugin-proposal-decorators': 8.0.2(@babel/core@7.29.7)
       '@cfworker/json-schema': 4.1.4
-      '@cloudflare/codemode': 0.4.4(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4))(zod@4.6.6)
-      '@modelcontextprotocol/sdk': 1.29.0(@cfworker/json-schema@4.1.4)
+      '@cloudflare/codemode': 0.4.4(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4)(zod@4.6.6))(zod@4.6.6)
+      '@modelcontextprotocol/sdk': 1.29.0(@cfworker/json-schema@4.1.4)(zod@4.6.6)
       '@rolldown/plugin-babel': 0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(yaml@2.9.1))
       cron-schedule: 6.0.0
       esbuild: 0.28.2
@@ -15932,8 +15936,8 @@ snapshots:
     dependencies:
       '@babel/plugin-proposal-decorators': 8.0.2(@babel/core@7.29.7)
       '@cfworker/json-schema': 4.1.4
-      '@cloudflare/codemode': 0.4.4(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4))(zod@4.6.6)
-      '@modelcontextprotocol/sdk': 1.29.0(@cfworker/json-schema@4.1.4)
+      '@cloudflare/codemode': 0.4.4(@modelcontextprotocol/sdk@1.29.0(@cfworker/json-schema@4.1.4)(zod@4.6.6))(zod@4.6.6)
+      '@modelcontextprotocol/sdk': 1.29.0(@cfworker/json-schema@4.1.4)(zod@4.6.6)
       '@rolldown/plugin-babel': 0.2.4(@babel/core@7.29.7)(@babel/runtime@8.1.0)(@voidzero-dev/vite-plus-core@1.0.0(@types/node@25.5.2)(esbuild@0.28.2)(jiti@2.7.0)(sass-embedded@1.104.1)(sass@1.104.1)(terser@5.51.2)(typescript@6.0.2)(yaml@2.9.1))
       cron-schedule: 6.0.0
       esbuild: 0.28.2

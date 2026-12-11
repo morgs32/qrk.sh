@@ -19,7 +19,7 @@
     "@clerk/backend": "3.8.5",
     "@clerk/react": "6.17.8",
     "@fontsource/silkscreen": "^5.2.7",
-    "@json-render/core": "^0.20.0",
+    "@json-render/core": "0.24.0",
     "@qrk.sh/bricks": "workspace:*",
     "@qrk.sh/web": "workspace:*",
     "@qrk.sh/zerospin": "workspace:*",

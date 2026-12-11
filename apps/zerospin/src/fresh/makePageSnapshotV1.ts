@@ -1,9 +1,11 @@
+import { placementSpecSchema } from "@qrk.sh/bricks/definition/placementSpecSchema";
 import { resolveBrickLayout } from "@qrk.sh/bricks/modules/freshLibrary";
 import type { IInferDecodedRow } from "@zerospin/shapes";
 import type { brickV1 } from "@qrk.sh/bricks/zerospin/models/brick/BrickV1";
 import type { wallV1 } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
 import type { placementV1 } from "@qrk.sh/bricks/zerospin/models/placement/PlacementV1";
 import type { pageSnapshotSchema } from "@qrk.sh/bricks/zerospin/models/pageSnapshot/pageSnapshotSchema";
+import * as Schema from "effect/Schema";
 
 export function makePageSnapshotV1(props: {
   preferredRowSizing: boolean;
@@ -68,11 +70,14 @@ export function makePageSnapshotV1(props: {
                   layoutId: placement.layoutId,
                   placementState: placement.state,
                   widthWeight: placement.widthWeight,
-                  spec: resolveBrickLayout({
-                    moduleId: brick.moduleId,
-                    layoutId: placement.layoutId,
-                    brickState: brick.state,
-                  }),
+                  spec: Schema.decodeUnknownSync(placementSpecSchema)(
+                    resolveBrickLayout({
+                      moduleId: brick.moduleId,
+                      layoutId: placement.layoutId,
+                      brickState: brick.state,
+                    }),
+                    { onExcessProperty: "error" },
+                  ),
                 };
               }),
             })),

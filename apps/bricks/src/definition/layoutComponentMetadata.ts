@@ -1,6 +1,9 @@
 import { primitives } from "@zerospin/shapes";
+import * as Schema from "effect/Schema";
 
 import { defineComponentMetadata } from "./defineComponentMetadata";
+
+const gap = primitives.json({ schema: Schema.Literals([2, 4]) });
 
 const justifyContent = primitives.enum({
   values: ["flex-start", "flex-end", "center", "space-between", "space-around", "space-evenly"],
@@ -44,7 +47,7 @@ export const brickFooterComponentMetadata = defineComponentMetadata({
 export const columnComponentMetadata = defineComponentMetadata({
   type: "Column",
   propsShape: {
-    gap: primitives.integer(),
+    gap,
     justifyContent,
     alignItems,
     flexWrap,
@@ -57,7 +60,7 @@ export const columnComponentMetadata = defineComponentMetadata({
 export const rowComponentMetadata = defineComponentMetadata({
   type: "Row",
   propsShape: {
-    gap: primitives.integer(),
+    gap,
     justifyContent,
     alignItems,
     flexWrap,

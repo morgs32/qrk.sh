@@ -41,8 +41,14 @@ const image = makeModuleView(imageV4, {
   },
 });
 
+function canRenderSpec(brickState: Readonly<Record<string, unknown>> | null) {
+  const imageUrl = brickState?.imageUrl;
+  return typeof imageUrl === "string" && imageUrl.trim() !== "";
+}
+
 export const imageView = {
   ...image,
+  canRenderSpec,
   initialDrafts: {
     round: { imageUrl: "", altText: "", caption: "", crop: null, round: true },
   },
@@ -54,7 +60,7 @@ export const imageView = {
   Render(props: Parameters<typeof image.Render>[0]) {
     const { brickState, placementState, spec, layoutId } = props;
     const decoded = brickState === null ? null : decodeImageState(brickState, { onExcessProperty: "ignore" });
-    if (decoded !== null && decoded.imageUrl.trim() === "") {
+    if (decoded !== null && !canRenderSpec(decoded)) {
       return <ImagePlaceholder round={decoded.round} />;
     }
 

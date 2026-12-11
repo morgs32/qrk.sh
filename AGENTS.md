@@ -2,6 +2,8 @@
 
 ## Daily choices
 
+- For 2026-12-10, work directly on `main`. Use a branch and PR for MOR-466. Codex performs manual verification.
+
 - For the 2026-12-05 Zerospin alpha.17 upgrade, use a branch and pull request. Codex runs local verification.
 
 - For the 2026-12-01 Zerospin alpha.13 upgrade, use a branch and pull request. Codex runs local verification.

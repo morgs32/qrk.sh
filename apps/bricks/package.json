@@ -131,8 +131,8 @@
     "@cloudflare/puppeteer": "^1.1.0",
     "@fontsource-variable/geist": "^5.2.8",
     "@fontsource-variable/geist-mono": "5.3.0",
-    "@json-render/core": "^0.20.0",
-    "@json-render/react": "^0.20.0",
+    "@json-render/core": "0.24.0",
+    "@json-render/react": "0.24.0",
     "@meowdown/core": "0.72.1",
     "@meowdown/markdown": "0.72.0",
     "@meowdown/react": "0.71.4",
@@ -162,6 +162,7 @@
     "react-dom": "19.2.7",
     "react-json-view-lite": "^2.5.0",
     "swr": "^2.3.3",
+    "zod": "4.6.6",
     "@zerospin/system-worker": "1.0.0-alpha.17"
   },
   "devDependencies": {

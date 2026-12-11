@@ -8,7 +8,7 @@ import type { defineComponentMetadata } from "./defineComponentMetadata";
 
 const stateRefSchema = makeZodSchema({
   $state: primitives.text(),
-});
+}).strict();
 
 export function makeCatalogFromComponentMetadata(
   componentMetadata: Record<string, ReturnType<typeof defineComponentMetadata>>,
@@ -17,17 +17,12 @@ export function makeCatalogFromComponentMetadata(
     const dynamicProps = makeZodSchema({}).extend(
       mapValues(metadata.propsShape, (descriptor) => {
         const dynamicField = descriptorToZod(descriptor).or(stateRefSchema);
-        if (
-          descriptor !== undefined &&
-          typeof descriptor === "object" &&
-          "nullable" in descriptor &&
-          descriptor.nullable === true
-        ) {
+        if (descriptor.nullable === true) {
           return dynamicField.optional();
         }
         return dynamicField;
       }),
-    );
+    ).strict();
 
     return {
       props: dynamicProps,

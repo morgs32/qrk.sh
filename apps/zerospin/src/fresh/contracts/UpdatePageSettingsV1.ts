@@ -89,9 +89,7 @@ export const updatePageSettingsV1 = makeAggregateContractRelease(updatePageSetti
       });
     }
 
-    const page = yield* sdk.findFirst({
-      db,
-      model: db.models.page,
+    const page = yield* db.findFirst(db.models.page, {
       where: { id: { eq: payload.id } },
     });
 
@@ -109,9 +107,7 @@ export const updatePageSettingsV1 = makeAggregateContractRelease(updatePageSetti
       });
     }
 
-    const site = yield* sdk.findFirst({
-      db,
-      model: db.models.site,
+    const site = yield* db.findFirst(db.models.site, {
       where: { id: { eq: page.siteId } },
     });
 
@@ -125,7 +121,7 @@ export const updatePageSettingsV1 = makeAggregateContractRelease(updatePageSetti
     const user =
       site.userId === null
         ? undefined
-        : yield* sdk.findFirst({ db, model: db.models.user, where: { id: { eq: site.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
 
     if (user === undefined || user.clerkUserId !== clerkUserId) {
       return yield* failures.updatePageSettingsUserMismatch.make({

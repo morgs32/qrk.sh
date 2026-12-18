@@ -199,13 +199,13 @@ export default function PageLayout(props: { children: ReactNode }) {
   const { data: site } = useLiveQuery({
     session,
     key: params.siteId,
-    query: (db, siteId) => db.query.site.findFirst({ where: { id: { eq: siteId } } }),
+    query: (db, siteId) => db.findFirst(db.models.site, { where: { id: { eq: siteId } } }),
   });
   const { data: page } = useLiveQuery({
     session,
     key: { pageId: params.pageId, siteId: params.siteId },
     query: (db, { pageId, siteId }) =>
-      db.query.page.findFirst({ where: { id: { eq: pageId }, siteId: { eq: siteId } } }),
+      db.findFirst(db.models.page, { where: { id: { eq: pageId }, siteId: { eq: siteId } } }),
   });
   const hasEditor = site !== undefined && page !== undefined;
   useLayoutEffect(() => {

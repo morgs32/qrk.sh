@@ -2,7 +2,7 @@
 
 ## Zerospin packages
 
-QRK installs exact `@zerospin/*@1.0.0-alpha.17` packages from public npm.
+QRK installs exact `@zerospin/*@1.0.0-alpha.21` packages from public npm.
 The published CLI discovers the named System and owner release exports.
 Direct Drizzle dependencies use the same upstream `drizzle-orm@1.0.0-rc.6` as
 Zerospin. The workspace pins Effect to `4.0.2` and uses the framework’s
@@ -66,7 +66,10 @@ See [Modules](apps/app/modules/README.md) and [App](apps/app/README.md).
    pnpm install --frozen-lockfile
    ```
 
-2. Start the development servers through Portless:
+2. Configure [Web’s local System connection](apps/web/README.md#wall-viewer).
+   If an existing System history uses the old storage layout, follow the
+   [side-by-side startup instructions](apps/zerospin/README.md#keep-an-older-local-history).
+   For a new or compatible history, start the development servers through Portless.
 
    ```bash
    pnpm dev

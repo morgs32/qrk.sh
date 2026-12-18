@@ -38,7 +38,7 @@ export default function UsernameDashboardPage() {
       if (state.initialized === null) {
         throw new Error("Your session is not ready");
       }
-      return db.query.user.findFirstOrThrow({
+      return db.findFirstOrThrow(db.models.user, {
         where: { clerkUserId: { eq: state.initialized.claims.clerkUserId } },
         with: { sites: { with: { pages: true, failures: true } } },
       });
@@ -47,7 +47,7 @@ export default function UsernameDashboardPage() {
   const usersSession = useSession(usersSessionDefinition);
   const { data: claim } = useLiveQuery({
     session: usersSession,
-    query: (db) => db.query.username.findFirst({}),
+    query: (db) => db.findFirst(db.models.username),
   });
 
   useLayoutEffect(() => {

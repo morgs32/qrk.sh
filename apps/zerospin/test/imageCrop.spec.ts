@@ -12,7 +12,11 @@ it.effect(
   () =>
     Effect.gen(function* () {
       const harness = yield* makeSystemHarness({ system });
-      const owner = { release: userAggregateV1, aggregateId: "acct_image_crop" };
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_image_crop",
+      };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
         aggregateName: userAggregateV1.name,
@@ -91,9 +95,15 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const brickQuery = db.query.brick.findFirst({ where: { id: { eq: "brk_image_crop" } } });
-      expect((yield* harness.query(owner, brickQuery))?.state).toEqual(image);
-      const placements = yield* harness.query(owner, db.query.placement.findMany({}));
+      const brickQuery = db.findFirst(db.models.brick, { where: { id: { eq: "brk_image_crop" } } });
+      expect((yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: brickQuery,
+      }))?.state).toEqual(image);
+      const placements = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement),
+      });
       expect(placements).toHaveLength(4);
       const update = {
         ...actor,
@@ -109,8 +119,14 @@ it.effect(
         payload: { brickId: "brk_image_crop", state: { ...image, crop } },
       });
       yield* harness.flush();
-      expect((yield* harness.query(owner, brickQuery))?.state).toEqual({ ...image, crop });
-      expect(yield* harness.query(owner, db.query.placement.findMany({}))).toEqual(placements);
+      expect((yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: brickQuery,
+      }))?.state).toEqual({ ...image, crop });
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement),
+      })).toEqual(placements);
       yield* harness
         .push({
           ...update,
@@ -122,6 +138,9 @@ it.effect(
           },
         })
         .pipe(Effect.flip);
-      expect((yield* harness.query(owner, brickQuery))?.state).toEqual({ ...image, crop });
+      expect((yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: brickQuery,
+      }))?.state).toEqual({ ...image, crop });
     }).pipe(Effect.provide(NanoIdFactory)),
 );

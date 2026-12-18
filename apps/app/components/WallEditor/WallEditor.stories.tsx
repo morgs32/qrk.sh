@@ -294,7 +294,7 @@ function ResizeDiagnostics(props: { wallId: IInferResource<typeof wall>["id"] })
     session,
     key: wallId,
     query: (db, id) =>
-      db.query.wall.findFirstOrThrow({
+      db.findFirstOrThrow(db.models.wall, {
         where: { id: { eq: id } },
         with: { placements: true },
       }),

@@ -1,7 +1,6 @@
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
   makeAggregateContractRelease,
   modelId,
   primitives,
@@ -75,9 +74,7 @@ export const setRowMinHeightV1 = makeAggregateContractRelease(
           message: "Changing Row height requires an authenticated user",
           status: 403,
         });
-      const wallRow = yield* findFirst({
-        db,
-        model: db.models.wall,
+      const wallRow = yield* db.findFirst(db.models.wall, {
         where: { id: { eq: payload.wallId } },
       });
       if (wallRow === undefined)
@@ -85,25 +82,19 @@ export const setRowMinHeightV1 = makeAggregateContractRelease(
           message: "The Wall no longer exists",
           status: 404,
         });
-      const pageRow = yield* findFirst({
-        db,
-        model: db.models.page,
+      const pageRow = yield* db.findFirst(db.models.page, {
         where: { id: { eq: wallRow.pageId } },
       });
       const siteRow =
         pageRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.site,
+          : yield* db.findFirst(db.models.site, {
               where: { id: { eq: pageRow.siteId } },
             });
       const userRow =
         siteRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.user,
+          : yield* db.findFirst(db.models.user, {
               where: { id: { eq: siteRow.userId } },
             });
       if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId)

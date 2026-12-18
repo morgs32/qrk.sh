@@ -1,7 +1,7 @@
 import { creatorFileIdSchema } from "@qrk.sh/bricks/creatorFile/creatorFileId";
 import { site } from "@qrk.sh/bricks/zerospin/models/site/site";
 import type { IContractReadDb } from "@zerospin/core/contracts/make/makeContractReadDb";
-import { findFirst, findMany, makeAggregateRelease, makeIdSchema } from "@zerospin/sdk";
+import { makeAggregateRelease, makeIdSchema } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { creatorFileV1 } from "./creatorFiles/creatorFileV1";
@@ -38,9 +38,7 @@ export const userAggregateV1 = makeAggregateRelease(userAggregate, {
         db: IContractReadDb<typeof models>,
         { owner, siteId }: typeof uploadSiteInput.Type,
       ) =>
-        findFirst({
-          db,
-          model: db.models.site,
+        db.findFirst(db.models.site, {
           columns: { id: true },
           where: { id: { eq: siteId }, user: { clerkUserId: { eq: owner } } },
         }).pipe(Effect.map((row) => row !== undefined)),
@@ -52,9 +50,7 @@ export const userAggregateV1 = makeAggregateRelease(userAggregate, {
         { owner, viewer, fileId }: typeof readableFileInput.Type,
       ) =>
         Effect.gen(function* () {
-          const file = yield* findFirst({
-            db,
-            model: db.models.creatorFile,
+          const file = yield* db.findFirst(db.models.creatorFile, {
             columns: { contentType: true },
             where: { id: { eq: fileId } },
           });
@@ -62,9 +58,7 @@ export const userAggregateV1 = makeAggregateRelease(userAggregate, {
           if (viewer === owner) return { contentType: file.contentType };
           if (viewer !== null) return yield* Effect.fail("file-forbidden" as const);
           const publishedSite = { isPublished: { eq: true }, user: { clerkUserId: { eq: owner } } };
-          const sites = yield* findMany({
-            db,
-            model: db.models.site,
+          const sites = yield* db.findMany(db.models.site, {
             columns: { faviconLightUrl: true, faviconDarkUrl: true },
             where: publishedSite,
           });
@@ -72,17 +66,13 @@ export const userAggregateV1 = makeAggregateRelease(userAggregate, {
             sites.some((site) => site.faviconLightUrl === fileId || site.faviconDarkUrl === fileId)
           )
             return { contentType: file.contentType };
-          const pages = yield* findMany({
-            db,
-            model: db.models.page,
+          const pages = yield* db.findMany(db.models.page, {
             columns: { id: true, publishedSnapshotId: true },
             where: { isPublished: { eq: true }, site: publishedSite },
           });
           for (const page of pages) {
             if (page.publishedSnapshotId === null) continue;
-            const snapshot = yield* findFirst({
-              db,
-              model: db.models.pageSnapshot,
+            const snapshot = yield* db.findFirst(db.models.pageSnapshot, {
               columns: { referencedAssetIds: true },
               where: {
                 id: { eq: page.publishedSnapshotId },

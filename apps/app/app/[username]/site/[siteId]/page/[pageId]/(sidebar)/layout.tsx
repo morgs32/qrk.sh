@@ -52,7 +52,7 @@ export default function WorkspacePanelControls(props: {
     session,
     key: { pageId: params.pageId, siteId: params.siteId },
     query: (db, { pageId, siteId }) =>
-      db.query.page.findFirst({
+      db.findFirst(db.models.page, {
         where: { id: { eq: pageId }, siteId: { eq: siteId } },
         with: {
           bricks: true,
@@ -64,7 +64,7 @@ export default function WorkspacePanelControls(props: {
     session,
     key: page?.publishedSnapshotId,
     query: (db, id) =>
-      db.query.pageSnapshot.findFirst({ where: { id: { eq: id ?? "psn_missing" } } }),
+      db.findFirst(db.models.pageSnapshot, { where: { id: { eq: id ?? "psn_missing" } } }),
   });
 
   const savedContent =

@@ -1,5 +1,5 @@
 import { user } from "@qrk.sh/bricks/zerospin/models/user/user";
-import { defineService, findFirst, makeIdSchema, makeServiceRelease } from "@zerospin/sdk";
+import { defineService, makeIdSchema, makeServiceRelease } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { assignUsernameV1 } from "./AssignUsernameV1";
@@ -18,9 +18,7 @@ export const usersV1 = makeServiceRelease(users, {
       input: findUsernameInput,
       execute: (db, props: typeof findUsernameInput.Type) => {
         const { userId, aggregateId } = props;
-        return findFirst({
-          db,
-          model: db.models.username,
+        return db.findFirst(db.models.username, {
           columns: { username: true },
           where: { userId: { eq: userId }, aggregateId: { eq: aggregateId } },
         }).pipe(Effect.map(row => row?.username ?? null));

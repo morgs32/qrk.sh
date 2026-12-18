@@ -26,17 +26,17 @@ export function PublishSiteDialog(props: { siteId: `sit_${string}` }) {
   const { data: pages } = useLiveQuery({
     session,
     key: siteId,
-    query: (db, id) => db.query.page.findMany({ where: { siteId: { eq: id } } }),
+    query: (db, id) => db.findMany(db.models.page, { where: { siteId: { eq: id } } }),
   });
   const usersSession = useSession(usersSessionDefinition);
   const { data: claim } = useLiveQuery({
     session: usersSession,
-    query: (db) => db.query.username.findFirst({}),
+    query: (db) => db.findFirst(db.models.username),
   });
   const { data: site } = useLiveQuery({
     session,
     key: siteId,
-    query: (db, id) => db.query.site.findFirst({ where: { id: { eq: id } } }),
+    query: (db, id) => db.findFirst(db.models.site, { where: { id: { eq: id } } }),
   });
   const canPublish =
     claim?.username !== undefined &&

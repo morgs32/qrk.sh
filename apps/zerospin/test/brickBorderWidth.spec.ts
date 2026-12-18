@@ -79,10 +79,12 @@ it.effect("keeps border changes unavailable to System commands", () =>
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
     expect(
-      yield* harness.query(
-        { release: userAggregateV1, aggregateId: "acct_border" },
-        db.query.brick.findMany({}),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_border",
+        query: db.findMany(db.models.brick),
+      }),
     ).toEqual([]);
   }).pipe(Effect.provide(NanoIdFactory)),
 );
@@ -92,7 +94,11 @@ it.effect(
   () =>
     Effect.gen(function* () {
       const harness = yield* makeSystemHarness({ system });
-      const owner = { release: userAggregateV1, aggregateId: "acct_border" };
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_border",
+      };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
         aggregateName: userAggregateV1.name,
@@ -168,25 +174,31 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const before = yield* harness.query(
-        owner,
-        db.query.brick.findFirst({ where: { id: { eq: "brk_border" } } }),
-      );
+      const before = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_border" } } }),
+      });
       if (before === undefined) expect.fail("Expected the command-created Brick");
       expect(before).toMatchObject({ borderWidth: 0, state: capturedState });
-      const placementsBefore = yield* harness.query(owner, db.query.placement.findMany({}));
+      const placementsBefore = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement),
+      });
       expect(placementsBefore).toHaveLength(4);
-      const placedBricks = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ with: { brick: true } }),
-      );
+      const placedBricks = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { with: { brick: true } }),
+      });
       expect(placedBricks.map((entry) => entry.brick.state)).toEqual([
         capturedState,
         capturedState,
         capturedState,
         capturedState,
       ]);
-      const wallsBefore = yield* harness.query(owner, db.query.wall.findMany({}));
+      const wallsBefore = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.wall),
+      });
 
       let pushIndex = 4;
       for (const borderWidth of [1, 12, 0]) {
@@ -201,18 +213,18 @@ it.effect(
         });
         yield* harness.flush();
         expect(
-          yield* harness.query(
-            owner,
-            db.query.brick.findFirst({ where: { id: { eq: "brk_border" } } }),
-          ),
+          yield* harness.systemApi.executeAggregateQuery({
+            ...owner,
+            query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_border" } } }),
+          }),
         ).toMatchObject({
           borderWidth,
           state: before.state,
         });
-        const placements = yield* harness.query(
-          owner,
-          db.query.placement.findMany({ with: { brick: true } }),
-        );
+        const placements = yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findMany(db.models.placement, { with: { brick: true } }),
+        });
         expect(placements.map((placement) => placement.brick.borderWidth)).toEqual([
           borderWidth,
           borderWidth,
@@ -235,15 +247,21 @@ it.effect(
         expect(rejected).toMatchObject({ code: "brick-border-width-invalid" });
       }
       yield* harness.flush();
-      expect(yield* harness.query(owner, db.query.placement.findMany({}))).toEqual(
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement),
+      })).toEqual(
         placementsBefore,
       );
-      expect(yield* harness.query(owner, db.query.wall.findMany({}))).toEqual(wallsBefore);
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.wall),
+      })).toEqual(wallsBefore);
       expect(
-        yield* harness.query(
-          owner,
-          db.query.brick.findFirst({ where: { id: { eq: "brk_border" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_border" } } }),
+        }),
       ).toMatchObject({ borderWidth: 0 });
 
       for (const entry of [
@@ -281,17 +299,23 @@ it.effect(
         .pipe(Effect.flip);
       expect(rejectedUpdate).toMatchObject({ code: "encode-command-payload-failed" });
       yield* harness.flush();
-      expect(yield* harness.query(owner, db.query.brick.findMany({}))).toHaveLength(1);
-      expect(yield* harness.query(owner, db.query.placement.findMany({}))).toEqual(
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.brick),
+      })).toHaveLength(1);
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement),
+      })).toEqual(
         placementsBefore,
       );
       expect(
-        yield* harness.query(
-          owner,
-          db.query.brick.findFirst({
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.brick, {
             where: { id: { eq: "brk_border" } },
           }),
-        ),
+        }),
       ).toMatchObject({ state: capturedState });
 
       yield* harness.push({
@@ -310,20 +334,20 @@ it.effect(
       });
       yield* harness.flush();
       expect(
-        yield* harness.query(
-          owner,
-          db.query.brick.findFirst({
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.brick, {
             where: { id: { eq: "brk_link" } },
           }),
-        ),
+        }),
       ).toMatchObject({ moduleId: "link", state: null });
       expect(
-        yield* harness.query(
-          owner,
-          db.query.placement.findMany({
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findMany(db.models.placement, {
             where: { brickId: { eq: "brk_link" } },
           }),
-        ),
+        }),
       ).toHaveLength(4);
     }).pipe(Effect.provide(NanoIdFactory)),
 );

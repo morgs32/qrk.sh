@@ -37,7 +37,7 @@ export function PagePreview(props: { breakpoint: (typeof BREAKPOINTS)[number] })
     session,
     key: { siteId, pageId, breakpoint: breakpoint.id },
     query: (db, { siteId, pageId, breakpoint }) =>
-      db.query.wall.findFirstOrThrow({
+      db.findFirstOrThrow(db.models.wall, {
         where: {
           pageId: { eq: pageId },
           breakpoint: { eq: breakpoint },

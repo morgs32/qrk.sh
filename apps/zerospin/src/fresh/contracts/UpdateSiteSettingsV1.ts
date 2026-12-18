@@ -1,4 +1,4 @@
-import { defineAggregateContract, findMany } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk/browser";
 import { creatorImageSourceSchema } from "@qrk.sh/bricks/creatorFile/creatorFileId";
 import { pageV1 as Page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { wallV1 as Wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
@@ -122,9 +122,7 @@ export const updateSiteSettingsV1 = makeAggregateContractRelease(updateSiteSetti
       });
     }
 
-    const site = yield* sdk.findFirst({
-      db,
-      model: db.models.site,
+    const site = yield* db.findFirst(db.models.site, {
       where: { id: { eq: payload.id } },
     });
 
@@ -138,7 +136,7 @@ export const updateSiteSettingsV1 = makeAggregateContractRelease(updateSiteSetti
     const user =
       site.userId === null
         ? undefined
-        : yield* sdk.findFirst({ db, model: db.models.user, where: { id: { eq: site.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
 
     if (user === undefined || user.clerkUserId !== clerkUserId) {
       return yield* failures.updateSiteSettingsUserMismatch.make({
@@ -156,25 +154,19 @@ export const updateSiteSettingsV1 = makeAggregateContractRelease(updateSiteSetti
   }),
   program: Effect.fn("updateSiteSettingsV1")(function* (props) {
     const { db, operations, payload, failures } = props;
-    const pages = yield* findMany({
-      db,
-      model: db.models.page,
+    const pages = yield* db.findMany(db.models.page, {
       where: { siteId: { eq: payload.id } },
     });
     const walls =
       pages.length === 0
         ? []
-        : yield* findMany({
-            db,
-            model: db.models.wall,
+        : yield* db.findMany(db.models.wall, {
             where: { pageId: { in: pages.map((entry) => entry.id) } },
           });
     const placements =
       walls.length === 0
         ? []
-        : yield* findMany({
-            db,
-            model: db.models.placement,
+        : yield* db.findMany(db.models.placement, {
             where: { wallId: { in: walls.map((entry) => entry.id) } },
             with: { brick: true },
           });

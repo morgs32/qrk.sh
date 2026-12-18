@@ -172,10 +172,12 @@ it.effect("enforces unique, unambiguous Page paths within each Site", () =>
 
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const pages = yield* harness.query(
-      { release: userAggregateV1, aggregateId: "acct_paths" },
-      db.query.page.findMany({ where: { siteId: { eq: "sit_paths" } } }),
-    );
+    const pages = yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_paths",
+      query: db.findMany(db.models.page, { where: { siteId: { eq: "sit_paths" } } }),
+    });
     expect(pages.map((page) => page.id).sort()).toEqual(["pag_case", "pag_first", "pag_index"]);
   }).pipe(Effect.provide(NanoIdFactory)),
 );
@@ -252,10 +254,12 @@ it.effect("rejects backslashes in Page paths on the initial release", () =>
 
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const pages = yield* harness.query(
-      { release: userAggregateV1, aggregateId: "acct_backslash" },
-      db.query.page.findMany({ where: { siteId: { eq: "sit_backslash" } } }),
-    );
+    const pages = yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_backslash",
+      query: db.findMany(db.models.page, { where: { siteId: { eq: "sit_backslash" } } }),
+    });
     expect(pages.map((page) => page.id)).toEqual(["pag_valid"]);
   }).pipe(Effect.provide(NanoIdFactory)),
 );

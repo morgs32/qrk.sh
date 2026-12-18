@@ -1,6 +1,5 @@
 import {
   defineServiceContract,
-  findFirst,
   makeCommandOperation,
   makeServiceContractRelease,
   primitives,
@@ -25,9 +24,7 @@ export const completeDomainLookupV1 = makeServiceContractRelease(
     program: Effect.fn("domains.lookupUsername.complete")(function* (props) {
       const { payload, db, operations } = props;
       const { username, ...domain } = payload;
-      const existing = yield* findFirst({
-        db,
-        model: db.models.domain,
+      const existing = yield* db.findFirst(db.models.domain, {
         where: { siteId: { eq: payload.siteId } },
       });
       let hostname: string | null = null;
@@ -46,9 +43,7 @@ export const completeDomainLookupV1 = makeServiceContractRelease(
             hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
           for (let offset = 0; offset < 32; offset += 1) {
             const candidate = `${username}-${((hash + offset) % 2176782336).toString(36).padStart(6, "0")}`;
-            const occupied = yield* findFirst({
-              db,
-              model: db.models.domain,
+            const occupied = yield* db.findFirst(db.models.domain, {
               where: { hostname: { eq: candidate } },
             });
             if (occupied !== undefined) continue;

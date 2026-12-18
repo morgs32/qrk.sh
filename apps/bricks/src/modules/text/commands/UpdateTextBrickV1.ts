@@ -1,7 +1,6 @@
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
   makeAggregateContractRelease,
   modelId,
   primitives,
@@ -34,15 +33,12 @@ export const updateTextBrickV1 = makeAggregateContractRelease(
     failures: { unavailable: ContractError.schema({ code: "update-text-brick-unavailable" }) },
     guard: Effect.fn("updateTextBrick.guard")(function* (props) {
       const { payload, claims, db, failures } = props;
-      const brickRow = yield* findFirst({ db, model: db.models.brick, where: { id: { eq: payload.brickId } } });
-      const pageRow = brickRow === undefined ? undefined : yield* findFirst({
-        db, model: db.models.page, where: { id: { eq: brickRow.pageId } },
+      const brickRow = yield* db.findFirst(db.models.brick, { where: { id: { eq: payload.brickId } } });
+      const pageRow = brickRow === undefined ? undefined : yield* db.findFirst(db.models.page, { where: { id: { eq: brickRow.pageId } },
       });
-      const siteRow = pageRow === undefined || pageRow.siteId === null ? undefined : yield* findFirst({
-        db, model: db.models.site, where: { id: { eq: pageRow.siteId } },
+      const siteRow = pageRow === undefined || pageRow.siteId === null ? undefined : yield* db.findFirst(db.models.site, { where: { id: { eq: pageRow.siteId } },
       });
-      const userRow = siteRow === undefined || siteRow.userId === null ? undefined : yield* findFirst({
-        db, model: db.models.user, where: { id: { eq: siteRow.userId } },
+      const userRow = siteRow === undefined || siteRow.userId === null ? undefined : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } },
       });
       if (brickRow === undefined || brickRow.moduleId !== "text" || userRow === undefined ||
           claims === null || userRow.clerkUserId !== claims.clerkUserId) {

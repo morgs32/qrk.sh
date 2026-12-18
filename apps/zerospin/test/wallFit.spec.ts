@@ -161,7 +161,11 @@ it.effect(
   () =>
     Effect.gen(function* () {
       const harness = yield* makeSystemHarness({ system });
-      const owner = { release: userAggregateV1, aggregateId: "acct_fit" };
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_fit",
+      };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
         aggregateName: userAggregateV1.name,
@@ -223,10 +227,10 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const initialWalls = yield* harness.query(
-        owner,
-        db.query.wall.findMany({ where: { pageId: { eq: "pag_fit" } } }),
-      );
+      const initialWalls = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.wall, { where: { pageId: { eq: "pag_fit" } } }),
+      });
       const large = initialWalls.find((wall) => wall.breakpoint === "lg");
       const small = initialWalls.find((wall) => wall.breakpoint === "sm");
       if (large === undefined || small === undefined) expect.fail("Expected command-created Walls");
@@ -257,16 +261,19 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const inserted = yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: large.id } } }),
-      );
+      const inserted = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: large.id } } }),
+      });
       expect(inserted?.layout.sections[0].stacks).toEqual([
         { id: "stk_fit_left", name: "Stack", rows: [] },
         mainStack,
         { id: "stk_fit_right", name: "Stack", rows: [] },
       ]);
-      const beforeRefusals = yield* harness.query(owner, db.query.wall.findMany({}));
+      const beforeRefusals = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.wall),
+      });
       for (const [id, wallId, anchorStackId] of [
         ["fit_stale", large.id, "stk_missing"],
         ["fit_full", small.id, small.layout.sections[0].stacks[0].id],
@@ -304,7 +311,10 @@ it.effect(
         .pipe(Effect.exit);
       expect(Exit.isFailure(foreign)).toBe(true);
       yield* harness.flush();
-      expect(yield* harness.query(owner, db.query.wall.findMany({}))).toEqual(beforeRefusals);
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.wall),
+      })).toEqual(beforeRefusals);
 
       yield* harness.push({
         ...actor,
@@ -322,10 +332,10 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const smallAfter = yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: small.id } } }),
-      );
+      const smallAfter = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: small.id } } }),
+      });
       if (smallAfter === undefined) expect.fail("Expected the surviving small Wall");
       expect(smallAfter.layout.sections).toHaveLength(2);
       expect(smallAfter.layout.sections[0].stacks).toEqual([
@@ -335,9 +345,18 @@ it.effect(
       expect(smallAfter.layout.sections[1].stacks[0].rows[0].placementIds).toEqual([
         makePlacementId("brk_fit_link", "sm"),
       ]);
-      const beforeOverflow = yield* harness.query(owner, db.query.wall.findMany({}));
-      const bricksBefore = yield* harness.query(owner, db.query.brick.findMany({}));
-      const placementsBefore = yield* harness.query(owner, db.query.placement.findMany({}));
+      const beforeOverflow = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.wall),
+      });
+      const bricksBefore = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.brick),
+      });
+      const placementsBefore = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement),
+      });
       const overflow = yield* harness
         .push({
           ...actor,
@@ -381,9 +400,18 @@ it.effect(
         message: "Not enough space in this Section",
       });
       yield* harness.flush();
-      expect(yield* harness.query(owner, db.query.wall.findMany({}))).toEqual(beforeOverflow);
-      expect(yield* harness.query(owner, db.query.brick.findMany({}))).toEqual(bricksBefore);
-      expect(yield* harness.query(owner, db.query.placement.findMany({}))).toEqual(
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.wall),
+      })).toEqual(beforeOverflow);
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.brick),
+      })).toEqual(bricksBefore);
+      expect(yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement),
+      })).toEqual(
         placementsBefore,
       );
 
@@ -402,10 +430,10 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const afterMove = yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: large.id } } }),
-      );
+      const afterMove = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: large.id } } }),
+      });
       expect(afterMove?.layout.sections[0].stacks.map((stack) => stack.id)).toEqual([
         "stk_fit_left",
         mainStack.id,
@@ -444,10 +472,10 @@ it.effect(
         });
       }
       yield* harness.flush();
-      const full = yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: "wal_pag_fit_full_xl" } } }),
-      );
+      const full = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_fit_full_xl" } } }),
+      });
       expect(full?.layout.sections[0].stacks).toHaveLength(9);
       const gap = yield* harness
         .push({
@@ -473,13 +501,16 @@ it.effect(
       expect(gap).toMatchObject({ status: 409 });
       yield* harness.flush();
       expect(
-        yield* harness.query(owner, db.query.site.findFirst({ where: { id: { eq: "sit_fit" } } })),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.site, { where: { id: { eq: "sit_fit" } } }),
+        }),
       ).toMatchObject({ brickGap: 0 });
       expect(
-        yield* harness.query(
-          owner,
-          db.query.wall.findFirst({ where: { id: { eq: "wal_pag_fit_full_xl" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_fit_full_xl" } } }),
+        }),
       ).toEqual(full);
     }).pipe(Effect.provide(NanoIdFactory)),
 );

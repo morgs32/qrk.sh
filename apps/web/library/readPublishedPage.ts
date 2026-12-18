@@ -54,7 +54,7 @@ export async function readPublishedPage(props: {
       const assignment = yield* api.executeServiceQuery({
         serviceName: "domains",
         serviceVersion: 1,
-        query: domainsDb.query.domain.findFirst({
+        query: domainsDb.findFirst(domainsDb.models.domain, {
           columns: { siteId: true, userId: true, aggregateId: true },
           where: { hostname: { eq: label } },
         }),
@@ -77,7 +77,7 @@ export async function readPublishedPage(props: {
           aggregateName: "user",
           aggregateVersion: userAggregateVersion,
           aggregateId: assignment.aggregateId,
-          query: db.query.page.findMany({
+          query: db.findMany(db.models.page, {
             columns: { id: true, publishedSnapshotId: true },
             where: {
               slug: pageSlug === null ? { isNull: true } : { eq: pageSlug },
@@ -103,7 +103,7 @@ export async function readPublishedPage(props: {
           aggregateName: "user",
           aggregateVersion: userAggregateVersion,
           aggregateId: assignment.aggregateId,
-          query: db.query.pageSnapshot.findFirst({
+          query: db.findFirst(db.models.pageSnapshot, {
             columns: { content: true },
             where: {
               id: { eq: snapshotId },

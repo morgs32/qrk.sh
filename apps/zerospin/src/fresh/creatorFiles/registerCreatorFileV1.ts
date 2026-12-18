@@ -2,7 +2,6 @@ import { site } from "@qrk.sh/bricks/zerospin/models/site/site";
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
   makeAggregateContractRelease,
   modelId,
   primitives,
@@ -32,9 +31,7 @@ export const registerCreatorFileV1 = makeAggregateContractRelease(
     program: Effect.fn("creatorFiles.register")(function* (props) {
       const { payload, db, operations, failures } = props;
       const { fileId, siteId, contentType, size, sha256 } = payload;
-      const existing = yield* findFirst({
-        db,
-        model: db.models.creatorFile,
+      const existing = yield* db.findFirst(db.models.creatorFile, {
         where: { id: { eq: fileId } },
       });
       if (existing !== undefined) {

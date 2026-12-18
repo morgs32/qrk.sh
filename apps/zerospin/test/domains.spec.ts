@@ -37,7 +37,11 @@ it.effect(
         commandName: "createSite",
         contractVersion: 1,
       } as const;
-      const owner = { release: userAggregateV1, aggregateId: "account_one" };
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "account_one",
+      };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       yield* harness.push({
         ...actor,
@@ -52,14 +56,14 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const missing = yield* harness.query(
-        owner,
-        db.query.site.findFirst({ where: { id: { eq: "sit_missing" } } }),
-      );
-      const failure = yield* harness.query(
-        owner,
-        db.query.siteFailure.findFirst({ where: { siteId: { eq: "sit_missing" } } }),
-      );
+      const missing = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.site, { where: { id: { eq: "sit_missing" } } }),
+      });
+      const failure = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.siteFailure, { where: { siteId: { eq: "sit_missing" } } }),
+      });
       expect(missing).toMatchObject({ hostname: null, isPublished: false });
       expect(failure).toMatchObject({
         stage: "domains",
@@ -99,10 +103,10 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const sites = yield* harness.query(
-        owner,
-        db.query.site.findMany({ where: { id: { ne: "sit_missing" } } }),
-      );
+      const sites = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.site, { where: { id: { ne: "sit_missing" } } }),
+      });
       expect(sites).toHaveLength(2);
       expect(
         sites.every(
@@ -132,14 +136,18 @@ it.effect(
       });
       yield* harness.flush();
       expect(findUsername).toHaveBeenCalledTimes(3);
-      const again = yield* harness.query(
-        owner,
-        db.query.site.findFirst({ where: { id: { eq: "sit_1ar655v" } } }),
-      );
+      const again = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.site, { where: { id: { eq: "sit_1ar655v" } } }),
+      });
       expect(again?.hostname).toBe(original);
       const domainsDb = makeQueryDbVersion({ models: domainsV1.models });
       expect(
-        yield* harness.query({ release: domainsV1 }, domainsDb.query.domain.findMany({})),
+        yield* harness.systemApi.executeServiceQuery({
+          serviceName: domainsV1.name,
+          serviceVersion: domainsV1.version,
+          query: domainsDb.findMany(domainsDb.models.domain),
+        }),
       ).toHaveLength(2);
     }).pipe(Effect.provide(NanoIdFactory)),
 );
@@ -209,14 +217,20 @@ it.effect("uses the observed username even when its owner renames before domain 
     );
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const site = yield* harness.query(
-      { release: userAggregateV1, aggregateId: "account_observed" },
-      db.query.site.findFirst({}),
-    );
+    const site = yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "account_observed",
+      query: db.findFirst(db.models.site),
+    });
     expect(site?.hostname).toMatch(/^before-[a-z0-9]{6}$/);
     const usersDb = makeQueryDbVersion({ models: usersV1.models });
     expect(
-      (yield* harness.query({ release: usersV1 }, usersDb.query.username.findFirst({})))?.username,
+      (yield* harness.systemApi.executeServiceQuery({
+        serviceName: usersV1.name,
+        serviceVersion: usersV1.version,
+        query: usersDb.findFirst(usersDb.models.username),
+      }))?.username,
     ).toBe("after");
     yield* harness.flush();
     expect(findUsername).toHaveBeenCalledTimes(1);

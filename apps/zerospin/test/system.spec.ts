@@ -88,18 +88,22 @@ it.effect(
       });
       yield* harness.flush();
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
-      const owner = { release: userAggregateV1, aggregateId: "acct_system" };
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_system",
+      };
       expect(
-        yield* harness.query(
-          owner,
-          db.query.user.findFirst({ where: { id: { eq: "usr_system" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.user, { where: { id: { eq: "usr_system" } } }),
+        }),
       ).toMatchObject({ clerkUserId: "user_system" });
       expect(
-        yield* harness.query(
-          owner,
-          db.query.site.findFirst({ where: { id: { eq: "sit_system" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.site, { where: { id: { eq: "sit_system" } } }),
+        }),
       ).toMatchObject({ brickGap: 0 });
       let pushIndex = 3;
       for (const gap of [0, 12]) {
@@ -112,10 +116,10 @@ it.effect(
         });
         yield* harness.flush();
         expect(
-          yield* harness.query(
-            owner,
-            db.query.site.findFirst({ where: { id: { eq: "sit_system" } } }),
-          ),
+          yield* harness.systemApi.executeAggregateQuery({
+            ...owner,
+            query: db.findFirst(db.models.site, { where: { id: { eq: "sit_system" } } }),
+          }),
         ).toMatchObject({ brickGap: gap });
       }
       for (const gap of [-1, 13]) {
@@ -182,15 +186,15 @@ it.effect(
       });
       yield* harness.flush();
       expect(
-        yield* harness.query(
-          owner,
-          db.query.page.findFirst({ where: { id: { eq: "pag_system" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.page, { where: { id: { eq: "pag_system" } } }),
+        }),
       ).toMatchObject({ isPublished: true, publishedSnapshotId: "psn_second" });
-      const snapshots = yield* harness.query(
-        owner,
-        db.query.pageSnapshot.findMany({ where: { pageId: { eq: "pag_system" } } }),
-      );
+      const snapshots = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.pageSnapshot, { where: { pageId: { eq: "pag_system" } } }),
+      });
       expect(snapshots.map((snapshot) => snapshot.id).sort()).toEqual(["psn_first", "psn_second"]);
       expect(snapshots.every((snapshot) => snapshot.content.title === "Initial")).toBe(true);
     }).pipe(Effect.provide(NanoIdFactory)),

@@ -12,8 +12,6 @@ import { placementV1 as Placement } from "@qrk.sh/bricks/zerospin/models/placeme
 import {
   modelId,
   ContractError,
-  findFirst,
-  findMany,
   makeAggregateContractRelease,
   primitives,
 } from "@zerospin/sdk/browser";
@@ -107,9 +105,7 @@ export const publishPageV1 = makeAggregateContractRelease(publishPage, {
         status: 403,
       });
     }
-    const page = yield* findFirst({
-      db,
-      model: db.models.page,
+    const page = yield* db.findFirst(db.models.page, {
       where: { id: { eq: payload.pageId } },
     });
     if (page === undefined || page.siteId === null) {
@@ -118,9 +114,7 @@ export const publishPageV1 = makeAggregateContractRelease(publishPage, {
         status: 404,
       });
     }
-    const site = yield* findFirst({
-      db,
-      model: db.models.site,
+    const site = yield* db.findFirst(db.models.site, {
       where: { id: { eq: page.siteId } },
     });
     if (site === undefined) {
@@ -132,7 +126,7 @@ export const publishPageV1 = makeAggregateContractRelease(publishPage, {
     const user =
       site.userId === null
         ? undefined
-        : yield* findFirst({ db, model: db.models.user, where: { id: { eq: site.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
     if (user === undefined || user.clerkUserId !== clerkUserId) {
       return yield* failures.publishPageUserMismatch.make({
         message: `Page ${page.id} does not belong to identity ${clerkUserId}`,
@@ -148,9 +142,7 @@ export const publishPageV1 = makeAggregateContractRelease(publishPage, {
   }),
   program: Effect.fn("publishPage")(function* (props) {
     const { payload, operations, failures, db } = props;
-    const page = yield* findFirst({
-      db,
-      model: db.models.page,
+    const page = yield* db.findFirst(db.models.page, {
       where: { id: { eq: payload.pageId } },
     });
     if (page === undefined) {
@@ -159,19 +151,13 @@ export const publishPageV1 = makeAggregateContractRelease(publishPage, {
         status: 404,
       });
     }
-    const bricks = yield* findMany({
-      db,
-      model: db.models.brick,
+    const bricks = yield* db.findMany(db.models.brick, {
       where: { pageId: { eq: page.id } },
     });
-    const walls = yield* findMany({
-      db,
-      model: db.models.wall,
+    const walls = yield* db.findMany(db.models.wall, {
       where: { pageId: { eq: page.id } },
     });
-    const placements = yield* findMany({
-      db,
-      model: db.models.placement,
+    const placements = yield* db.findMany(db.models.placement, {
       where: { wallId: { in: walls.map((entry) => entry.id) } },
     });
     const content = makePageSnapshotV1({

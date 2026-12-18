@@ -11,8 +11,12 @@ import { system } from "../src/system";
 it.effect("saves and snapshots both portfolio Bricks", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
-    const owner = { release: userAggregateV1, aggregateId: "acct_portfolio_bricks" };
-    const db = makeQueryDbVersion({ models: owner.release.models });
+    const owner = {
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_portfolio_bricks",
+    };
+    const db = makeQueryDbVersion({ models: userAggregateV1.models });
     const actor = {
       kind: "actor" as const,
       aggregateName: "user",
@@ -138,7 +142,10 @@ it.effect("saves and snapshots both portfolio Bricks", () =>
         .pipe(Effect.flip);
       expect(rejected).toMatchObject({ code: "encode-command-payload-failed" });
       expect(
-        (yield* harness.query(owner, db.query.brick.findFirst({ where: { id: { eq: brickId } } })))
+        (yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.brick, { where: { id: { eq: brickId } } }),
+        }))
           ?.state,
       ).toEqual(state);
     }
@@ -156,10 +163,10 @@ it.effect("saves and snapshots both portfolio Bricks", () =>
       },
     });
     yield* harness.flush();
-    const saved = yield* harness.query(
-      owner,
-      db.query.pageSnapshot.findFirst({ where: { id: { eq: "psn_portfolio" } } }),
-    );
+    const saved = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findFirst(db.models.pageSnapshot, { where: { id: { eq: "psn_portfolio" } } }),
+    });
     const snapshot = Schema.decodeUnknownSync(pageSnapshotSchema)(saved?.content);
     expect(snapshot.rowSizing).toBe("preferred");
     expect(snapshot.bricks).toHaveLength(2);

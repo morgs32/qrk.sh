@@ -93,9 +93,7 @@ export const createPageV1 = makeAggregateContractRelease(createPage, {
       });
     }
 
-    const site = yield* sdk.findFirst({
-      db,
-      model: db.models.site,
+    const site = yield* db.findFirst(db.models.site, {
       where: { id: { eq: payload.siteId } },
     });
 
@@ -109,7 +107,7 @@ export const createPageV1 = makeAggregateContractRelease(createPage, {
     const user =
       site.userId === null
         ? undefined
-        : yield* sdk.findFirst({ db, model: db.models.user, where: { id: { eq: site.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
 
     if (user === undefined || user.clerkUserId !== clerkUserId) {
       return yield* failures.createPageUserMismatch.make({
@@ -119,9 +117,7 @@ export const createPageV1 = makeAggregateContractRelease(createPage, {
     }
 
     if (payload.slug === null) {
-      const indexPage = yield* sdk.findFirst({
-        db,
-        model: db.models.page,
+      const indexPage = yield* db.findFirst(db.models.page, {
         where: { siteId: { eq: payload.siteId }, slug: { isNull: true } },
       });
 
@@ -146,9 +142,7 @@ export const createPageV1 = makeAggregateContractRelease(createPage, {
             "Page paths must contain nonempty segments other than . or .., without backslashes",
           status: 400,
         });
-      const existing = yield* sdk.findFirst({
-        db,
-        model: db.models.page,
+      const existing = yield* db.findFirst(db.models.page, {
         where: { siteId: { eq: payload.siteId }, slug: { eq: payload.slug } },
       });
       if (existing !== undefined)

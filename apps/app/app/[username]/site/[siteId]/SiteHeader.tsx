@@ -13,7 +13,7 @@ export function SiteHeader(props: { siteId: IInferModelRow<typeof siteV1>["id"] 
   const { data: site } = useLiveQuery({
     session,
     key: siteId,
-    query: (db, id) => db.query.site.findFirstOrThrow({ where: { id: { eq: id } } }),
+    query: (db, id) => db.findFirstOrThrow(db.models.site, { where: { id: { eq: id } } }),
   });
   return (
     <PreviewSection className={cn("z-50 shrink-0", site.stickyNavbar && "sticky top-12")}>

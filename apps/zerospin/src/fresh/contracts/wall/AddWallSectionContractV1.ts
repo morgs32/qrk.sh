@@ -4,7 +4,6 @@ import {
   ContractError,
   defineAggregateContract,
   makeAggregateContractRelease,
-  findFirst,
   prefixId,
   primitives,
 } from "@zerospin/sdk/browser";
@@ -67,9 +66,7 @@ export const addWallSectionV1 = makeAggregateContractRelease(
     failures: { invalidLayout: ContractError.schema({ code: "add-wall-section-invalid-layout" }) },
     program: Effect.fn("addWallSection.program")(function* (props) {
       const { db, payload, operations, failures, claims } = props;
-      const wallRow = yield* findFirst({
-        db,
-        model: db.models.wall,
+      const wallRow = yield* db.findFirst(db.models.wall, {
         where: { id: { eq: payload.wallId } },
       });
       if (wallRow === undefined)
@@ -78,19 +75,17 @@ export const addWallSectionV1 = makeAggregateContractRelease(
           status: 404,
         });
       const pageId = wallRow.pageId;
-      const pageRow = yield* findFirst({
-        db,
-        model: db.models.page,
+      const pageRow = yield* db.findFirst(db.models.page, {
         where: { id: { eq: pageId } },
       });
       const siteRow =
         pageRow === undefined || pageRow.siteId === null
           ? undefined
-          : yield* findFirst({ db, model: db.models.site, where: { id: { eq: pageRow.siteId } } });
+          : yield* db.findFirst(db.models.site, { where: { id: { eq: pageRow.siteId } } });
       const userRow =
         siteRow === undefined || siteRow.userId === null
           ? undefined
-          : yield* findFirst({ db, model: db.models.user, where: { id: { eq: siteRow.userId } } });
+          : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
       if (userRow === undefined || userRow.clerkUserId !== claims?.clerkUserId)
         return yield* failures.invalidLayout.make({
           message: "This Page is unavailable",

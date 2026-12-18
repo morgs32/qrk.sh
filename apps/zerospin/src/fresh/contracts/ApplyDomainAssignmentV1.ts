@@ -6,7 +6,6 @@ import { siteFailureV1 } from "@qrk.sh/bricks/zerospin/models/siteFailure/SiteFa
 import {
   defineAggregateContract,
   makeAggregateContractRelease,
-  findFirst,
   modelId,
   primitives,
 } from "@zerospin/sdk";
@@ -33,18 +32,14 @@ export const applyDomainAssignmentV1 = makeAggregateContractRelease(
     failures: { siteMissing: ContractError.schema({ code: "domain-site-missing" }) },
     program: Effect.fn("user.applyDomainAssignmentV1")(function* (props) {
       const { payload, db, operations, failures } = props;
-      const current = yield* findFirst({
-        db,
-        model: db.models.site,
+      const current = yield* db.findFirst(db.models.site, {
         where: { id: { eq: payload.siteId } },
       });
       if (current === undefined || current.userId !== payload.userId)
         return yield* failures.siteMissing.make({ message: "Site owner was not found" });
       if (payload.message !== null) {
         const id: `sfl_${string}` = `sfl_${payload.siteId}_domains`;
-        const existing = yield* findFirst({
-          db,
-          model: db.models.siteFailure,
+        const existing = yield* db.findFirst(db.models.siteFailure, {
           where: { id: { eq: id } },
         });
         if (existing === undefined)

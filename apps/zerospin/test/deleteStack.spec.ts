@@ -9,8 +9,12 @@ import { system } from "../src/system";
 it.effect("deletes a Stack at one width or all widths and rejects a stale confirmation", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
-    const owner = { release: userAggregateV1, aggregateId: "acct_delete_stack" };
-    const db = makeQueryDbVersion({ models: owner.release.models });
+    const owner = {
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_delete_stack",
+    };
+    const db = makeQueryDbVersion({ models: userAggregateV1.models });
     const scope = {
       aggregateName: "user",
       aggregateVersion: 1,
@@ -79,10 +83,10 @@ it.effect("deletes a Stack at one width or all widths and rejects a stale confir
       },
     });
 
-    const walls = db.query.wall.findMany();
-    const placements = db.query.placement.findMany();
-    const brick = db.query.brick.findFirst({ where: { id: { eq: "brk_delete_stack" } } });
-    const savedWalls = yield* harness.query(owner, walls);
+    const walls = db.findMany(db.models.wall);
+    const placements = db.findMany(db.models.placement);
+    const brick = db.findFirst(db.models.brick, { where: { id: { eq: "brk_delete_stack" } } });
+    const savedWalls = yield* harness.systemApi.executeAggregateQuery({ ...owner, query: walls });
     const lg = savedWalls.find((entry) => entry.breakpoint === "lg");
     const md = savedWalls.find((entry) => entry.breakpoint === "md");
     const lgStack = lg?.layout.sections[0]?.stacks[0];
@@ -110,14 +114,17 @@ it.effect("deletes a Stack at one width or all widths and rejects a stale confir
       })
       .pipe(Effect.flip);
     expect(stale).toMatchObject({ code: "delete-stack-invalid" });
-    expect(yield* harness.query(owner, placements)).toHaveLength(4);
+    expect(yield* harness.systemApi.executeAggregateQuery({ ...owner, query: placements })).toHaveLength(4);
 
     yield* harness.push(deleteAtLg);
     yield* harness.flush();
     expect(
-      (yield* harness.query(owner, walls)).find((entry) => entry.id === lg.id)?.layout.sections,
+      (yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: walls,
+      })).find((entry) => entry.id === lg.id)?.layout.sections,
     ).toEqual([]);
-    expect(yield* harness.query(owner, placements)).toHaveLength(3);
+    expect(yield* harness.systemApi.executeAggregateQuery({ ...owner, query: placements })).toHaveLength(3);
     yield* harness.push({
       ...actor,
       id: "cmd_stack_update_retained_brick",
@@ -139,7 +146,10 @@ it.effect("deletes a Stack at one width or all widths and rejects a stale confir
         },
       },
     });
-    expect((yield* harness.query(owner, brick))?.state).toMatchObject({
+    expect((yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: brick,
+    }))?.state).toMatchObject({
       payload: { url: "https://example.com/" },
     });
 
@@ -155,8 +165,11 @@ it.effect("deletes a Stack at one width or all widths and rejects a stale confir
       },
     });
     yield* harness.flush();
-    expect(yield* harness.query(owner, brick)).toBeUndefined();
-    expect(yield* harness.query(owner, placements)).toEqual([]);
-    for (const wall of yield* harness.query(owner, walls)) expect(wall.layout.sections).toEqual([]);
+    expect(yield* harness.systemApi.executeAggregateQuery({ ...owner, query: brick })).toBeUndefined();
+    expect(yield* harness.systemApi.executeAggregateQuery({ ...owner, query: placements })).toEqual([]);
+    for (const wall of yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: walls,
+    })) expect(wall.layout.sections).toEqual([]);
   }).pipe(Effect.provide(NanoIdFactory)),
 );

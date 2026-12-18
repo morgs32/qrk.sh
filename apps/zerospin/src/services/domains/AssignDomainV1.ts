@@ -4,7 +4,6 @@ import {
   modelId,
   primitives,
   makeCommandOperation,
-  findFirst,
 } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -33,9 +32,7 @@ export const assignDomainV1 = makeServiceContractRelease(defineServiceContract("
   },
   program: Effect.fn("domains.assignDomain")(function* (props) {
     const { payload, db, operations } = props;
-    const existing = yield* findFirst({
-      db,
-      model: db.models.domain,
+    const existing = yield* db.findFirst(db.models.domain, {
       where: { siteId: { eq: payload.siteId } },
     });
     if (existing !== undefined) {

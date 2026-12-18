@@ -242,7 +242,11 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
       },
     });
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const owner = { release: userAggregateV1, aggregateId: "acct_bricks" };
+    const owner = {
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_bricks",
+    };
     let pushIndex = 3;
     for (const [index, entry] of cases.entries()) {
       const brickId: `brk_${string}` = `brk_case_${index}`;
@@ -273,15 +277,15 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
         payload: { brickId, state: entry.state },
       });
       yield* harness.flush();
-      const brick = yield* harness.query(
-        owner,
-        db.query.brick.findFirst({ where: { id: { eq: brickId } } }),
-      );
+      const brick = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.brick, { where: { id: { eq: brickId } } }),
+      });
       expect(brick, entry.moduleId).toMatchObject({ moduleId: entry.moduleId, state: entry.state });
-      const placements = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: brickId } } }),
-      );
+      const placements = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: brickId } } }),
+      });
       expect(placements, entry.moduleId).toHaveLength(4);
       expect(
         placements.every(
@@ -291,10 +295,10 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
       ).toBe(true);
     }
 
-    const before = yield* harness.query(
-      owner,
-      db.query.wall.findFirst({ where: { id: { eq: "wal_pag_bricks_lg" } } }),
-    );
+    const before = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_bricks_lg" } } }),
+    });
     const stale = yield* harness
       .push({
         ...actor,
@@ -316,19 +320,22 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
       .pipe(Effect.flip);
     expect(stale).toMatchObject({ code: "wall-insertion-invalid" });
     expect(
-      yield* harness.query(owner, db.query.brick.findFirst({ where: { id: { eq: "brk_stale" } } })),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_stale" } } }),
+      }),
     ).toBeUndefined();
     expect(
-      yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: "brk_stale" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_stale" } } }),
+      }),
     ).toEqual([]);
     expect(
-      yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: "wal_pag_bricks_lg" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_bricks_lg" } } }),
+      }),
     ).toEqual(before);
 
     const invalid = yield* harness

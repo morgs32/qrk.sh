@@ -1,8 +1,6 @@
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
-  findMany,
   makeAggregateContractRelease,
   modelId,
   makeIdSchema,
@@ -88,7 +86,7 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
     const { db, failures, payload } = props;
     const { placementIds, stackId, wallId } = payload;
     if (placementIds === null) return;
-    const wall = yield* findFirst({ db, model: db.models.wall, where: { id: { eq: wallId } } });
+    const wall = yield* db.findFirst(db.models.wall, { where: { id: { eq: wallId } } });
     const stack = wall?.layout.sections
       .flatMap((section) => section.stacks)
       .find((entry) => entry.id === stackId);
@@ -105,9 +103,7 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
   }),
   program: Effect.fn("deleteStack.program")(function* (props) {
     const { claims, db, failures, operations, payload } = props;
-    const wallRow = yield* findFirst({
-      db,
-      model: db.models.wall,
+    const wallRow = yield* db.findFirst(db.models.wall, {
       where: { id: { eq: payload.wallId } },
     });
     if (wallRow === undefined)
@@ -116,19 +112,17 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
         status: 404,
       });
 
-    const pageRow = yield* findFirst({
-      db,
-      model: db.models.page,
+    const pageRow = yield* db.findFirst(db.models.page, {
       where: { id: { eq: wallRow.pageId } },
     });
     const siteRow =
       pageRow === undefined
         ? undefined
-        : yield* findFirst({ db, model: db.models.site, where: { id: { eq: pageRow.siteId } } });
+        : yield* db.findFirst(db.models.site, { where: { id: { eq: pageRow.siteId } } });
     const userRow =
       siteRow === undefined
         ? undefined
-        : yield* findFirst({ db, model: db.models.user, where: { id: { eq: siteRow.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
     if (claims === null || userRow?.clerkUserId !== claims.clerkUserId)
       return yield* failures.invalidStack.make({
         message: "This Wall is unavailable",
@@ -160,9 +154,7 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
     });
 
     if (placementIds.length === 0) return;
-    const localPlacements = yield* findMany({
-      db,
-      model: db.models.placement,
+    const localPlacements = yield* db.findMany(db.models.placement, {
       where: { id: { in: placementIds }, wallId: { eq: wallRow.id } },
     });
     if (localPlacements.length !== placementIds.length)
@@ -172,9 +164,7 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
       });
 
     const brickIds = [...new Set(localPlacements.map((entry) => entry.brickId))];
-    const placements = yield* findMany({
-      db,
-      model: db.models.placement,
+    const placements = yield* db.findMany(db.models.placement, {
       where: { brickId: { in: brickIds } },
       with: { wall: true, brick: true },
     });

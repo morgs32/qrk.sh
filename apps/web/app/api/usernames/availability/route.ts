@@ -65,7 +65,7 @@ export async function GET(request: Request) {
       const existing = yield* api.executeServiceQuery({
         serviceName: "users",
         serviceVersion: 1,
-        query: db.query.username.findFirst({
+        query: db.findFirst(db.models.username, {
           columns: { aggregateId: true },
           where: { username: { eq: username } },
         }),

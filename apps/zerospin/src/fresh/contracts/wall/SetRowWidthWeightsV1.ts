@@ -1,8 +1,6 @@
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
-  findMany,
   makeAggregateContractRelease,
   makeIdSchema,
   modelId,
@@ -86,9 +84,7 @@ export const setRowWidthWeightsV1 = makeAggregateContractRelease(
           message: "Changing Row widths requires an authenticated user",
           status: 403,
         });
-      const wallRow = yield* findFirst({
-        db,
-        model: db.models.wall,
+      const wallRow = yield* db.findFirst(db.models.wall, {
         where: { id: { eq: payload.wallId } },
       });
       if (wallRow === undefined)
@@ -96,25 +92,19 @@ export const setRowWidthWeightsV1 = makeAggregateContractRelease(
           message: "The Wall no longer exists",
           status: 404,
         });
-      const pageRow = yield* findFirst({
-        db,
-        model: db.models.page,
+      const pageRow = yield* db.findFirst(db.models.page, {
         where: { id: { eq: wallRow.pageId } },
       });
       const siteRow =
         pageRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.site,
+          : yield* db.findFirst(db.models.site, {
               where: { id: { eq: pageRow.siteId } },
             });
       const userRow =
         siteRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.user,
+          : yield* db.findFirst(db.models.user, {
               where: { id: { eq: siteRow.userId } },
             });
       if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId)
@@ -148,9 +138,7 @@ export const setRowWidthWeightsV1 = makeAggregateContractRelease(
           status: 409,
         });
       if (row.placementIds.length === 0) return;
-      const placements = yield* findMany({
-        db,
-        model: db.models.placement,
+      const placements = yield* db.findMany(db.models.placement, {
         where: { wallId: { eq: wallRow.id }, id: { in: row.placementIds } },
       });
       if (placements.length !== row.placementIds.length)

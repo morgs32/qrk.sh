@@ -135,10 +135,12 @@ it.effect("registers Stack width in the current System", () =>
     });
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const user = yield* harness.query(
-      { release: userAggregateV1, aggregateId: "acct_stack_width" },
-      db.query.user.findFirst({ where: { id: { eq: "usr_stack_width" } } }),
-    );
+    const user = yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_stack_width",
+      query: db.findFirst(db.models.user, { where: { id: { eq: "usr_stack_width" } } }),
+    });
     expect(user?.clerkUserId).toBe("clerk_stack_width");
   }).pipe(Effect.provide(NanoIdFactory)),
 );

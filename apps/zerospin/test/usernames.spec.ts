@@ -33,10 +33,11 @@ it.effect("keeps one global claim and preserves failed assignments after a succe
     });
     expect(refused).toEqual({ status: "rejected", message: "That username is already taken" });
     const db = makeQueryDbVersion({ models: usersV1.models });
-    const unchanged = yield* harness.query(
-      { release: usersV1 },
-      db.query.username.findFirst({ where: { userId: { eq: "usr_one" } } }),
-    );
+    const unchanged = yield* harness.systemApi.executeServiceQuery({
+      serviceName: usersV1.name,
+      serviceVersion: usersV1.version,
+      query: db.findFirst(db.models.username, { where: { userId: { eq: "usr_one" } } }),
+    });
     expect(unchanged?.username).toBe("first");
     yield* harness.push({
       ...common,
@@ -53,13 +54,18 @@ it.effect("keeps one global claim and preserves failed assignments after a succe
       id: "cmd_username_repeat",
       payload: { userId: "usr_one", aggregateId: "account_one", username: "renamed" },
     });
-    const rows = yield* harness.query({ release: usersV1 }, db.query.username.findMany({}));
+    const rows = yield* harness.systemApi.executeServiceQuery({
+      serviceName: usersV1.name,
+      serviceVersion: usersV1.version,
+      query: db.findMany(db.models.username),
+    });
     expect(rows).toHaveLength(2);
     expect(rows.find((row) => row.userId === "usr_one")?.username).toBe("renamed");
-    const failures = yield* harness.query(
-      { release: usersV1 },
-      db.query.usernameFailure.findMany({}),
-    );
+    const failures = yield* harness.systemApi.executeServiceQuery({
+      serviceName: usersV1.name,
+      serviceVersion: usersV1.version,
+      query: db.findMany(db.models.usernameFailure),
+    });
     expect(failures).toHaveLength(2);
     expect(new Set(failures.map((row) => row.id)).size).toBe(2);
     expect(

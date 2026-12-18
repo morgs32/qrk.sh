@@ -68,7 +68,7 @@ export async function POST(request: Request) {
           aggregateName: "user",
           aggregateVersion: 1,
           aggregateId: clerkUserId,
-          query: db.query.user.findFirst({ where: { clerkUserId: { eq: clerkUserId } } }),
+          query: db.findFirst(db.models.user, { where: { clerkUserId: { eq: clerkUserId } } }),
         });
         if (owner === undefined) return null;
         return yield* api.executeServiceCommand(usersV1, {

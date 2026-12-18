@@ -71,9 +71,7 @@ export const createSiteV1 = makeAggregateContractRelease(createSite, {
         message: "Creating a Site requires authentication",
         status: 403,
       });
-    const owner = yield* sdk.findFirst({
-      db,
-      model: db.models.user,
+    const owner = yield* db.findFirst(db.models.user, {
       where: { id: { eq: payload.userId }, clerkUserId: { eq: clerkUserId } },
     });
     if (owner === undefined)

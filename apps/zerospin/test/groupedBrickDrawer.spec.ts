@@ -94,11 +94,15 @@ it.effect(
       });
       yield* harness.flush();
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
-      const owner = { release: userAggregateV1, aggregateId: "acct_drawer" };
-      const placements = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: "brk_drawer" } } }),
-      );
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_drawer",
+      };
+      const placements = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_drawer" } } }),
+      });
       expect(placements).toHaveLength(4);
       expect(placements.every((placement) => placement.layoutId === "captionless")).toBe(true);
       const invalidRound = yield* harness
@@ -131,15 +135,15 @@ it.effect(
       });
       yield* harness.flush();
       expect(
-        yield* harness.query(
-          owner,
-          db.query.brick.findFirst({ where: { id: { eq: "brk_drawer" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_drawer" } } }),
+        }),
       ).toMatchObject({ state: rectangle });
-      const after = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: "brk_drawer" } } }),
-      );
+      const after = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_drawer" } } }),
+      });
       expect(after.map((placement) => placement.layoutId)).toEqual(
         placements.map((placement) => placement.layoutId),
       );

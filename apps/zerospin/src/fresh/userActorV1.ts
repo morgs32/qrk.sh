@@ -75,11 +75,9 @@ export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name
   > {
     const { claims, db, executeCommand, aggregateId } = props;
     if (aggregateId !== claims.userId) return yield* makeZerospinError("user-aggregate-mismatch");
-    const existingUser = db.query.user
-      .findFirst({
-        where: { clerkUserId: { eq: claims.clerkUserId } },
-      })
-      .sync();
+    const existingUser = yield* db.findFirst(db.models.user, {
+      where: { clerkUserId: { eq: claims.clerkUserId } },
+    });
     if (existingUser !== undefined) return;
 
     const outcome = yield* executeCommand({
@@ -103,11 +101,9 @@ export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name
         return yield* makeZerospinError(outcome.result.failure);
       }
     }
-    const provisionedUser = db.query.user
-      .findFirst({
-        where: { clerkUserId: { eq: claims.clerkUserId } },
-      })
-      .sync();
+    const provisionedUser = yield* db.findFirst(db.models.user, {
+      where: { clerkUserId: { eq: claims.clerkUserId } },
+    });
     if (provisionedUser === undefined) {
       return yield* makeZerospinError({
         code: "user-provisioning-failed",
@@ -152,20 +148,20 @@ export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name
     ...brickContracts,
   },
   selections: {
-    siteFailure: db.query.siteFailure.findMany({
+    siteFailure: db.findMany(db.models.siteFailure, {
       where: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
     }),
-    wall: db.query.wall.findMany({
+    wall: db.findMany(db.models.wall, {
       where: {
         page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
       },
     }),
-    brick: db.query.brick.findMany({
+    brick: db.findMany(db.models.brick, {
       where: {
         page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
       },
     }),
-    placement: db.query.placement.findMany({
+    placement: db.findMany(db.models.placement, {
       where: {
         wall: {
           page: {
@@ -174,16 +170,16 @@ export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name
         },
       },
     }),
-    page: db.query.page.findMany({
+    page: db.findMany(db.models.page, {
       where: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
     }),
-    site: db.query.site.findMany({
+    site: db.findMany(db.models.site, {
       where: { user: { clerkUserId: { eq: sql.placeholder("userId") } } },
     }),
-    user: db.query.user.findMany({
+    user: db.findMany(db.models.user, {
       where: { clerkUserId: { eq: sql.placeholder("userId") } },
     }),
-    pageSnapshot: db.query.pageSnapshot.findMany({
+    pageSnapshot: db.findMany(db.models.pageSnapshot, {
       where: {
         page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
         RAW: (snapshot) =>

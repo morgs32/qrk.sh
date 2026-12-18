@@ -5,7 +5,6 @@ import {
   modelId,
   makeAggregateContractRelease,
   primitives,
-  findFirst,
 } from "@zerospin/sdk/browser";
 
 import { ContractError } from "@zerospin/error";
@@ -35,9 +34,7 @@ export const createUserV1 = makeAggregateContractRelease(createUser, {
   },
   guard: Effect.fn("createUser.guard")(function* (props) {
     const { db, payload, failures } = props;
-    const existingUser = yield* findFirst({
-      db,
-      model: db.models.user,
+    const existingUser = yield* db.findFirst(db.models.user, {
       where: { clerkUserId: { eq: payload.clerkUserId } },
     });
     if (existingUser !== undefined) {

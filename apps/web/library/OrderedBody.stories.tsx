@@ -61,7 +61,7 @@ const meta = {
                   The FRAGMENT API is a GraphQL API. The GraphQL schema is hosted at:
                 </p>
                 <div className="mt-5 bg-white p-5 leading-[1.45]">
-                  <div className="mb-4 text-neutral-400">GraphQL schema URL</div>
+                  <div className="mb-4 text-muted-foreground">GraphQL schema URL</div>
                   <UnderlinedLink
                     className="break-all"
                     href="https://api.fragment.dev/schema.graphql"
@@ -91,7 +91,7 @@ const meta = {
                   {["ap-southeast-2", "us-east-1", "us-east-2", "us-west-2", "eu-west-1"].map(
                     (region) => (
                       <li className="pl-0.5" key={region}>
-                        <code className="bg-white px-1 py-px text-neutral-400">{region}</code>
+                        <code className="bg-white px-1 py-px text-muted-foreground">{region}</code>
                       </li>
                     ),
                   )}

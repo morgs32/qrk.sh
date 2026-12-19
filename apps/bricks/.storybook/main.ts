@@ -1,7 +1,8 @@
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { StorybookConfig } from "@storybook/react-vite";
-import { loadEnv } from "vite-plus";
+import { loadEnv, mergeConfig } from "vite-plus";
+import { storybookBuild } from "../../storybookBuild.js";
 
 function getAbsolutePath(packageName: string) {
   return dirname(fileURLToPath(import.meta.resolve(`${packageName}/package.json`)));
@@ -26,7 +27,7 @@ const config: StorybookConfig = {
     );
     const workerOrigin = (env.API_WORKER_ORIGIN ?? "http://127.0.0.1:8787").replace(/\/$/, "");
     return {
-      ...config,
+      ...mergeConfig(config, { build: storybookBuild }),
       server: {
         ...config.server,
         allowedHosts: ["bricks.qrk.localhost"],

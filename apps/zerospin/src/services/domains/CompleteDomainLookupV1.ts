@@ -14,6 +14,15 @@ const complete = makeCommandOperation({
   destination: { aggregate: userAggregate, version: 1 },
   contract: applyDomainAssignmentV1,
 });
+
+/*
+ * Domains receives the username observed by lookupUsername. A later rename
+ * must leave both this allocation and links to an existing Site stable.
+ *
+ * 1. Recheck the reservation after the external read.
+ * 2. For a valid unassigned Site, try a bounded sequence of labels.
+ * 3. Send the result to the owning User Aggregate.
+ */
 export const completeDomainLookupV1 = makeServiceContractRelease(
   defineServiceContract("completeDomainLookup"),
   {
@@ -24,6 +33,8 @@ export const completeDomainLookupV1 = makeServiceContractRelease(
     program: Effect.fn("domains.lookupUsername.complete")(function* (props) {
       const { payload, db, operations } = props;
       const { username, ...domain } = payload;
+
+      // 1 — Another assignment can finish between assignDomain and this continuation.
       const existing = yield* db.findFirst(db.models.domain, {
         where: { siteId: { eq: payload.siteId } },
       });
@@ -38,6 +49,8 @@ export const completeDomainLookupV1 = makeServiceContractRelease(
       else {
         if (!/^[a-z0-9]{1,56}$/.test(username)) message = "The recorded username is invalid";
         else {
+
+          // 2 — Site identity fixes the candidate order so replay needs no random input.
           let hash = 2166136261;
           for (const char of payload.siteId)
             hash = Math.imul(hash ^ char.charCodeAt(0), 16777619) >>> 0;
@@ -57,6 +70,9 @@ export const completeDomainLookupV1 = makeServiceContractRelease(
           if (hostname === null) message = "Could not find an available Site address";
         }
       }
+
+      // 3 — Record delivery with the reservation. Updating the Site or recording its
+      // failure happens later, in applyDomainAssignment on the other owner.
       yield* operations.complete({
         aggregateId: payload.aggregateId,
         payload: { siteId: payload.siteId, userId: payload.userId, hostname, message },

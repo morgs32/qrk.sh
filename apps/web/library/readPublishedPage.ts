@@ -19,12 +19,24 @@ const db = makeQueryDbVersion({
 const domainsDb = makeQueryDbVersion({ models: { domain: domainV1 } });
 const userAggregateVersion = 1;
 
+/*
+ * The development Page route and its metadata use the same public read.
+ * A missing route returns null. Configuration and integrity errors propagate.
+ *
+ * 1. Validate the host and path before using the server credential.
+ * 2. Resolve the reserved address to its owner and check the addressed models.
+ * 3. Find the published Page and its current snapshot pointer.
+ * 4. Read the snapshot while rechecking the whole public route.
+ * 5. Repeat the Page lookup once if the snapshot no longer matches.
+ */
 export async function readPublishedPage(props: {
   host: string;
   requestHost: string | null;
   path: string[] | undefined;
 }) {
   const { host, requestHost, path } = props;
+
+  // 1 — The internal rewrite's label alone cannot establish which host was requested.
   const label = host.toLowerCase();
   if (
     host !== label ||
@@ -44,6 +56,9 @@ export async function readPublishedPage(props: {
 
   return Effect.runPromise(
     Effect.gen(function* () {
+
+      // 2 — The saved assignment survives a rename. Looking up today's username could
+      // route an old link to a different creator.
       const api = yield* getSystemApi();
       const spec = yield* api.makeSystemSpec();
       const domains = spec.services.domains;
@@ -73,6 +88,8 @@ export async function readPublishedPage(props: {
         throw new Error("The User V1 models do not match the published-page reader");
       }
       const published = yield* Effect.gen(function* () {
+
+        // 3 — A reserved address can outlive publication. Require both availability flags.
         const pages = yield* api.executeAggregateQuery({
           aggregateName: "user",
           aggregateVersion: userAggregateVersion,
@@ -99,6 +116,9 @@ export async function readPublishedPage(props: {
         const page = pages[0];
         const snapshotId = page.publishedSnapshotId;
         if (snapshotId === null) throw new Error("Published Page has no current snapshot");
+
+        // 4 — Older snapshots remain readable by ID. A pointer change or unpublish
+        // between queries must prevent the old content from escaping.
         const snapshot = yield* api.executeAggregateQuery({
           aggregateName: "user",
           aggregateVersion: userAggregateVersion,
@@ -149,6 +169,9 @@ export async function readPublishedPage(props: {
           }
           return { site, snapshot: snapshot.content };
         }
+
+        // 5 — Only undefined repeats. Unpublication can now resolve to null, a republish
+        // to a new snapshot. A second miss or a query failure surfaces as an error.
         return undefined;
       }).pipe(
         Effect.repeat({ schedule: Schedule.recurs(1), while: (result) => result === undefined }),

@@ -3,6 +3,10 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
 
+/*
+ * Each document owns its reload choice even though tabs share a service worker.
+ * The worker can activate in another tab while this editor has unstaged drafts.
+ */
 export function AppUpdatePrompt() {
   useEffect(() => {
     if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
@@ -14,6 +18,7 @@ export function AppUpdatePrompt() {
     const clerkScripts = new Set<string>();
     const prepareOfflineResources = () => {
       if (navigator.serviceWorker.controller === null) return;
+      // The active worker uses this entry URL to tell whether older chunks are still needed.
       navigator.serviceWorker.controller.postMessage({
         type: "QRK_APP_VERSION",
         moduleUrl: import.meta.url,
@@ -51,6 +56,8 @@ export function AppUpdatePrompt() {
           onClick: (event) => {
             event.preventDefault();
             reloadApproved = true;
+            // A previous activation can outlive a canceled beforeunload prompt.
+            // A second click then needs only a navigation, with the same draft warning.
             if (registration?.waiting === null) {
               reloadApproved = false;
               window.location.reload();
@@ -89,6 +96,7 @@ export function AppUpdatePrompt() {
           onNeedRefresh: showUpdate,
           onNeedReload: () => {
             if (disposed) return;
+            // Consume consent once. Another tab accepting an update cannot grant it here.
             if (reloadApproved) {
               reloadApproved = false;
               window.location.reload();

@@ -15,6 +15,14 @@ const uploadFields = Schema.Struct({ siteId: makeIdSchema(site), fileId: creator
 const imageTypes = ["image/png", "image/jpeg", "image/webp", "image/svg+xml"];
 const maxImageBytes = 5 * 1024 * 1024;
 
+/*
+ * The API Worker and User Aggregate cannot commit a single transaction.
+ * A retry with the same file ID can finish registering bytes already in R2.
+ *
+ * 1. Check the signed-in creator's Site.
+ * 2. Store the immutable object or verify a matching retry.
+ * 3. Register the file before returning its ID.
+ */
 const upload = Effect.fn("creatorFiles.upload")(function* (props: {
   owner: string;
   siteId: typeof uploadFields.Type.siteId;
@@ -23,6 +31,8 @@ const upload = Effect.fn("creatorFiles.upload")(function* (props: {
   bucket: R2Bucket;
 }) {
   const { owner, siteId, fileId, file, bucket } = props;
+
+  // 1 — The form supplies a Site ID. The addressed User decides whether it belongs to this creator.
   const instance = createServerClient({
     url: yield* ZerospinApiUrl,
     secretKey: Redacted.value(yield* SecretKey),
@@ -40,6 +50,7 @@ const upload = Effect.fn("creatorFiles.upload")(function* (props: {
     return yield* Effect.fail(new UploadHttpError(404, "site-not-found", "Upload Site not found"));
   }
 
+  // 2 — A conditional write protects the bytes behind existing Page snapshots.
   const bytes = yield* Effect.promise(() => file.arrayBuffer());
   const digest = yield* Effect.promise(() => crypto.subtle.digest("SHA-256", bytes));
   const sha256 = Array.from(new Uint8Array(digest), (byte) =>
@@ -78,6 +89,8 @@ const upload = Effect.fn("creatorFiles.upload")(function* (props: {
     }
   }
 
+  // 3 — An object alone grants no read access. A lost response can follow a successful
+  // registration, so failure here must leave the object in place.
   const api = yield* getSystemApi();
   const { result } = yield* api.executeSystemAggregateCommand(userAggregateV1, {
     aggregateId: owner,
@@ -95,6 +108,14 @@ const upload = Effect.fn("creatorFiles.upload")(function* (props: {
   return { fileId };
 });
 
+/*
+ * The same URL serves authenticated previews and public images. Publication can
+ * change without the URL or the bytes changing.
+ *
+ * 1. Locate the owning Aggregate from the object's metadata.
+ * 2. Ask that owner whether this viewer can read the file now.
+ * 3. Serve the authorized bytes with the registered content type.
+ */
 const read = Effect.fn("creatorFiles.read")(function* (props: {
   request: Request;
   owner: string | null;
@@ -102,11 +123,15 @@ const read = Effect.fn("creatorFiles.read")(function* (props: {
   bucket: R2Bucket;
 }) {
   const { request, owner, fileId, bucket } = props;
+
+  // 1 — Here owner is the requesting identity, possibly null. Only storedOwner routes the query.
   const objectKey = `creator/${fileId}`;
   const head = yield* Effect.promise(() => bucket.head(objectKey));
   const storedOwner = head?.customMetadata?.owner;
   if (!storedOwner)
     return yield* Effect.fail(new UploadHttpError(404, "file-not-found", "File not found"));
+
+  // 2 — A failed authorization query must prevent the body fetch even for a known key.
   const instance = createServerClient({
     url: yield* ZerospinApiUrl,
     secretKey: Redacted.value(yield* SecretKey),
@@ -126,6 +151,8 @@ const read = Effect.fn("creatorFiles.read")(function* (props: {
       new UploadHttpError(503, "files-unavailable", "Creator file query failed"),
     );
   }
+
+  // 3 — handleCreatorFiles adds private, no-store so each new request rechecks access.
   const object = yield* Effect.promise(() => bucket.get(objectKey));
   if (object === null) {
     return yield* Effect.fail(new UploadHttpError(404, "file-not-found", "File not found"));

@@ -2,10 +2,32 @@
 
 App serves the editor at <https://app.qrk.localhost/>.
 
-The site navbar uses 16px side padding in the sm preview and 24px from the md
-preview upward, based on the preview container's 720px threshold.
-The space around the preview frame is 32px at `sm`, 40px at `md`, 60px at
-`lg`, and 80px at `xl`.
+## Sessions
+
+The `/$username` route mounts [UserLayout](app/%5Busername%5D/layout.tsx).
+The route segment can be `me`. Only Clerk supplies the authenticated subject.
+`ConnectedUserProvider` supplies that subject and a token callback to both
+managed sessions.
+
+| Session | SharedWorker | Responsibility |
+| --- | --- | --- |
+| [User V1, web V1](zerospin/userSessionDefinition.ts) | [node.worker.ts](zerospin/node.worker.ts) | The creator's Aggregate, addressed by Clerk ID, including Sites, Pages and editor commands |
+| [Users V1, web V1](zerospin/usersSessionDefinition.ts) | [users.node.worker.ts](zerospin/users.node.worker.ts) | The creator's QRK username claim and failed attempts, read only |
+
+Each worker loads the same definition as its tab and the installed SQLite WASM.
+`SessionProvider` exposes each handle and `SessionReady` gates its readers.
+The Aggregate must contain the authenticated User. A missing row is a startup
+error. A missing username claim is normal and disables Create site. A missing
+Page can be a route miss. The hooks report nonterminal failures by toast.
+Retry after a terminal startup failure reloads the document.
+
+## Editor navigation
+
+The username and Page layouts stay mounted across sidebar routes. The route
+selects the open panel. The site navbar uses 16px side padding in the sm
+preview and 24px from the md preview upward, based on the preview container's
+720px threshold. The space around the preview frame is 32px at `sm`, 40px
+at `md`, 60px at `lg` and 80px at `xl`.
 
 The Page settings and Site settings sidebars are 300px wide. The Bricks and
 Edit brick sidebars are 300px wide for the `sm` preview and half the authored
@@ -14,13 +36,11 @@ preview width for `md`, `lg`, and `xl` (360px, 540px, and 720px). At Tailwind
 the right edge at up to 75% of the viewport width.
 The exposed Wall remains interactive. At `lg` and wider, the sidebar header
 shows the current section name. Below `lg`, the Page controls dropdown opens
-Bricks, Page settings, and Site settings. Brick selection opens
-Edit brick, which uses the same 12px section padding as the Form Inputs
-catalog. Bricks-pane previews reflow without scaling and have a 1px zinc border
-that becomes a blue outline on hover or focus. They scroll horizontally if
-their minimum width does not fit. Inline Article focus opens
-Edit brick at `lg` and wider. At narrower widths, inline focus leaves the current
-route and sidebar state alone.
+Bricks, Page settings, and Site settings. Selecting a sidebar-backed Brick opens
+Edit brick. A Row, Stack or inline Brick can instead be selected by ID in
+the URL. **Selected** means a persistent outline. **Active** means DOM focus.
+Clicking in an Article can select it while keeping its editor in the Wall.
+Selecting text or using a nested link leaves that interaction alone.
 
 The Bricks pane keeps its line-style category tabs visible above the scrolling
 previews. All is selected initially; categories without matching Bricks are
@@ -42,48 +62,87 @@ The floating Page tabs stay visible on desktop while the sidebar is open and
 highlight the current section. Edit brick leaves the tabs unselected. Below
 `lg`, the tabs hide while the sidebar is open and return when it closes.
 
-For unpublished sites, the editor navbar shows Publish beside the account
-menu. The button uses 28px height and 8px horizontal padding. Site settings
-shows the Danger Zone only while the site is published.
+For unpublished Sites, the editor navbar shows [Publish](app/%5Busername%5D/site/%5BsiteId%5D/page/%5BpageId%5D/PublishSiteDialog.tsx)
+beside the account menu. The button uses 28px height and 8px horizontal padding.
+For published Sites, the [sidebar](app/%5Busername%5D/site/%5BsiteId%5D/page/%5BpageId%5D/%28sidebar%29/layout.tsx)
+offers Publish for an unpublished Page or a saved change to a published Page.
+Its comparison ignores legacy Row widths. Both paths flush inline editors
+before staging the [publication command](../zerospin/README.md#publication).
+Site settings shows the Danger Zone only while the Site is published.
 
-| Area | Worker                    | Pure manifest           |
-| ---- | ------------------------- | ----------------------- |
-| User | `zerospin/node.worker.ts` | `userSessionDefinition` |
+## Wall editing
 
-## Brick catalog
+A Page has four independent Walls. The `breakpoint` search parameter selects
+sm (360px), md (720px), lg (1080px) or xl (1440px). With no valid choice,
+[useBreakpointGuard](app/%5Busername%5D/site/%5BsiteId%5D/page/%5BpageId%5D/useBreakpointGuard.ts)
+picks the widest frame that fits with its borders and gutters, falling back
+to sm. A narrow pane scrolls without changing the chosen width. [PagePreview](app/%5Busername%5D/site/%5BsiteId%5D/page/%5BpageId%5D/PagePreview.tsx)
+queries the Wall for this Site, Page and breakpoint. [WallEditor](components/WallEditor/WallEditor.tsx)
+reads its Placements and Bricks. [makeWallLayoutView](components/WallEditor/makeWallLayoutView.ts)
+resolves the IDs in `Wall.layout` in array order.
 
-The Bricks catalog provides draggable previews with plain module labels. Dragging
-creates Bricks through the Wall's existing command path; Brick Details edits saved
-Bricks. Module metadata and Component/JsonRender comparisons live in
-[Bricks Storybook](https://bricks.qrk.localhost/). The App has no per-module
-inspection pages or URL-driven Add here/insertion flow.
+A Section is a horizontal band of named Stacks. Each Stack holds vertical
+Rows. Each Row lists the Placements that appear side by side. Keeping those
+nodes in one tree avoids deep joins and sibling renumbering. A Placement is
+a separate record linking one Brick to one Wall. A unique Wall/Brick pair
+prevents duplicate appearances. Commands must check references within the
+tree because database foreign keys cannot validate its arrays. A missing
+Placement is an error.
 
-## Wall dragging
+### Adding and moving Bricks
 
-Saved Bricks move from their dedicated grip into existing or new Rows
-across the current Wall's existing Stacks and Sections. On compatible populated
-Rows, the top/bottom 8px create a Row above/below; the remaining area joins or
-reorders horizontally. Incompatible Rows use top/bottom halves for separate Rows.
-Empty Rows accept a Placement directly; empty Stack backgrounds create their
-first Row. The canvas creates no Stacks or Sections.
+1. Choose a layout in the Bricks sidebar and configure its preview. The
+   [module](modules/README.md#insertion-and-placement) supplies a complete
+   draft. A copy drag opens a temporary shadow. On a compatible Row the
+   middle half joins it and the outer quarters create a Row above or below.
+   An empty Wall accepts a first Section, Stack and Row.
+2. For a saved Brick, drag the grip. The source stays in place and a line
+   marks the target. Dropping within 8px of the top or bottom of a
+   compatible Row creates a new Row. The rest reorders or joins. Incompatible Rows split at the midpoint
+   for either gesture. Empty Rows accept a Placement and empty Stacks can
+   receive their first Row.
+3. A drop passes stable IDs such as `beforePlacementId` or `beforeRowId`.
+   Null appends. The module adds a new Brick across all Walls. A grip move
+   stages `movePlacementToRow` or `movePlacementToNewRow` within this Wall,
+   preserving Placement identity, weight and settings. Canceled and unchanged
+   moves stage nothing. Stale targets can still fail command validation.
+4. [Layout operations](../bricks/src/zerospin/wall/wallLayout.ts) prune the
+   emptied source path and preserve unrelated empty containers. Deleting a
+   Brick removes its Placements across **all** Walls.
+5. The Stack menu stages `insertStack` on the left or right, or `deleteStack`.
+   Deleting a Stack can remove its contents at this width alone or every
+   width. Bricks with no remaining Placements are deleted. When the dialog
+   closes, focus returns to the trigger if it survives and to the Wall
+   otherwise.
 
-The source stays in place at 40% opacity. A noninteractive 2px blue line marks
-existing-Row insertion vertically or new-Row insertion horizontally, without
-changing layout. Brick content remains interactive, selection and the sidebar
-remain open, and catalog templates retain their existing shadow feedback.
-Cancellation, invalidated destinations, and unchanged drops—including replacing a
-singleton Row at its current position—stage no move.
+### Fit and resize
 
-The session pins user owner V9 and web Actor V9. Existing-Row drops stage
-`movePlacementToRow@4`, which enforces the shared variant-sharing rule; new-Row
-drops stage `movePlacementToNewRow@3`, allocating `newRowId` only after an accepted
-drop. The other concrete commands retain explicit IDs for Stack/Section creation,
-without canvas gestures. There is no generic identity seed.
+[Wall sizing](../bricks/src/zerospin/wall/wallSizing.ts) reserves each Stack's
+widest Row of minimum widths, with a floor of 160px plus a gap. Each cell
+contributes two half-gap insets. The Section can use the Wall width plus one
+gap because the outer insets fall outside the content. A Section that cannot
+fit blocks the edit. A variable-height Brick (`defaultHeight: null`) needs a
+Row of its own even if there is space.
 
-V6 retains the V1-to-V2 move contract lineage and valid V5 move history without a
-new reset. The earlier local V5 reset is recorded in the [root README](../../README.md).
-Pre-V5 generic move history still needs framework historical-execution support
-before a retained-data cutover; this update establishes no production migration path.
+Stacks share width by saved weights, defaulting to equal shares. New Stacks
+take the destination's mean weight. Moving between Sections also takes the
+new mean. Reordering within one Section preserves the weight.
+
+A Row uses each Placement's preferred pixel width, initially its module
+default. `setRowAlignment` places the group at the left, center or right
+when there is room. Both Stack and Row allocation pin items at their
+minimums and redistribute the rest when constrained. All cells in a Row
+share a height. A saved minimum height replaces automatic preferred height.
+Module minimums and taller content can still increase it.
+
+[useWallResize](components/WallEditor/useWallResize.ts) captures the pointer
+and previews locally after 3px. Readouts round rendered surfaces for display.
+On release the editor retains fractional values and skips changes within
+0.5px. A Brick divider saves all measured Row widths with `setRowWidthWeights`.
+A Stack divider submits the adjacent pair via `setStackWidthWeights` only
+if the weights reproduce the preview. The bottom grip saves `setRowMinHeight`.
+Double-click or double-tap restores automatic height. Escape, lost capture,
+blur or a change that invalidates the measured layout cancels the draft.
 
 ## Development
 
@@ -179,20 +238,19 @@ Configure the App deployment's server-only `CLERK_SECRET_KEY` and its
 `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `NEXT_PUBLIC_APP_ORIGIN`, and
 `NEXT_PUBLIC_WEB_ORIGIN`. Keep the App origin and Web's allowed post-sign-in
 redirect origins aligned, including for previews. See the
-[navigation and reload research](../../wiki/research/2026-11-18-pwa-navigation-and-reload.md).
+[Workbox navigation rule](vite.config.ts).
 
-After a successful online visit, a previously verified user can reopen the exact
-saved editor URL and edit its locally saved Page offline. Zerospin restores
-only an eligible exact remembered identity and retains pending commands locally.
-Reconnection obtains credentials and authoritative authentication before sending
-those commands. A resource cache does not authorize backend access. New devices,
-missing local Pages and locally invalidated identities cannot acquire data offline.
-Clerk startup can delay the initial offline render; an offline reload is not instant.
+An offline shell alone cannot open the editor. [UserLayout](app/%5Busername%5D/layout.tsx)
+waits for Clerk to supply a user and gives both sessions an online credential
+callback. The current layout has no explicit offline identity selection.
+Do not assume a cold offline visit can resume a previous editor. A ready
+Aggregate session can stage edits during a disconnection. Delivery requires
+authentication on reconnect.
 
-A downloaded build produces an existing notification with Reload and Later. Later
-leaves the current Page usable and cancels any pending reload approval. Reload
-activates the waiting build; unsaved forms and active uploads use the browser's
-native leave/stay confirmation. Staying keeps the current document and update
+[AppUpdatePrompt](app/AppUpdatePrompt.tsx) offers Reload and Later when a
+build finishes downloading. Later leaves the current Page usable and cancels
+any pending reload approval. Reload activates the waiting build. Unsaved
+forms and active uploads use the browser's native leave/stay confirmation. Staying keeps the current document and update
 notification usable. Saving or canceling the draft removes its warning. The
 warning does not wait for pending commands to execute remotely. Registration,
 normal browser checks and visible-tab focus/online checks discover updates without
@@ -212,10 +270,9 @@ Local verification uses the existing `app.qrk.localhost` origin, the documented 
 origin to obtain an empty cache. The resource cache is separate from Zerospin
 IndexedDB/SQLite state; do not delete domain storage to clear an application build.
 
-Sign out uses `useClearSessionAuthentication(userSessionDefinition)` before
-Clerk's sign-out action. Zerospin stops synchronization and invalidates remembered
-offline eligibility before Clerk redirects to Web. Saved models remain on the
-device; a fresh online verification is required to reopen them.
+[Sign out](app/%5Busername%5D/AccountMenu.tsx) awaits `clearConnectedUser()`
+before Clerk sign-out. This invalidates remembered session access across the
+origin. It does not erase the saved models.
 
 Each production build has a separate Workbox resource cache. `offline-cache.js`
 serves immutable old `/assets/` chunks to tabs still running an earlier build.
@@ -228,6 +285,3 @@ until that single-current-tab condition holds. Clerk's static cache and domain
 storage are outside this cleanup. This avoids forcing a tab that chose Later to
 reload when another tab accepts an update. GenerateSW's `cacheId` and imported
 script integration are documented in [Workbox's build options](https://developer.chrome.com/docs/workbox/modules/workbox-build).
-
-Implementation and measured limits: [Plan 054](../../wiki/archive/plans/054-plan-client-updates-and-reload-durability.md)
-and [completed Plan 053](../../wiki/archive/plans/053-plan-offline-loading-and-update-prompts.md).

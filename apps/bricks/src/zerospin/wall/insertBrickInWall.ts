@@ -18,7 +18,15 @@ import { measureWallFit, wallBreakpointWidths } from "./wallSizing";
 
 export const wallInsertionFailure = ContractError.schema({ code: "wall-insertion-invalid" });
 
-/** Record the four breakpoint Placements and their Wall layouts in the invoking command. */
+/*
+ * Each module's add command records its shared Brick before calling this Effect.
+ * A refusal anywhere in the batch also discards that Brick.
+ *
+ * 1. Check ownership and Page-wide constraints.
+ * 2. Resolve the creator's exact target on the active Wall.
+ * 3. Find a fitting layout for every breakpoint.
+ * 4. Record each Placement together with its Wall edit.
+ */
 export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props: {
   db: IContractReadDb<{
     page: typeof pageV1;
@@ -45,6 +53,8 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
   placementState: unknown;
 }) {
   const { db, operations, claims, brickId, pageId, target, module, layoutId, placementState } = props;
+
+  // 1 — Reads see the pre-command Page, so the incoming Brick doesn't count toward its own limit.
   const pageRow = yield* db.findFirst(db.models.page, { where: { id: { eq: pageId } } });
   const siteRow =
     pageRow === undefined || pageRow.siteId === null
@@ -70,6 +80,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
   if (module.maxPerPage !== undefined && existingBricks.filter((entry) => entry.moduleId === module.id).length >= module.maxPerPage)
     return yield* wallInsertionFailure.make({ message: "This module has reached its Page limit", status: 409 });
 
+  // 2 — A stale anchor is a refused drop. A dangling saved reference is a broken Wall.
   const activeChange = insertPlacementInLayout({
     layout: activeWall.layout,
     target,
@@ -104,6 +115,8 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
   if (existingPlacements.some((entry) => entry.brick.pageId !== pageId))
     throw new Error("The Page contains a Placement from another Page");
 
+  // 3 — Only the active Wall has a user-chosen position. Other Walls can try a new Section
+  // if appending to the last Stack would violate a minimum width.
   const changedWalls: Array<{
     wallId: (typeof walls)[number]["id"];
     placementId: ReturnType<typeof makePlacementId>;
@@ -151,6 +164,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
     changedWalls.push({ wallId: currentWall.id, placementId, layout: changed.success });
   }
 
+  // 4 — Layouts store ordered IDs. Each ID needs a separate record for breakpoint-local edits.
   for (const changed of changedWalls) {
     yield* operations.updateWall({ resourceId: changed.wallId, attributes: { layout: changed.layout } });
     yield* operations.createPlacement({

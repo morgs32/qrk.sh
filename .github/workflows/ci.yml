@@ -77,9 +77,18 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 24
+          registry-url: https://api.motion.dev/npm/
+          scope: '@motionplus'
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Install dependencies including Motion+
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.MOTION_TOKEN }}
+        run: |
+          if [[ -z "$NODE_AUTH_TOKEN" ]]; then
+            echo "::error::Set the MOTION_TOKEN Actions secret to install @motionplus/core."
+            exit 1
+          fi
+          pnpm install --frozen-lockfile
 
       - name: Typecheck App
         run: pnpm exec tsc -p apps/app --noEmit

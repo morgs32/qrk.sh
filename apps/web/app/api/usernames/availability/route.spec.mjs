@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { prepareReadQuery } from "@zerospin/core/models/make/makeQueryDbVersion";
 import * as Effect from "effect/Effect";
 
 const mocks = vi.hoisted(() => ({
@@ -55,7 +56,7 @@ describe("username availability", () => {
       authorizedParties: ["https://app.qrk.localhost"],
     });
     expect(
-      mocks.executeServiceQuery.mock.calls[0][0].query.prepareRead().request.config.where,
+      prepareReadQuery(mocks.executeServiceQuery.mock.calls[0][0].query).request.config.where,
     ).toEqual({ username: { eq: "morgan" } });
     mocks.executeServiceQuery.mockReturnValue(Effect.succeed({ aggregateId: "user_two" }));
     expect(await (await GET(request)).json()).toEqual({ available: false });

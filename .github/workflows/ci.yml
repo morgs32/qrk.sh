@@ -9,6 +9,8 @@ permissions:
   contents: read
 
 env:
+  # Match the frozen lockfile settings on a clean pnpm installation.
+  npm_config_auto_install_peers: "false"
   # The same example Clerk instance used in the development sign-in tests.
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_ZXhhbXBsZS5jbGVyay5hY2NvdW50cy5kZXYk
   NEXT_TELEMETRY_DISABLED: "1"

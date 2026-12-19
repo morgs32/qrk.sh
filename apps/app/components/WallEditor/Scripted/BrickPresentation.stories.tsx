@@ -102,7 +102,7 @@ export const PlacementBrick: StoryObj<typeof meta> = {
     docs: {
       description: {
         story:
-          "The play function checks focus, selection while focus is elsewhere, and module-owned edit surfaces. Pointer hover remains available for direct inspection; selection alone does not reveal action tabs.",
+          "The play function checks focus, selection while focus is elsewhere, and module-owned edit surfaces. Pointer hover remains available for direct inspection; selection alone does not reveal action tabs on hover-capable devices.",
       },
     },
   },
@@ -138,8 +138,13 @@ export const PlacementBrick: StoryObj<typeof meta> = {
     expect(selectedPaint.borderColor).toBe("rgb(31, 155, 252)");
     expect(selectedPaint.boxShadow).toContain("rgb(188, 225, 254)");
     expect(selectedPaint.boxShadow).toContain("rgb(221, 240, 255)");
-    if (!placementElement.matches(":hover"))
-      await waitFor(() => expect(getComputedStyle(actions).opacity).toBe("0"));
+    // On devices without precise hover, the action tab stays available to touch.
+    const persistentActions = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    await waitFor(() =>
+      expect(getComputedStyle(actions).opacity).toBe(
+        persistentActions || placementElement.matches(":hover") ? "1" : "0",
+      ),
+    );
     const placedBrick = within(placementElement);
     const focusTarget =
       args.fixture === "article"

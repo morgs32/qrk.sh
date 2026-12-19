@@ -135,7 +135,7 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
     await userEvent.click(canvas.getByRole("button", { name: /^Image(?: Image)?$/ }));
     expect(imageSource).not.toHaveAttribute("draggable", "true");
     await userEvent.click(
-      within(canvasElement.ownerDocument.body).getByRole("button", { name: "Cancel" }),
+      await within(canvasElement.ownerDocument.body).findByRole("button", { name: "Cancel" }),
     );
     await waitFor(() => expect(imageSource).toHaveAttribute("draggable", "true"));
     await userEvent.click(canvas.getByRole("button", { name: "Back" }));

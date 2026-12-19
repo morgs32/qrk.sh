@@ -212,6 +212,21 @@ App Storybook includes the Brick previews alongside editor stories. See
 retains the existing R2 buckets; previously saved absolute URLs using port 4101
 need their origin updated separately.
 
+## CI checks
+
+[CI](.github/workflows/ci.yml) runs Node tests under `apps/api`,
+`apps/bricks/src/zerospin/wall` and `apps/web/dev`. The same glob excludes
+those files from the Bricks and Web Vitest run. Use `.spec.mjs` or `.test.mjs`
+for new siblings. The Zerospin Nx test target typechecks and runs
+`.spec.ts` and `.test.ts` files anywhere under `apps/zerospin/test`.
+
+API and Scraper generate Worker declarations from each project's
+`wrangler.jsonc` and tracked `.dev.vars.example`. Add new secret names with
+placeholder values there. Keep real values in the ignored `.dev.vars`.
+After changing bindings or upgrading Wrangler, run
+`pnpm nx run-many -t types -p @qrk.sh/api @qrk.sh/scraper` and commit any
+changed declarations. CI passes `-- --check` to the same targets before typechecking.
+
 ## Deployment
 
 Web remains a Next.js deployment at `qrk.sh`; App's static TanStack Start SPA

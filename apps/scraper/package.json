@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "types": "wrangler types ./worker-configuration.d.ts"
+    "types": "wrangler types ./worker-configuration.d.ts --env-file .dev.vars.example"
   },
   "dependencies": {
     "@cloudflare/puppeteer": "^1.1.0",

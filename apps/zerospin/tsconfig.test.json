@@ -7,7 +7,7 @@
   "include": [
     "src/**/*.ts",
     "*.ts",
-    "test/*.spec.ts",
+    "test/**/*.ts",
     "vitest.config.mts"
   ]
 }

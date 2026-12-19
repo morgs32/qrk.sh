@@ -176,6 +176,19 @@ server-only `API_WORKER_ORIGIN` override.
 `pnpm web:storybook` starts Web Storybook at
 [storybook.web.qrk.localhost](https://storybook.web.qrk.localhost/).
 
+CI runs each Storybook's interactive stories in headless Chrome using Bun 1.3.12.
+The runner reads the built index and checks each story tagged `play-fn` for a
+successful finish. When a story inherits `play` through a spread, also declare
+`play: Original.play` so Storybook indexes the interaction.
+
+To check a built Storybook locally, stop its dev server first and use its usual
+Portless route. For example, run these commands from the repository root for App.
+
+```bash
+pnpm nx run @qrk.sh/app:build-storybook
+PORTLESS_PORT=443 PORTLESS_HTTPS=1 PORTLESS_WILDCARD=1 pnpm exec portless storybook.app.qrk --app-port 10020 bun apps/testStorybook.mjs apps/app/storybook-static
+```
+
 To run only App through Portless:
 
 ```bash

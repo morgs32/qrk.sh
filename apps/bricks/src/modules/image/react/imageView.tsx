@@ -10,7 +10,7 @@ import { imageStateSchemaV4, imageV4 } from "../definition/imageV4";
 import { ImageForm } from "./ImageForm";
 import { ImageLineIcon } from "./ImageLineIcon";
 
-const decodeImageState = Schema.decodeUnknownSync(imageStateSchemaV4);
+const decodeImageState = Schema.decodeUnknownSync(Schema.toType(imageStateSchemaV4));
 
 const captionlessPreview = {
   imageUrl: imagePreviewState.imageUrl,

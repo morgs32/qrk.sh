@@ -310,7 +310,8 @@ export const PointerResize: StoryObj<typeof meta> = {
           "Story-only content growth while the captured pointer remains stationary.";
         extraContent.style.minHeight = "137.5px";
         try {
-          articleContent.append(extraContent);
+          // The editor reconciles mutations inside its contenteditable. Grow its wrapper instead.
+          articleContent.after(extraContent);
           await waitFor(() => {
             expect(contentSurface.getBoundingClientRect().height).toBeGreaterThan(
               naturalHeight + 100,
@@ -493,6 +494,7 @@ export const PointerResize: StoryObj<typeof meta> = {
 
 export const PointerResizeWithGaps: StoryObj<typeof meta> = {
   ...PointerResize,
+  play: PointerResize.play,
   args: { brickGap: 12, cardStyle: true },
 };
 

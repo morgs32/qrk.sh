@@ -287,5 +287,6 @@ export const RowReorder: StoryObj<typeof meta> = {
 
 export const RowReorderWithGaps: StoryObj<typeof meta> = {
   ...RowReorder,
+  play: RowReorder.play,
   args: { selected: true, brickGap: 12, cardStyle: true },
 };

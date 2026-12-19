@@ -33,6 +33,6 @@ export const freshImageLayouts: Record<string, Spec> = { default: captioned, cap
 export function resolveImageLayout(props: { layoutId: string; brickState: unknown; spec: Spec }) {
   const { layoutId, brickState, spec } = props;
   if (brickState === null) return spec;
-  const state = Schema.decodeUnknownSync(imageStateSchemaV4)(brickState, { onExcessProperty: "ignore" });
+  const state = Schema.decodeUnknownSync(Schema.toType(imageStateSchemaV4))(brickState, { onExcessProperty: "ignore" });
   return layoutId === "captionless" && !state.round && state.caption.trim() !== "" ? captioned : spec;
 }

@@ -234,7 +234,11 @@ export const ShadowStability: StoryObj<typeof meta> = {
     const document = canvasElement.ownerDocument;
     await document.fonts.ready;
     await userEvent.click(
-      within(canvasElement).getByRole("button", { name: "Choose Swatch and Icon" }),
+      await within(canvasElement).findByRole(
+        "button",
+        { name: "Choose Swatch and Icon" },
+        { timeout: 10000 },
+      ),
     );
     await waitFor(
       () =>
@@ -253,13 +257,13 @@ export const ShadowStability: StoryObj<typeof meta> = {
       -1,
     );
     const placement = row?.querySelector<HTMLElement>("[data-wall-placement-id]");
-    const contentRow = placement?.parentElement;
+    const group = placement?.closest("[data-wall-row-group]");
     if (
       source === null ||
       row === undefined ||
       placement === null ||
       placement === undefined ||
-      !contentRow
+      !group
     )
       throw new Error("Missing singleton Swatch fixture");
     source.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -292,9 +296,9 @@ export const ShadowStability: StoryObj<typeof meta> = {
           await waitFor(() => {
             const shadow = row.querySelector(".wall-shadow-placeholder");
             expect(shadow).not.toBeNull();
-            if (position === "before") expect(shadow?.nextElementSibling).toBe(contentRow);
-            else if (position === "after") expect(shadow?.previousElementSibling).toBe(contentRow);
-            else expect(shadow?.parentElement).toBe(contentRow);
+            if (position === "before") expect(row.firstElementChild).toBe(shadow);
+            else if (position === "after") expect(row.lastElementChild).toBe(shadow);
+            else expect(shadow?.parentElement).toBe(group);
           });
         }
 

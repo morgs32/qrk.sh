@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 
 import { DropdownInput } from "./DropdownInput";
 import { DropdownInputExample } from "./DropdownInputExample";
@@ -48,14 +48,18 @@ export const PortalInLightMode = {
       getComputedStyle(body).backgroundColor,
     );
     await expect(getComputedStyle(popup).color).toBe(getComputedStyle(body).color);
-    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await waitFor(() => expect(within(listbox).getByRole("option", { name: "Cover" })).toHaveFocus());
+    await userEvent.keyboard("{ArrowDown}");
+    await waitFor(() => expect(within(listbox).getByRole("option", { name: "Contain" })).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
     await expect(trigger).toHaveTextContent("Contain");
-    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 } satisfies StoryObj<Partial<Parameters<typeof DropdownInput>[0]>>;
 
 export const PortalInDarkMode = {
   ...PortalInLightMode,
+  play: PortalInLightMode.play,
   beforeEach: ({ canvasElement }) => {
     const root = canvasElement.ownerDocument.documentElement;
     const wasDark = root.classList.contains("dark");

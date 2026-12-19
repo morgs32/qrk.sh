@@ -101,7 +101,12 @@ export const EqualHeightRows: StoryObj<typeof meta> = {
           expect(shadowSurface.getBoundingClientRect().width).toBeGreaterThanOrEqual(
             modulesHash["figma-thumbnail"].variants.default.minWidth,
           );
-          expect(row.scrollWidth).toBeLessThanOrEqual(row.clientWidth + 1);
+          // Check the surfaces themselves, excluding the decorative editing outlines.
+          const bounds = row.getBoundingClientRect();
+          for (const brick of [surface, shadowSurface]) {
+            expect(brick.getBoundingClientRect().left).toBeGreaterThanOrEqual(bounds.left - 0.1);
+            expect(brick.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right + 0.1);
+          }
           expect(surface.getBoundingClientRect().height).toBeGreaterThan(naturalHeight);
           expect(shadowSurface.getBoundingClientRect().height).toBeCloseTo(
             surface.getBoundingClientRect().height,
@@ -197,5 +202,6 @@ export const EqualHeightRows: StoryObj<typeof meta> = {
 
 export const EqualHeightRowsWithGaps: StoryObj<typeof meta> = {
   ...EqualHeightRows,
+  play: EqualHeightRows.play,
   args: { brickGap: 12, cardStyle: true },
 };

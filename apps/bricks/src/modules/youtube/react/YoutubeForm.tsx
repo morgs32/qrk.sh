@@ -66,7 +66,7 @@ export function YoutubeForm(props: {
       }} autoCapitalize="none" autoCorrect="off" spellCheck={false} type="url" />
       {parsed?.videoId !== null && parsed?.videoId !== undefined && parsed.playlistId !== null ? <Field orientation="vertical">
         <FieldLabel htmlFor={choiceId}>Show</FieldLabel>
-        <FieldContent><Select.Root value={selected} onValueChange={(value) => { if (value === "video" || value === "playlist") { setChoice(value); setError(undefined); } }}>
+        <FieldContent><Select.Root items={{ video: "Video", playlist: "Playlist" }} value={selected} onValueChange={(value) => { if (value === "video" || value === "playlist") { setChoice(value); setError(undefined); } }}>
           <SelectTrigger id={choiceId}><Select.Value placeholder="Choose video or playlist" /></SelectTrigger>
           <SelectContent><SelectItem value="video">Video</SelectItem><SelectItem value="playlist">Playlist</SelectItem></SelectContent>
         </Select.Root></FieldContent>

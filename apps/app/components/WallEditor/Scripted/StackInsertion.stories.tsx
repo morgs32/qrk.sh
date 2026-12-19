@@ -72,7 +72,12 @@ export const StackInsertion: StoryObj<typeof meta> = {
       }
       const stacks = Array.from(section.querySelectorAll<HTMLElement>("[data-wall-stack-id]"));
       expect(stacks).toHaveLength(maximumStacks);
-      expect(section.scrollWidth).toBeLessThanOrEqual(section.clientWidth + 1);
+      // The editing outlines extend beyond the layout boxes.
+      const bounds = section.getBoundingClientRect();
+      for (const stack of stacks) {
+        expect(stack.getBoundingClientRect().left).toBeGreaterThanOrEqual(bounds.left - 0.1);
+        expect(stack.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right + 0.1);
+      }
       if (maximumStacks > 2)
         expect(original.getBoundingClientRect().width).toBeCloseTo(originalMinimum, 1);
       for (const surface of section.querySelectorAll<HTMLElement>(".brick-hover-surface"))
@@ -97,6 +102,7 @@ export const StackInsertion: StoryObj<typeof meta> = {
 
 export const StackInsertionWithGaps: StoryObj<typeof meta> = {
   ...StackInsertion,
+  play: StackInsertion.play,
   args: { brickGap: 12, cardStyle: true },
 };
 

@@ -123,5 +123,6 @@ export const CrossRowStickyActions: StoryObj<typeof meta> = {
 
 export const CrossRowStickyActionsWithoutNavbar: StoryObj<typeof meta> = {
   ...CrossRowStickyActions,
+  play: CrossRowStickyActions.play,
   args: { ...CrossRowStickyActions.args, stickyNavbar: false },
 };

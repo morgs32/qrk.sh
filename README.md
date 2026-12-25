@@ -174,7 +174,7 @@ server-only `API_WORKER_ORIGIN` override.
 `pnpm web:storybook` starts Web Storybook at
 [storybook.web.qrk.localhost](https://storybook.web.qrk.localhost/).
 
-CI runs each Storybook's interactive stories in headless Chrome using Bun 1.3.12.
+CI runs each Storybook's interactive stories in headless Chrome using Bun 1.5.0.
 The runner reads the built index and checks each story tagged `play-fn` for a
 successful finish. When a story inherits `play` through a spread, also declare
 `play: Original.play` so Storybook indexes the interaction.

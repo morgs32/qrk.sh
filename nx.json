@@ -3,5 +3,8 @@
   "defaultBase": "main",
   "defaultProject": "@qrk.sh/app",
   "plugins": ["nx/plugins/package-json"],
-  "analytics": false
+  "analytics": false,
+  "affected": {
+    "legacy": true
+  }
 }

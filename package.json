@@ -19,7 +19,7 @@
     "@tanstack/intent": "0.5.5",
     "@typescript/native": "npm:typescript@^7.0.2",
     "effect": "4.0.2",
-    "nx": "23.1.0",
+    "nx": "24.2.1",
     "portless": "0.15.8",
     "typescript": "^6.0.2",
     "zod": "4.6.6"

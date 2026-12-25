@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as UsernameIndexRouteImport } from './routes/$username.index'
 import { Route as UsernameSettingsRouteImport } from './routes/$username.settings'
+import { Route as SignInSplatRouteImport } from './routes/sign-in.$'
+import { Route as SignUpSplatRouteImport } from './routes/sign-up.$'
 import { Route as UsernameSiteSiteIdRouteImport } from './routes/$username.site.$siteId'
 import { Route as UsernameSiteSiteIdIndexRouteImport } from './routes/$username.site.$siteId.index'
 import { Route as UsernameSiteSiteIdPagePageIdRouteImport } from './routes/$username.site.$siteId.page.$pageId'
@@ -43,6 +45,16 @@ const UsernameSettingsRoute = UsernameSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => UsernameRoute,
+} as any)
+const SignInSplatRoute = SignInSplatRouteImport.update({
+  id: '/sign-in/$',
+  path: '/sign-in/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignUpSplatRoute = SignUpSplatRouteImport.update({
+  id: '/sign-up/$',
+  path: '/sign-up/$',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const UsernameSiteSiteIdRoute = UsernameSiteSiteIdRouteImport.update({
   id: '/site/$siteId',
@@ -106,6 +118,8 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRouteWithChildren
   '/$username/settings': typeof UsernameSettingsRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/$username/': typeof UsernameIndexRoute
   '/$username/site/$siteId': typeof UsernameSiteSiteIdRouteWithChildren
   '/$username/site/$siteId/': typeof UsernameSiteSiteIdIndexRoute
@@ -120,6 +134,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$username/settings': typeof UsernameSettingsRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/$username': typeof UsernameIndexRoute
   '/$username/site/$siteId': typeof UsernameSiteSiteIdIndexRoute
   '/$username/site/$siteId/page/$pageId': typeof UsernameSiteSiteIdPagePageIdIndexRoute
@@ -134,6 +150,8 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRouteWithChildren
   '/$username/settings': typeof UsernameSettingsRoute
+  '/sign-in/$': typeof SignInSplatRoute
+  '/sign-up/$': typeof SignUpSplatRoute
   '/$username/': typeof UsernameIndexRoute
   '/$username/site/$siteId': typeof UsernameSiteSiteIdRouteWithChildren
   '/$username/site/$siteId/': typeof UsernameSiteSiteIdIndexRoute
@@ -152,6 +170,8 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/$username/settings'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/$username/'
     | '/$username/site/$siteId'
     | '/$username/site/$siteId/'
@@ -166,6 +186,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$username/settings'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/$username'
     | '/$username/site/$siteId'
     | '/$username/site/$siteId/page/$pageId'
@@ -179,6 +201,8 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/$username/settings'
+    | '/sign-in/$'
+    | '/sign-up/$'
     | '/$username/'
     | '/$username/site/$siteId'
     | '/$username/site/$siteId/'
@@ -195,6 +219,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   UsernameRoute: typeof UsernameRouteWithChildren
+  SignInSplatRoute: typeof SignInSplatRoute
+  SignUpSplatRoute: typeof SignUpSplatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -226,6 +252,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/$username/settings'
       preLoaderRoute: typeof UsernameSettingsRouteImport
       parentRoute: typeof UsernameRoute
+    }
+    '/sign-in/$': {
+      id: '/sign-in/$'
+      path: '/sign-in/$'
+      fullPath: '/sign-in/$'
+      preLoaderRoute: typeof SignInSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sign-up/$': {
+      id: '/sign-up/$'
+      path: '/sign-up/$'
+      fullPath: '/sign-up/$'
+      preLoaderRoute: typeof SignUpSplatRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/$username/site/$siteId': {
       id: '/$username/site/$siteId'
@@ -378,6 +418,8 @@ const UsernameRouteWithChildren = UsernameRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UsernameRoute: UsernameRouteWithChildren,
+  SignInSplatRoute: SignInSplatRoute,
+  SignUpSplatRoute: SignUpSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

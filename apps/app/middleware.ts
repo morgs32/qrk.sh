@@ -23,13 +23,11 @@ export default async function middleware(request: Request): Promise<Response> {
 
   const { CLERK_SECRET_KEY, NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY } = process.env;
   const appOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN;
-  const webOrigin = process.env.NEXT_PUBLIC_WEB_ORIGIN;
-  if (!CLERK_SECRET_KEY || !NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || !appOrigin || !webOrigin) {
-    throw new Error("Configure Clerk and the QRK App and Web origins for document authentication.");
+  if (!CLERK_SECRET_KEY || !NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || !appOrigin) {
+    throw new Error("Configure Clerk and the QRK App origin for document authentication.");
   }
 
   const app = new URL(appOrigin);
-  const web = new URL(webOrigin);
   if (url.origin !== app.origin) {
     return new Response("Not found", { status: 404 });
   }
@@ -38,12 +36,10 @@ export default async function middleware(request: Request): Promise<Response> {
     secretKey: CLERK_SECRET_KEY,
     publishableKey: NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
   });
-  const isSatellite = app.hostname.endsWith(".localhost");
   const state = await clerk.authenticateRequest(request, {
     acceptsToken: "session_token",
-    authorizedParties: [app.origin, web.origin],
-    signInUrl: new URL("/sign-in", web).href,
-    ...(isSatellite ? { isSatellite, domain: app.hostname, satelliteAutoSync: true } : {}),
+    authorizedParties: [app.origin],
+    signInUrl: new URL("/sign-in", app).href,
   });
 
   const headers = new Headers(state.headers);
@@ -54,11 +50,8 @@ export default async function middleware(request: Request): Promise<Response> {
   }
   if (state.toAuth().userId) return next({ headers });
 
-  const signIn = new URL("/sign-in", web);
-  const returnTo = new URL(app.origin);
-  returnTo.pathname = url.pathname;
-  returnTo.search = url.search;
-  signIn.searchParams.set("redirect_url", returnTo.href);
+  const signIn = new URL("/sign-in", app);
+  signIn.searchParams.set("redirect_url", url.href);
   headers.set("Location", signIn.href);
   return new Response(null, { status: 302, headers });
 }

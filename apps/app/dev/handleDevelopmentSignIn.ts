@@ -30,13 +30,13 @@ function safeReturnTo(value: string | null) {
   }
 }
 
-export async function handleDevelopmentSignIn(request: Request, email: string) {
+export async function handleDevelopmentSignIn(request: Request, email: string, env: NodeJS.ProcessEnv = process.env) {
   const headers = {
     "Cache-Control": "no-store",
     "Referrer-Policy": "no-referrer",
   };
-  const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  const secretKey = process.env.CLERK_SECRET_KEY;
+  const publishableKey = env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  const secretKey = env.CLERK_SECRET_KEY;
   if (
     process.env.NODE_ENV !== "development" ||
     !publishableKey?.startsWith("pk_test_") ||
@@ -99,16 +99,7 @@ document.head.append(script);
       status: 405,
       headers: { ...headers, Allow: "GET, POST" },
     });
-  const expectedOrigin = new URL(request.url);
-  const publicHost = request.headers.get("Host");
-  if (publicHost) {
-    expectedOrigin.port = "";
-    expectedOrigin.host = publicHost;
-  }
-  const forwardedProtocol = request.headers.get("X-Forwarded-Proto")?.split(",")[0]?.trim();
-  if (forwardedProtocol === "http" || forwardedProtocol === "https")
-    expectedOrigin.protocol = `${forwardedProtocol}:`;
-  if (request.headers.get("Origin") !== expectedOrigin.origin) {
+  if (request.headers.get("Origin") !== new URL(request.url).origin) {
     return new Response("Forbidden", { status: 403, headers });
   }
   if (!email.trim() || email.length > 320)

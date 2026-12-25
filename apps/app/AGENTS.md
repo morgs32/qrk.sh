@@ -7,8 +7,7 @@ and build configuration, and `vite.preview.config.ts` serves the static
 Vite configuration.
 
 App owns `app.qrk.sh` and `app.qrk.localhost`, with application and
-asset paths rooted at `/`. Web remains the Next.js owner of public and
-authentication routes. The username and page layouts retain the session and
+asset paths rooted at `/`. App owns sign-in and sign-up. Web serves public pages. The username and page layouts retain the session and
 editor across sidebar navigation. Matched route IDs determine whether the sidebar is open.
 
 Follow the repository root instructions and the [App README](./README.md).

@@ -149,18 +149,18 @@ test("email configuration cannot escape the script element", async () => {
   assert.equal(configuration.includes("<"), false);
 });
 
-test("accepts the public request origin behind the development proxy", async () => {
-  const request = new Request("http://localhost:16404/__dev/log-me-in/one%40example.com", {
+test("uses the App origin even when a proxy forwards a different host", async () => {
+  const login = new Request("https://app.qrk.localhost/__dev/log-me-in/one%40example.com", {
     method: "POST",
     headers: {
-      Host: "qrk.localhost",
-      "X-Forwarded-Proto": "https",
-      Origin: "https://qrk.localhost",
+      Host: "localhost:10001",
+      "X-Forwarded-Proto": "http",
+      Origin: "https://app.qrk.localhost",
       "Content-Type": "application/json",
     },
     body: JSON.stringify({ currentUserId: null }),
   });
-  const response = await handleDevelopmentSignIn(request, "one@example.com");
+  const response = await handleDevelopmentSignIn(login, "one@example.com");
   assert.equal(response.status, 200);
   assert.equal((await response.json()).ok, true);
 });

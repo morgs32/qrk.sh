@@ -4,8 +4,8 @@ Web serves the site at <https://qrk.localhost/>.
 
 ## Identity
 
-Web owns sign-in and `/replace`. After authentication the handoff opens
-`/me` on App. A QRK username is a separate claim. Authenticated
+Web links creators to `/me` on App, which handles sign-in and sign-up.
+A QRK username is a separate claim. Authenticated
 `POST /api/usernames/assignment` accepts only `username`, resolves the
 User through the Clerk subject and waits for `Users.assignUsername`.
 A lost HTTP reply leaves the result uncertain. The endpoint does not

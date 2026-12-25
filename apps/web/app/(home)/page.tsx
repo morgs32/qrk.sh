@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Show } from "@clerk/nextjs";
 
 import { UnderlinedLink } from "@/components/UnderlinedLink";
 import { Wordmark } from "@/components/Wordmark";
@@ -75,23 +74,16 @@ const occupiedPixelCells = [
 ];
 
 export default function HomePage() {
+  const appOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN ??
+    (process.env.NODE_ENV === "production" ? "https://app.qrk.sh" : "https://app.qrk.localhost");
   return (
     <main className="relative h-svh overflow-x-auto overflow-y-hidden">
       <header className="sticky top-0 left-0 z-20 flex h-16 w-screen items-center justify-between bg-background px-6 md:px-8 lg:px-10">
         <Wordmark />
 
-        <Show
-          fallback={
-            <UnderlinedLink asChild size="lg">
-              <Link href="/sign-in">Login</Link>
-            </UnderlinedLink>
-          }
-          when="signed-in"
-        >
-          <UnderlinedLink asChild size="lg" variant="accent">
-            <Link href="/replace">Dashboard</Link>
-          </UnderlinedLink>
-        </Show>
+        <UnderlinedLink href={new URL("/me", appOrigin).href} size="lg" variant="accent">
+          Open editor
+        </UnderlinedLink>
       </header>
 
       <div

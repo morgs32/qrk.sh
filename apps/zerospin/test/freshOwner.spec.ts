@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
@@ -35,10 +21,12 @@ it.effect("creates a user in the isolated fresh owner", () =>
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
     expect(
-      yield* harness.query(
-        { release: userAggregateV1, aggregateId: "acct_fresh" },
-        db.query.user.findFirst({ where: { id: { eq: "usr_fresh" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_fresh",
+        query: db.findFirst(db.models.user, { where: { id: { eq: "usr_fresh" } } }),
+      }),
     ).toMatchObject({ clerkUserId: "user_fresh" });
   }).pipe(Effect.provide(NanoIdFactory)),
 );
@@ -55,6 +43,15 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
       aggregateVersion: 1,
       aggregateId: "acct_text",
       payload: { id: "usr_text", clerkUserId: "user_text", displayName: null },
+    });
+    yield* harness.push({
+      kind: "system",
+      id: "cmd_text_username",
+      serviceName: "users",
+      serviceVersion: 1,
+      commandName: "assignUsername",
+      contractVersion: 1,
+      payload: { userId: "usr_text", aggregateId: "acct_text", username: "testuser" },
     });
     yield* harness.flush();
     const actor = {
@@ -113,14 +110,21 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
     });
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const owner = { release: userAggregateV1, aggregateId: "acct_text" };
+    const owner = {
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_text",
+    };
     expect(
-      yield* harness.query(owner, db.query.brick.findFirst({ where: { id: { eq: "brk_text" } } })),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_text" } } }),
+      }),
     ).toMatchObject({ moduleId: "text", state: { content: "" } });
-    const placements = yield* harness.query(
-      owner,
-      db.query.placement.findMany({ where: { brickId: { eq: "brk_text" } } }),
-    );
+    const placements = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_text" } } }),
+    });
     expect(placements).toHaveLength(4);
     expect(placements.find((entry) => entry.id === "plc_brk_text_lg")?.state).toEqual({
       fontFamily: "serif",
@@ -150,7 +154,10 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
       .pipe(Effect.flip);
     expect(rejected).toMatchObject({ code: "wall-insertion-invalid" });
     expect(
-      yield* harness.query(owner, db.query.brick.findFirst({ where: { id: { eq: "brk_stale" } } })),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_stale" } } }),
+      }),
     ).toBeUndefined();
     const invalidFont = yield* harness
       .push({
@@ -194,10 +201,10 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
       payload: { brickId: "brk_text", state: { content: "Changed" } },
     });
     yield* harness.flush();
-    const snapshot = yield* harness.query(
-      owner,
-      db.query.pageSnapshot.findFirst({ where: { id: { eq: "psn_text" } } }),
-    );
+    const snapshot = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findFirst(db.models.pageSnapshot, { where: { id: { eq: "psn_text" } } }),
+    });
     expect(snapshot?.content.bricks).toContainEqual({
       id: "brk_text",
       moduleId: "text",
@@ -228,10 +235,10 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
         beforeSectionId: null,
       },
     });
-    const movedWall = yield* harness.query(
-      owner,
-      db.query.wall.findFirst({ where: { id: { eq: "wal_pag_text_lg" } } }),
-    );
+    const movedWall = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_text_lg" } } }),
+    });
     expect(movedWall?.layout.sections).toContainEqual({
       id: "sec_moved",
       stacks: [
@@ -251,13 +258,16 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
     });
     yield* harness.flush();
     expect(
-      yield* harness.query(owner, db.query.brick.findFirst({ where: { id: { eq: "brk_text" } } })),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_text" } } }),
+      }),
     ).toBeUndefined();
     expect(
-      yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: "brk_text" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_text" } } }),
+      }),
     ).toEqual([]);
   }).pipe(Effect.provide(NanoIdFactory)),
 );

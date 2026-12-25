@@ -1,19 +1,40 @@
 # qrk.sh
 
+QRK is a responsive site builder. A creator edits one Page at four widths.
+Visitors see published Page content with the Site's current settings.
+
+## From sign-in to a published Page
+
+1. [Web](apps/web/README.md) links creators to `/me` on [App](apps/app/README.md).
+   App handles Clerk sign-in, then opens the User Aggregate for the Clerk subject
+   and a separate Users Service session for the QRK username.
+2. Once the creator has a username, the dashboard stages `createSite`, then
+   `createPage` for the index Page at `/`. These are separate commands.
+   [Domains assigns a stable address](apps/zerospin/README.md#site-addresses)
+   asynchronously. A Site can exist while its address is still pending.
+3. App owns the editor. [Bricks](apps/app/modules/README.md) owns the modules,
+   their commands, and shared model declarations. A Brick holds content shared
+   across widths. Each of the Page's four Walls arranges its own Placements
+   of those Bricks. [Editing one width](apps/app/README.md#wall-editing)
+   can change a Placement without changing the shared content.
+4. [Publication](apps/zerospin/README.md#publication) captures saved Pages
+   as immutable snapshots. The [local Web reader](apps/web/README.md#wall-viewer)
+   follows the current published pointer. The [API Worker](apps/api/README.md)
+   checks access to each creator file separately. Unpublishing preserves
+   the Site address, snapshots and stored bytes.
+
 ## Zerospin packages
 
-QRK installs exact `@zerospin/*@1.0.0-alpha.14` packages from public npm.
+QRK installs exact `@zerospin/*@1.0.0-alpha.21` packages from public npm.
 The published CLI discovers the named System and owner release exports.
 Direct Drizzle dependencies use the same upstream `drizzle-orm@1.0.0-rc.6` as
 Zerospin. The workspace pins Effect to `4.0.2` and uses the framework’s
 SQL.js runtime.
 
 Run the [authored backend tests](./AGENTS.md#testing-and-checks) with
-`pnpm --filter @qrk.sh/zerospin test`.
+`pnpm nx run @qrk.sh/zerospin:test`.
 
-The installed SDK package supplies six consumer skills: parallel-model data
-ownership, feature authoring, actor authorization, declaration evolution,
-external work, and command submission.
+The installed SDK supplies guidance for authoring, testing and evolving a System.
 The browser and React packages supply session ownership and React integration skills. Intent `0.5.5` is pinned in this workspace; the
 root permission policy enables those packages and the managed `AGENTS.md` block
 discovers the available guidance.
@@ -27,20 +48,6 @@ The frontends have separate framework owners:
 - `apps/web` uses Next.js App Router at `qrk.sh` and owns the public homepage at `/` and the `/ordered-outline` route.
 - `apps/app` uses TanStack Start in SPA mode at `app.qrk.sh` and owns dashboards at `/:username` and site workspaces under `/:username/site`.
 - `apps/bricks` provides the `@qrk.sh/bricks` workspace package and runs the dedicated Brick Storybook.
-
-## Editor model and ownership
-
-App owns the persisted editor. The user aggregate defines Page, Wall, Section,
-Stack, Row, Placement, and Brick directly. A Page has four breakpoint Walls;
-Sections hold ordered Stacks, Stacks hold vertical Rows, and Rows hold side-by-side
-Placements. Each Placement references a shared Page-owned Brick. Layout changes
-belong to one Wall; Brick content is shared across widths.
-
-Bricks owns module definitions, schemas, default specs, forms, renderers, and
-stories. Zerospin owns persisted models and commands. API runs provider
-operations using the shared client declarations in Bricks. App owns the Wall
-editor and supplies the initialized user session and command callbacks.
-See [Modules](apps/app/modules/README.md) and [App](apps/app/README.md).
 
 ## Tech Stack
 
@@ -66,7 +73,10 @@ See [Modules](apps/app/modules/README.md) and [App](apps/app/README.md).
    pnpm install --frozen-lockfile
    ```
 
-2. Start the development servers through Portless:
+2. Configure [Web’s local System connection](apps/web/README.md#wall-viewer).
+   If an existing System history uses the old storage layout, follow the
+   [side-by-side startup instructions](apps/zerospin/README.md#keep-an-older-local-history).
+   For a new or compatible history, start the development servers through Portless.
 
    ```bash
    pnpm dev
@@ -74,16 +84,10 @@ See [Modules](apps/app/modules/README.md) and [App](apps/app/README.md).
 
 3. Open [https://qrk.localhost/](https://qrk.localhost/).
 
-The [local System reboot](apps/zerospin/README.md#local-v1-reboot) starts
-a fresh V1 System. Local creator images use the API Worker’s private
-`CREATOR_FILES` binding. The owner’s User Aggregate registers each immutable
-file and checks read access. Set `ZEROSPIN_SYSTEM_URL` and a matching
-server-only `ZEROSPIN_SECRET_KEY` on the API Worker. Image and Carousel
-uploads and Site media settings save the file ID.
-Editor preview requires the owning Clerk account. Anonymous delivery checks the
-owner's current published Page snapshots and live favicons; logo settings by
-themselves do not publish a file. Unpublishing the last use stops new anonymous
-reads without deleting the bytes.
+Configure the API Worker's private `CREATOR_FILES` binding, `ZEROSPIN_SYSTEM_URL`
+and matching server-only `ZEROSPIN_SECRET_KEY` for [creator uploads](apps/zerospin/README.md#creator-files).
+Keep local storage intact when starting or upgrading. The
+[local V1 reboot](apps/zerospin/README.md#local-v1-reboot) requires separate approval.
 
 The root `portless.json` uses Portless's native monorepo discovery with the
 `dev:app` script. It starts Web, App, Admin, API, Zerospin, and Bricks Storybook.
@@ -105,8 +109,8 @@ Portless selects an unused internal frontend port. API and Zerospin keep ports
 
 Admin displays system diagrams from metadata projected at startup/build time; restart or rebuild Admin after declaration changes. It runs locally without authentication.
 
-Web links directly to `https://app.qrk.localhost/me`. App hosts sign-in and sign-up.
-The trusted HTTPS wildcard proxy on port 443 is
+Web has no `web.` prefix and links directly to `https://app.qrk.localhost/me`.
+App serves sign-in and sign-up on its own hostname. The trusted HTTPS wildcard proxy on port 443 is
 shared with other projects. The root command pins HTTPS on port 443 and
 auto-starts that listener if needed; an explicit start uses
 `pnpm exec portless proxy start --port 443 --https --wildcard`. Portless's first
@@ -120,73 +124,15 @@ run `pnpm --dir apps/<app> dev`; this starts only that app. Its `dev:app` script
 runs the underlying HTTP server directly when needed. Frontend scripts honor
 `PORT`.
 
-The user aggregate registers releases `3`, `4`, `5`, and `6`; App binds its session
-to owner release `6` and web Actor `6`. Saved Bricks use a dedicated grip to join
-existing Rows or create new Rows across the current Wall's existing Stacks and
-Sections. Joins use `movePlacementToRow@2`; new Rows use
-`movePlacementToNewRow@1` with an explicit `newRowId`. Stack/Section creation
-commands remain available without canvas gestures. Historical declarations remain
-registered. See [editor conventions](wiki/brick-layout-conventions.md#insertion-movement-and-selection).
+App serves its routes, worker and WASM assets from its own origin through
+Portless. Browser state stays with the origin that created it. Changing
+origins does not transfer drafts or pending commands. See
+[App sessions](apps/app/README.md#sessions) and [offline recovery](apps/app/README.md#offline-loading-and-updates).
 
-Zerospin `42.0.0` replaces AggregateChain's `admissionPosition` and
-`finalizedPosition` tables with one `commandProgress` row. Existing affected
-AggregateChain storage must be empty before this runtime starts. This package
-upgrade does not reset storage, migrate retained rows, or deploy applications.
-The dated local Row-drag cutover below is a separate historical operation.
-
-On November 1, 2026, the user authorized resetting QRK's local Zerospin backend
-and affected App session databases for fresh V5 initialization. The backend was
-backed up at
-`apps/zerospin/.wrangler/zerospin/backups/sys_qrk_sh_1-row-drag-reset-20261101T204758Z`.
-At `app.qrk.localhost`, nine Node and five discovery databases were reset;
-cookies, preferences, and the unrelated debug database were preserved. API
-storage and production were untouched. Fresh local V5 initialization works;
-adopting V5 against histories containing generic `movePlacement` commands still
-requires unresolved framework support for historical execution after grant removal.
-V6 uses the same-named V1-to-V2 move contract lineage for current valid V5 history;
-this cross-row update includes no additional reset or upstream framework change.
-
-App's `useConnectedAggregateSession` receives its pure `userSessionDefinition`,
-`userApplicationLayer`, credentials schema and authored `sharedWorkerUrl` directly.
-Zerospin validates the `node.worker.ts` artifact and constructs its SharedWorker.
-Zerospin chooses its name from the runtime version, declaration/backend scope and
-requested aggregate ID. The SharedWorker authenticates each attachment and selects
-its identity-specific Node/database.
-App uses Vite's `?sharedworker&url` import for the authored worker
-and `@zerospin/browser/sqlite.wasm?url` for the matching installed SQLite asset.
-App and Web use independently allocated internal ports at their existing HTTPS
-hostnames. Direct `dev:app` startup defaults to 10001 for App and 10000 for Web. Application routes and assets use Vite's default root base;
-development modules, workers, WASM, and HMR use App's origin through Portless.
-Web has no App proxy or asset-prefix routing. Existing `/assets/` public-file
-URLs retain explicit App mappings.
 Hosts compile shared module definitions directly from `@qrk.sh/bricks` source.
 Storybook uses its own Vite configuration without the Start server plugin.
 App bundles installed Zerospin packages with
 `ssr.noExternal` so their extensionless ESM imports resolve through Vite.
-
-App prerenders a static document shell and initializes its routes in the
-browser. `useConnectedAggregateSession` owns the Clerk-bound facade and replaces its
-internal generation when identity changes. `SessionProvider` publishes the handle
-without replacing its children; `SessionReady` gates readers until the initialized
-database is published and owns local retry/error presentation. The
-dashboard uses the installed Silkscreen font for its `QRK.SH` wordmark.
-Browser-owned data and editor drafts stay under the content readiness gate.
-Persistent Router layouts retain the editor across workspace sidebar navigation.
-The right sidebar overlays the Wall below Tailwind `lg`.
-See [App's README](apps/app/README.md) for routes and browser checks.
-
-The signed-in Clerk user supplies its Clerk user ID directly as `aggregateId`,
-matching the verified token subject on the server. Zerospin verifies those
-expectations online before attachment. Offline reopening requires that exact
-previously verified identity and session lock. Runtime versions use separate
-storage; pending commands in an older version are not migrated or deleted.
-
-The App hostname change is a hard cutover. Browser stores on previous
-origins remain untouched; App initializes its own origin-scoped Node and
-synchronizes accepted backend data for the same Clerk identity. Old-origin
-local-only drafts, preferences, and unsent commands are not migrated. There is
-no storage bridge, backend reset, or compatibility route for the former
-Web-hosted App paths.
 
 The `api` Worker runs on port 8787 with an automatically allocated inspector
 port, and Zerospin runs on port 8788. API
@@ -196,7 +142,7 @@ owns module RPCs, Clerk-authenticated uploads, and asset serving. See
 `NEXT_PUBLIC_ZEROSPIN_SYSTEM_URL=https://zerospin.qrk.localhost` in
 `apps/app/.env.local`. Worker authorized-party settings use
 `https://app.qrk.localhost`, matching App's browser origin. New public
-asset URLs use `https://api.qrk.localhost/assets`.
+asset URLs under `/assets` are separate from creator files served at `/files/:fileId`.
 App's optional `NEXT_PUBLIC_WEB_ORIGIN` defaults to `https://qrk.localhost`
 in development and `https://qrk.sh` in production. App returns there after sign-out.
 Web's optional `NEXT_PUBLIC_APP_ORIGIN` selects the editor link destination.
@@ -228,6 +174,19 @@ server-only `API_WORKER_ORIGIN` override.
 `pnpm web:storybook` starts Web Storybook at
 [storybook.web.qrk.localhost](https://storybook.web.qrk.localhost/).
 
+CI runs each Storybook's interactive stories in headless Chrome using Bun 1.3.12.
+The runner reads the built index and checks each story tagged `play-fn` for a
+successful finish. When a story inherits `play` through a spread, also declare
+`play: Original.play` so Storybook indexes the interaction.
+
+To check a built Storybook locally, stop its dev server first and use its usual
+Portless route. For example, run these commands from the repository root for App.
+
+```bash
+pnpm nx run @qrk.sh/app:build-storybook
+PORTLESS_PORT=443 PORTLESS_HTTPS=1 PORTLESS_WILDCARD=1 pnpm exec portless storybook.app.qrk --app-port 10020 bun apps/testStorybook.mjs apps/app/storybook-static
+```
+
 To run only App through Portless:
 
 ```bash
@@ -250,6 +209,21 @@ App Storybook includes the Brick previews alongside editor stories. See
 [Modules README](apps/app/modules/README.md) for the backend-origin setting. API
 retains the existing R2 buckets; previously saved absolute URLs using port 4101
 need their origin updated separately.
+
+## CI checks
+
+[CI](.github/workflows/ci.yml) runs Node tests under `apps/api`,
+`apps/bricks/src/zerospin/wall` and `apps/web/dev`. The same glob excludes
+those files from the Bricks and Web Vitest run. Use `.spec.mjs` or `.test.mjs`
+for new siblings. The Zerospin Nx test target typechecks and runs
+`.spec.ts` and `.test.ts` files anywhere under `apps/zerospin/test`.
+
+API and Scraper generate Worker declarations from each project's
+`wrangler.jsonc` and tracked `.dev.vars.example`. Add new secret names with
+placeholder values there. Keep real values in the ignored `.dev.vars`.
+After changing bindings or upgrading Wrangler, run
+`pnpm nx run-many -t types -p @qrk.sh/api @qrk.sh/scraper` and commit any
+changed declarations. CI passes `-- --check` to the same targets before typechecking.
 
 ## Deployment
 
@@ -311,12 +285,10 @@ the downloaded environment copy afterward. The 2026-10-21 deployments passed
 public route and JavaScript/CSS checks; App's SharedWorker and SQLite WASM assets
 also returned HTTP 200. These checks do not establish authenticated command execution.
 
-The deployed frontends use production Clerk credentials. App's production
-Zerospin endpoint is `https://zerospin.qrk.sh`, backed by
-Cloudflare Worker `qrk-zerospin` with logical system `qrk-sh` and system ID
-`sys_qrk_sh_1`. Its system specification is accepted and initialized; the
-administrative healthcheck returns `healthy`. App's production publishable
-key matches the Worker binding. See the [backend deployment notes](apps/zerospin/README.md#production).
+The production Zerospin endpoint is `https://zerospin.qrk.sh`.
+Check the deployed System and its accepted declarations separately from the
+[local registry](apps/zerospin/src/system.ts). Local startup and harness tests
+cannot establish production readiness.
 Cloudflare routes `https://zerospin.qrk.sh` directly to this Worker as a
 Custom Domain with managed DNS and HTTPS. The Worker's original
 `https://qrk-zerospin.morganatwork.workers.dev` endpoint remains available.
@@ -327,7 +299,7 @@ The API is deployed as Cloudflare Worker `qrk-api` at
 New public asset URLs use `https://api.qrk.sh/assets`; the original
 `https://qrk-api.morganatwork.workers.dev` endpoint remains available.
 Production Clerk authentication, provider secrets, R2 bindings, and SQLite
-Durable Object namespaces are configured. See [API's production deployment notes](apps/api/README.md#production).
+Durable Object namespaces are configured. See [API bindings](apps/api/README.md).
 
 ### Production authentication
 

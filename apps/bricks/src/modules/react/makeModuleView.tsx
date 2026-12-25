@@ -123,6 +123,10 @@ export function makeModuleView<
     );
   }
 
+  function canRenderSpec(brickState: Readonly<Record<string, unknown>> | null) {
+    return brickState !== null && brickState.data !== null;
+  }
+
   function Render(props: Parameters<IModule<string>["Render"]>[0]) {
     const { brickState, placementState, spec } = props;
     const variant = variants.default;
@@ -132,7 +136,7 @@ export function makeModuleView<
       return <Placeholder />;
     }
     const decoded = decodeState(brickState, { onExcessProperty: "ignore" });
-    if ("data" in decoded && decoded.data === null)
+    if (!canRenderSpec(decoded))
       return (
         <Empty role="status" className="items-start gap-0 p-0 text-left">
           <p>This brick has no saved content.</p>
@@ -165,6 +169,7 @@ export function makeModuleView<
     update: view.update,
     def,
     variants,
+    canRenderSpec,
     ...(EditorForm === undefined ? {} : { Form }),
     Render,
   };

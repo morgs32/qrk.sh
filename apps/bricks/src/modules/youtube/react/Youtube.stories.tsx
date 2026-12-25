@@ -22,7 +22,9 @@ export const SelectPlaylist: StoryObj<typeof meta> = {
     const canvas = within(canvasElement);
     await userEvent.type(canvas.getByLabelText("YouTube link"), "https://youtube.com/watch?v=M7lc1UVf-VE&list=PLabc123&t=90");
     await userEvent.click(canvas.getByRole("combobox", { name: "Show" }));
-    await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("option", { name: "Playlist" }));
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("option", { name: "Playlist" }),
+    );
     await userEvent.click(canvas.getByRole("button", { name: "Save" }));
     await expect(canvas.getByText("Saved: playlist")).toBeInTheDocument();
     await expect(canvas.getByRole("combobox", { name: "Show" })).toHaveTextContent("Playlist");

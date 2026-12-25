@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { userAggregateV1 } from "../src/fresh/userAggregateV1";
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
@@ -24,7 +10,11 @@ import { system } from "../src/system";
 it.effect("renames only the owning Wall's Stack and rejects blank or mismatched targets", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
-    const owner = { release: userAggregateV1, aggregateId: "acct_stack" };
+    const owner = {
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_stack",
+    };
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
     const actor = {
       aggregateName: userAggregateV1.name,
@@ -96,8 +86,14 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
     });
     yield* harness.flush();
 
-    const wallsBefore = yield* harness.query(owner, db.query.wall.findMany({}));
-    const placementsBefore = yield* harness.query(owner, db.query.placement.findMany({}));
+    const wallsBefore = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findMany(db.models.wall),
+    });
+    const placementsBefore = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findMany(db.models.placement),
+    });
     const wall = wallsBefore.find((entry) => entry.breakpoint === "lg");
     const stack = wall?.layout.sections[0]?.stacks[0];
     if (wall === undefined || stack === undefined)
@@ -113,7 +109,10 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
       payload: { wallId: wall.id, stackId: stack.id, name: "  Main content  " },
     });
     yield* harness.flush();
-    const wallsAfter = yield* harness.query(owner, db.query.wall.findMany({}));
+    const wallsAfter = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findMany(db.models.wall),
+    });
     const renamed = wallsAfter.find((entry) => entry.id === wall.id);
     const expected = {
       sections: [{ ...wall.layout.sections[0], stacks: [{ ...stack, name: "Main content" }] }],
@@ -121,7 +120,10 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
     expect(renamed?.layout).toEqual(expected);
     for (const otherWall of wallsBefore.filter((entry) => entry.id !== wall.id))
       expect(wallsAfter.find((entry) => entry.id === otherWall.id)).toEqual(otherWall);
-    expect(yield* harness.query(owner, db.query.placement.findMany({}))).toEqual(placementsBefore);
+    expect(yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findMany(db.models.placement),
+    })).toEqual(placementsBefore);
 
     let pushIndex = 5;
     for (const [index, rejectedTarget] of [
@@ -145,6 +147,9 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
       });
     }
     yield* harness.flush();
-    expect(yield* harness.query(owner, db.query.wall.findMany({}))).toEqual(wallsAfter);
+    expect(yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findMany(db.models.wall),
+    })).toEqual(wallsAfter);
   }).pipe(Effect.provide(NanoIdFactory)),
 );

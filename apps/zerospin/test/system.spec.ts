@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
@@ -33,6 +19,15 @@ it.effect(
         aggregateVersion: 1,
         aggregateId: "acct_system",
         payload: { id: "usr_system", clerkUserId: "user_system", displayName: null },
+      });
+      yield* harness.push({
+        kind: "system",
+        id: "cmd_system_username",
+        serviceName: "users",
+        serviceVersion: 1,
+        commandName: "assignUsername",
+        contractVersion: 1,
+        payload: { userId: "usr_system", aggregateId: "acct_system", username: "testuser" },
       });
       const forbidden = yield* harness
         .push({
@@ -93,18 +88,22 @@ it.effect(
       });
       yield* harness.flush();
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
-      const owner = { release: userAggregateV1, aggregateId: "acct_system" };
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_system",
+      };
       expect(
-        yield* harness.query(
-          owner,
-          db.query.user.findFirst({ where: { id: { eq: "usr_system" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.user, { where: { id: { eq: "usr_system" } } }),
+        }),
       ).toMatchObject({ clerkUserId: "user_system" });
       expect(
-        yield* harness.query(
-          owner,
-          db.query.site.findFirst({ where: { id: { eq: "sit_system" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.site, { where: { id: { eq: "sit_system" } } }),
+        }),
       ).toMatchObject({ brickGap: 0 });
       let pushIndex = 3;
       for (const gap of [0, 12]) {
@@ -117,10 +116,10 @@ it.effect(
         });
         yield* harness.flush();
         expect(
-          yield* harness.query(
-            owner,
-            db.query.site.findFirst({ where: { id: { eq: "sit_system" } } }),
-          ),
+          yield* harness.systemApi.executeAggregateQuery({
+            ...owner,
+            query: db.findFirst(db.models.site, { where: { id: { eq: "sit_system" } } }),
+          }),
         ).toMatchObject({ brickGap: gap });
       }
       for (const gap of [-1, 13]) {
@@ -187,15 +186,15 @@ it.effect(
       });
       yield* harness.flush();
       expect(
-        yield* harness.query(
-          owner,
-          db.query.page.findFirst({ where: { id: { eq: "pag_system" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.page, { where: { id: { eq: "pag_system" } } }),
+        }),
       ).toMatchObject({ isPublished: true, publishedSnapshotId: "psn_second" });
-      const snapshots = yield* harness.query(
-        owner,
-        db.query.pageSnapshot.findMany({ where: { pageId: { eq: "pag_system" } } }),
-      );
+      const snapshots = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.pageSnapshot, { where: { pageId: { eq: "pag_system" } } }),
+      });
       expect(snapshots.map((snapshot) => snapshot.id).sort()).toEqual(["psn_first", "psn_second"]);
       expect(snapshots.every((snapshot) => snapshot.content.title === "Initial")).toBe(true);
     }).pipe(Effect.provide(NanoIdFactory)),

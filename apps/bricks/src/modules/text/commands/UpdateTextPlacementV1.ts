@@ -1,7 +1,6 @@
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
   makeAggregateContractRelease,
   modelId,
   primitives,
@@ -74,49 +73,37 @@ export const updateTextPlacementV1 = makeAggregateContractRelease(
     failures: { unavailable: ContractError.schema({ code: "update-text-placement-unavailable" }) },
     guard: Effect.fn("updateTextPlacement.guard")(function* (props) {
       const { payload, claims, db, failures } = props;
-      const placementRow = yield* findFirst({
-        db,
-        model: db.models.placement,
+      const placementRow = yield* db.findFirst(db.models.placement, {
         where: { id: { eq: payload.placementId } },
       });
       const brickRow =
         placementRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.brick,
+          : yield* db.findFirst(db.models.brick, {
               where: { id: { eq: placementRow.brickId } },
             });
       const wallRow =
         placementRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.wall,
+          : yield* db.findFirst(db.models.wall, {
               where: { id: { eq: placementRow.wallId } },
             });
       const pageRow =
         brickRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.page,
+          : yield* db.findFirst(db.models.page, {
               where: { id: { eq: brickRow.pageId } },
             });
       const siteRow =
         pageRow === undefined || pageRow.siteId === null
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.site,
+          : yield* db.findFirst(db.models.site, {
               where: { id: { eq: pageRow.siteId } },
             });
       const userRow =
         siteRow === undefined || siteRow.userId === null
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.user,
+          : yield* db.findFirst(db.models.user, {
               where: { id: { eq: siteRow.userId } },
             });
       if (

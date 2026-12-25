@@ -1,4 +1,4 @@
-/** Variable-height content occupies its Row alone. Pixel-width fitting belongs to the browser. */
+/** Variable-height content occupies its Row alone. The editor and commands check width separately with measureWallFit. */
 export function canShareRow(props: {
   incomingVariant: { defaultHeight: number | null };
   existingVariants: readonly { defaultHeight: number | null }[];

@@ -4,7 +4,6 @@ import { site as siteIdentity } from "@qrk.sh/bricks/zerospin/models/site/site";
 import {
   modelId,
   ContractError,
-  findFirst,
   makeAggregateContractRelease,
 } from "@zerospin/sdk/browser";
 
@@ -57,9 +56,7 @@ export const unpublishSiteV1 = makeAggregateContractRelease(unpublishSite, {
         status: 403,
       });
     }
-    const site = yield* findFirst({
-      db,
-      model: db.models.site,
+    const site = yield* db.findFirst(db.models.site, {
       where: { id: { eq: payload.siteId } },
     });
     if (site === undefined) {
@@ -71,7 +68,7 @@ export const unpublishSiteV1 = makeAggregateContractRelease(unpublishSite, {
     const user =
       site.userId === null
         ? undefined
-        : yield* findFirst({ db, model: db.models.user, where: { id: { eq: site.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
     if (user === undefined || user.clerkUserId !== clerkUserId) {
       return yield* failures.unpublishSiteUserMismatch.make({
         message: `Site ${site.id} does not belong to identity ${clerkUserId}`,

@@ -1,5 +1,6 @@
 import type { StorybookConfig } from "@storybook/react-vite";
-import { loadEnv } from "vite-plus";
+import { loadEnv, mergeConfig } from "vite-plus";
+import { storybookBuild } from "../../storybookBuild.js";
 
 import { dirname } from "path";
 
@@ -14,7 +15,7 @@ function getAbsolutePath(value: string) {
 }
 
 const config: StorybookConfig = {
-  stories: ["../components/**/*.stories.@(ts|tsx)", "../app/**/*.stories.@(ts|tsx)"],
+  stories: ["../{components,app}/**/*.stories.@(ts|tsx)"],
   addons: [getAbsolutePath("@storybook/addon-a11y"), getAbsolutePath("@storybook/addon-docs")],
   framework: {
     name: getAbsolutePath("@storybook/react-vite"),
@@ -33,7 +34,7 @@ const config: StorybookConfig = {
     const workerOrigin = (env.API_WORKER_ORIGIN ?? "http://127.0.0.1:8787").replace(/\/$/, "");
     // Storybook replaces Vite's server block before this final configuration hook.
     return {
-      ...config,
+      ...mergeConfig(config, { build: storybookBuild }),
       server: {
         ...config.server,
         allowedHosts: ["storybook.qrk.localhost"],

@@ -28,7 +28,7 @@ export function Modules() {
   const { data: site } = useLiveQuery({
     session,
     key: params.siteId,
-    query: (db, id) => db.query.site.findFirst({ where: { id: { eq: id } } }),
+    query: (db, id) => db.findFirst(db.models.site, { where: { id: { eq: id } } }),
   });
   if (site === undefined) return <NotFound />;
   if (breakpoint === undefined) return null;

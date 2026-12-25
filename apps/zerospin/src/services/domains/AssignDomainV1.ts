@@ -4,7 +4,6 @@ import {
   modelId,
   primitives,
   makeCommandOperation,
-  findFirst,
 } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -15,6 +14,12 @@ import { domainV1 } from "./DomainV1";
 import { userAggregate } from "../../fresh/userAggregate";
 import { applyDomainAssignmentV1 } from "../../fresh/contracts/ApplyDomainAssignmentV1";
 
+/*
+ * The createSite extension requests an address. This contract returns null.
+ * operations.complete sends the label or failure to the User Aggregate.
+ * Only a new reservation needs a Users lookup. Reuse the same owner's label
+ * on repeat requests, even after a username change.
+ */
 export const assignDomainV1 = makeServiceContractRelease(defineServiceContract("assignDomain"), {
   version: 1,
   payload: {
@@ -33,12 +38,11 @@ export const assignDomainV1 = makeServiceContractRelease(defineServiceContract("
   },
   program: Effect.fn("domains.assignDomain")(function* (props) {
     const { payload, db, operations } = props;
-    const existing = yield* findFirst({
-      db,
-      model: db.models.domain,
+    const existing = yield* db.findFirst(db.models.domain, {
       where: { siteId: { eq: payload.siteId } },
     });
     if (existing !== undefined) {
+      // Site IDs are unique across owners. Never send another owner's label to the caller.
       const owned =
         existing.userId === payload.userId && existing.aggregateId === payload.aggregateId;
       yield* operations.complete({

@@ -410,6 +410,7 @@ export const CrossRowMoves: StoryObj<typeof meta> = {
 
 export const CrossRowMovesWithGaps: StoryObj<typeof meta> = {
   ...CrossRowMoves,
+  play: CrossRowMoves.play,
   args: { selected: true, brickGap: 12, cardStyle: true },
 };
 
@@ -482,4 +483,5 @@ export const CrossRowEmptyRow: StoryObj<typeof meta> = {
 
 export const CrossRowEmptyStack: StoryObj<typeof meta> = {
   ...CrossRowEmptyRow,
+  play: CrossRowEmptyRow.play,
 };

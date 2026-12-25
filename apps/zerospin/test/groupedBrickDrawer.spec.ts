@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { freshCandidateLibrary } from "@qrk.sh/bricks/modules/candidateLibrary";
 import { swatchAndIconPreviewState } from "@qrk.sh/bricks/modules/swatchAndIcon/definition/swatchAndIconPreviewState";
@@ -108,11 +94,15 @@ it.effect(
       });
       yield* harness.flush();
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
-      const owner = { release: userAggregateV1, aggregateId: "acct_drawer" };
-      const placements = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: "brk_drawer" } } }),
-      );
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_drawer",
+      };
+      const placements = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_drawer" } } }),
+      });
       expect(placements).toHaveLength(4);
       expect(placements.every((placement) => placement.layoutId === "captionless")).toBe(true);
       const invalidRound = yield* harness
@@ -145,15 +135,15 @@ it.effect(
       });
       yield* harness.flush();
       expect(
-        yield* harness.query(
-          owner,
-          db.query.brick.findFirst({ where: { id: { eq: "brk_drawer" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.brick, { where: { id: { eq: "brk_drawer" } } }),
+        }),
       ).toMatchObject({ state: rectangle });
-      const after = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: "brk_drawer" } } }),
-      );
+      const after = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_drawer" } } }),
+      });
       expect(after.map((placement) => placement.layoutId)).toEqual(
         placements.map((placement) => placement.layoutId),
       );

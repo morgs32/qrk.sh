@@ -73,5 +73,6 @@ export const SizingFoundation: StoryObj<typeof meta> = {
 
 export const SizingFoundationWithGaps: StoryObj<typeof meta> = {
   ...SizingFoundation,
+  play: SizingFoundation.play,
   args: { brickGap: 12, cardStyle: true },
 };

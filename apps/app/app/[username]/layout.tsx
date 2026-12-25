@@ -113,7 +113,7 @@ function UserSessionReadiness() {
     query: (db) => {
       const state = session.store.getState();
       if (state.initialized === null) throw new Error("Your session is not ready");
-      return db.query.user.findFirstOrThrow({
+      return db.findFirstOrThrow(db.models.user, {
         where: { clerkUserId: { eq: state.initialized.claims.clerkUserId } },
       });
     },

@@ -18,7 +18,7 @@ export default function Page() {
     session,
     key: { siteId, pageId },
     query: (db, { siteId, pageId }) =>
-      db.query.page.findFirst({
+      db.findFirst(db.models.page, {
         where: { id: { eq: pageId }, siteId: { eq: siteId } },
         with: { site: true },
       }),

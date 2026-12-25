@@ -1,3 +1,4 @@
+import { placementSpecSchema } from "@qrk.sh/bricks/definition/placementSpecSchema";
 import { behanceView } from "@qrk.sh/bricks/modules/behance/view";
 import { buyMeACoffeeView } from "@qrk.sh/bricks/modules/buyMeACoffee/view";
 import { linkV1 } from "@qrk.sh/bricks/modules/link/definition";
@@ -11,6 +12,7 @@ import type { pageSnapshotSchema } from "@qrk.sh/bricks/zerospin/models/pageSnap
 import { resolveBrickLayout } from "@qrk.sh/bricks/modules/freshLibrary";
 import { swatchAndIconPreviewState } from "@qrk.sh/bricks/modules/swatchAndIcon/definition/swatchAndIconPreviewState";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import * as Schema from "effect/Schema";
 import { expect } from "storybook/test";
 import { WallViewer } from "./WallViewer";
 
@@ -27,6 +29,10 @@ const linkView = makeModuleView(linkV1, {
       registry: linkReactRegistry,
     },
   },
+});
+
+const decodePlacementSpec = Schema.decodeUnknownSync(placementSpecSchema, {
+  onExcessProperty: "error",
 });
 
 const snapshot = {
@@ -84,7 +90,13 @@ const snapshot = {
                       widthWeight: 240,
                       layoutId: "default",
                       placementState: {},
-                      spec: resolveBrickLayout({ moduleId: "swatch-and-icon", layoutId: "default", brickState: swatchAndIconPreviewState }),
+                      spec: decodePlacementSpec(
+                        resolveBrickLayout({
+                          moduleId: "swatch-and-icon",
+                          layoutId: "default",
+                          brickState: swatchAndIconPreviewState,
+                        }),
+                      ),
                     },
                     {
                       id: "plc_green",
@@ -92,7 +104,13 @@ const snapshot = {
                       widthWeight: 180,
                       layoutId: "default",
                       placementState: {},
-                      spec: resolveBrickLayout({ moduleId: "swatch-and-icon", layoutId: "default", brickState: swatchAndIconPreviewState }),
+                      spec: decodePlacementSpec(
+                        resolveBrickLayout({
+                          moduleId: "swatch-and-icon",
+                          layoutId: "default",
+                          brickState: swatchAndIconPreviewState,
+                        }),
+                      ),
                     },
                   ],
                 },
@@ -120,7 +138,13 @@ const snapshot = {
                       widthWeight: 720,
                       layoutId: "default",
                       placementState: {},
-                      spec: resolveBrickLayout({ moduleId: "article", layoutId: "default", brickState: { title: "Field notes", subtitle: "", content: "A weekend away from the city." } }),
+                      spec: decodePlacementSpec(
+                        resolveBrickLayout({
+                          moduleId: "article",
+                          layoutId: "default",
+                          brickState: { title: "Field notes", subtitle: "", content: "A weekend away from the city." },
+                        }),
+                      ),
                     },
                   ],
                 },
@@ -270,8 +294,34 @@ export const PortfolioSnapshot = {
               minHeight: null,
               alignment: "left",
               placements: [
-                { id: "plc_behance", brickId: "brk_behance", layoutId: "default", placementState: {}, widthWeight: 400, spec: resolveBrickLayout({ moduleId: "behance", layoutId: "default", brickState: behanceView.def.state }) },
-                { id: "plc_coffee", brickId: "brk_coffee", layoutId: "default", placementState: {}, widthWeight: 320, spec: resolveBrickLayout({ moduleId: "buy-me-a-coffee", layoutId: "default", brickState: buyMeACoffeeView.def.state }) },
+                {
+                  id: "plc_behance",
+                  brickId: "brk_behance",
+                  layoutId: "default",
+                  placementState: {},
+                  widthWeight: 400,
+                  spec: decodePlacementSpec(
+                    resolveBrickLayout({
+                      moduleId: "behance",
+                      layoutId: "default",
+                      brickState: behanceView.def.state,
+                    }),
+                  ),
+                },
+                {
+                  id: "plc_coffee",
+                  brickId: "brk_coffee",
+                  layoutId: "default",
+                  placementState: {},
+                  widthWeight: 320,
+                  spec: decodePlacementSpec(
+                    resolveBrickLayout({
+                      moduleId: "buy-me-a-coffee",
+                      layoutId: "default",
+                      brickState: buyMeACoffeeView.def.state,
+                    }),
+                  ),
+                },
               ],
             }],
           }],

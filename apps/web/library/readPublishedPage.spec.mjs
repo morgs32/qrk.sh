@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { prepareReadQuery } from "@zerospin/core/models/make/makeQueryDbVersion";
 import * as Effect from "effect/Effect";
 
 const mocks = vi.hoisted(() => ({
@@ -51,7 +52,7 @@ describe("readPublishedPage", () => {
     const selections = [];
     mocks.executeAggregateQuery.mockImplementation(
       ({ aggregateName, aggregateVersion, aggregateId, query }) => {
-        const read = query.prepareRead().request;
+        const read = prepareReadQuery(query).request;
         selections.push({ aggregateName, aggregateVersion, aggregateId, read });
         if (read.modelName === "page") {
           return Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_one" }]);
@@ -87,7 +88,7 @@ describe("readPublishedPage", () => {
     expect(result?.snapshot.title).toBe("Published");
     const domainRead = mocks.executeServiceQuery.mock.calls[0][0];
     expect(domainRead).toMatchObject({ serviceName: "domains", serviceVersion: 1 });
-    expect(domainRead.query.prepareRead().request.config.where).toEqual({
+    expect(prepareReadQuery(domainRead.query).request.config.where).toEqual({
       hostname: { eq: "morgs32-a7b2c3" },
     });
     expect(selections).toHaveLength(2);
@@ -163,7 +164,7 @@ describe("readPublishedPage", () => {
       path: undefined,
     });
     expect(result?.snapshot.title).toBe("New");
-    const lastRead = mocks.executeAggregateQuery.mock.calls[3][0].query.prepareRead().request;
+    const lastRead = prepareReadQuery(mocks.executeAggregateQuery.mock.calls[3][0].query).request;
     expect(lastRead.config.where.id).toEqual({ eq: "psn_new" });
     expect(lastRead.config.where.page.publishedSnapshotId).toEqual({ eq: "psn_new" });
   });

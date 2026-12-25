@@ -81,8 +81,8 @@ export const PreviewBrick: StoryObj<typeof meta> = {
     expect(paint.opacity).toBe("1");
     expect(paint.borderWidth).toBe("1px");
     expect(paint.borderColor).toBe("rgb(31, 155, 252)");
-    expect(paint.boxShadow).toContain("rgba(31, 155, 252, 0.3)");
-    expect(paint.boxShadow).toContain("rgba(31, 155, 252, 0.15)");
+    expect(paint.boxShadow).toContain("rgb(188, 225, 254)");
+    expect(paint.boxShadow).toContain("rgb(221, 240, 255)");
     expect(paint.boxShadow).toContain("inset");
     expect(getComputedStyle(actions).backgroundColor).toBe("rgb(31, 155, 252)");
     expect(surface.getBoundingClientRect().width).toBeCloseTo(before.width, 1);
@@ -102,7 +102,7 @@ export const PlacementBrick: StoryObj<typeof meta> = {
     docs: {
       description: {
         story:
-          "The play function checks focus, selection while focus is elsewhere, and module-owned edit surfaces. Pointer hover remains available for direct inspection; selection alone does not reveal action tabs.",
+          "The play function checks focus, selection while focus is elsewhere, and module-owned edit surfaces. Pointer hover remains available for direct inspection; selection alone does not reveal action tabs on hover-capable devices.",
       },
     },
   },
@@ -136,10 +136,15 @@ export const PlacementBrick: StoryObj<typeof meta> = {
     expect(selectedPaint.opacity).toBe("1");
     expect(selectedPaint.borderWidth).toBe("1px");
     expect(selectedPaint.borderColor).toBe("rgb(31, 155, 252)");
-    expect(selectedPaint.boxShadow).toContain("rgba(31, 155, 252, 0.3)");
-    expect(selectedPaint.boxShadow).toContain("rgba(31, 155, 252, 0.15)");
-    if (!placementElement.matches(":hover"))
-      await waitFor(() => expect(getComputedStyle(actions).opacity).toBe("0"));
+    expect(selectedPaint.boxShadow).toContain("rgb(188, 225, 254)");
+    expect(selectedPaint.boxShadow).toContain("rgb(221, 240, 255)");
+    // On devices without precise hover, the action tab stays available to touch.
+    const persistentActions = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+    await waitFor(() =>
+      expect(getComputedStyle(actions).opacity).toBe(
+        persistentActions || placementElement.matches(":hover") ? "1" : "0",
+      ),
+    );
     const placedBrick = within(placementElement);
     const focusTarget =
       args.fixture === "article"

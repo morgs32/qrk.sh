@@ -18,6 +18,12 @@
     },
     "types": ["node", "react/canary", "vite/client", "vite-plugin-pwa/vanillajs"]
   },
-  "include": ["**/*.ts", "**/*.tsx", "../zerospin/cloudflare-test.d.ts"],
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
+    "../zerospin/cloudflare-test.d.ts"
+  ],
   "exclude": ["node_modules", "build", "storybook-static", "dist"]
 }

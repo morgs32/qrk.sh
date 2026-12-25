@@ -144,7 +144,9 @@ export const MenuEdit: StoryObj<typeof meta> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Fixture Brick actions" }));
-    await userEvent.click(within(canvasElement.ownerDocument.body).getByRole("menuitem", { name: "Edit brick" }));
+    await userEvent.click(
+      await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Edit brick" }),
+    );
     expect(editBrick).toHaveBeenCalledOnce();
     expect(editBrick).toHaveBeenCalledWith("story-brick");
     expect(canvasElement.querySelector("[data-wall-placement-id]")).toHaveClass("is-selected");

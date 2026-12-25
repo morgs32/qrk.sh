@@ -1,20 +1,6 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
-import type { QuerySelection } from "@zerospin/core/models/make/makeQueryDbVersion";
+import { describeModelRead } from "@zerospin/core/models/make/makeQueryDbVersion";
 import { scopeContractReadDb } from "@zerospin/core/contracts/make/makeContractReadDb";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
 import * as Effect from "effect/Effect";
@@ -27,7 +13,11 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     const harness = yield* makeSystemHarness({ system });
     const release = system.aggregates.user.releases[1];
     const db = makeQueryDbVersion({ models: release.models });
-    const owner = { release, aggregateId: "acct_publication" };
+    const owner = {
+      aggregateName: release.name,
+      aggregateVersion: release.version,
+      aggregateId: "acct_publication",
+    };
     yield* harness.push({
       kind: "system",
       id: "cmd_publication_user",
@@ -37,6 +27,15 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       aggregateVersion: release.version,
       aggregateId: owner.aggregateId,
       payload: { id: "usr_publication", clerkUserId: "user_publication", displayName: null },
+    });
+    yield* harness.push({
+      kind: "system",
+      id: "cmd_publication_username",
+      serviceName: "users",
+      serviceVersion: 1,
+      commandName: "assignUsername",
+      contractVersion: 1,
+      payload: { userId: "usr_publication", aggregateId: owner.aggregateId, username: "testuser" },
     });
     const actor = {
       kind: "actor" as const,
@@ -82,20 +81,15 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       },
     });
     yield* harness.flush();
-    const selectors: Record<
-      string,
-      {
-        findFirst(options: object): QuerySelection<unknown>;
-        findMany(options: object): QuerySelection<unknown>;
-      }
-    > = db.query;
     const readDb = scopeContractReadDb(
       {
         read: (model, options, first) => {
-          const table = selectors[model.modelName];
-          if (table === undefined) throw new Error("Missing test model " + model.modelName);
-          if (first) return harness.query(owner, table.findFirst(options)).pipe(Effect.orDie);
-          return harness.query(owner, table.findMany(options)).pipe(Effect.orDie);
+          const registered = Object.values(db.models).find(
+            (entry) => entry.modelName === model.modelName,
+          );
+          if (registered === undefined) throw new Error("Missing test model " + model.modelName);
+          const query = describeModelRead(db, registered, first ? "first" : "many", options);
+          return harness.systemApi.executeAggregateQuery({ ...owner, query }).pipe(Effect.orDie);
         },
       },
       release.models,
@@ -194,20 +188,20 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     });
     yield* harness.flush();
     expect(
-      yield* harness.query(
-        owner,
-        db.query.site.findFirst({ where: { id: { eq: "sit_publication" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.site, { where: { id: { eq: "sit_publication" } } }),
+      }),
     ).toMatchObject({ isPublished: true });
     expect(
-      yield* harness.query(
-        owner,
-        db.query.page.findFirst({ where: { id: { eq: "pag_publication" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.page, { where: { id: { eq: "pag_publication" } } }),
+      }),
     ).toMatchObject({ isPublished: true, publishedSnapshotId: "psn_first" });
     expect(yield* read(null)).toEqual({ contentType: "image/png" });
     expect(yield* read("other_user").pipe(Effect.flip)).toBe("file-forbidden");
-    const firstPublishedAssets = db.query.pageSnapshot.findFirst({
+    const firstPublishedAssets = db.findFirst(db.models.pageSnapshot, {
       columns: { referencedAssetIds: true },
       where: {
         id: { eq: "psn_first" },
@@ -219,7 +213,10 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
         },
       },
     });
-    expect(yield* harness.query(owner, firstPublishedAssets)).toEqual({
+    expect(yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: firstPublishedAssets,
+    })).toEqual({
       referencedAssetIds: ["ast_carousel", "ast_publication"],
     });
 
@@ -251,10 +248,10 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       payload: { brickId: "brk_carousel", state: { slides: [externalSlide], interval: 5 } },
     });
     yield* harness.flush();
-    const firstSnapshot = yield* harness.query(
-      owner,
-      db.query.pageSnapshot.findFirst({ where: { id: { eq: "psn_first" } } }),
-    );
+    const firstSnapshot = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findFirst(db.models.pageSnapshot, { where: { id: { eq: "psn_first" } } }),
+    });
     expect(firstSnapshot).toMatchObject({
       referencedAssetIds: ["ast_carousel", "ast_publication"],
       content: {
@@ -294,7 +291,10 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     });
     yield* harness.flush();
     expect(yield* read(null).pipe(Effect.flip)).toBe("file-forbidden");
-    expect(yield* harness.query(owner, firstPublishedAssets)).toBeUndefined();
+    expect(yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: firstPublishedAssets,
+    })).toBeUndefined();
 
     const updateSiteMedia = (
       pushIndex: number,
@@ -336,16 +336,16 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     expect(yield* read("user_publication")).toEqual({ contentType: "image/png" });
 
     expect(
-      yield* harness.query(
-        owner,
-        db.query.site.findFirst({ where: { id: { eq: "sit_publication" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.site, { where: { id: { eq: "sit_publication" } } }),
+      }),
     ).toMatchObject({ isPublished: false });
     expect(
-      yield* harness.query(
-        owner,
-        db.query.page.findFirst({ where: { id: { eq: "pag_publication" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.page, { where: { id: { eq: "pag_publication" } } }),
+      }),
     ).toMatchObject({ isPublished: true, publishedSnapshotId: "psn_second" });
     const rejected = yield* harness
       .push({
@@ -380,21 +380,21 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     });
     yield* harness.flush();
     expect(
-      yield* harness.query(
-        owner,
-        db.query.site.findFirst({ where: { id: { eq: "sit_publication" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.site, { where: { id: { eq: "sit_publication" } } }),
+      }),
     ).toMatchObject({ isPublished: true });
     expect(
-      yield* harness.query(
-        owner,
-        db.query.page.findFirst({ where: { id: { eq: "pag_publication" } } }),
-      ),
+      yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.page, { where: { id: { eq: "pag_publication" } } }),
+      }),
     ).toMatchObject({ isPublished: true, publishedSnapshotId: "psn_third" });
-    const snapshots = yield* harness.query(
-      owner,
-      db.query.pageSnapshot.findMany({ where: { pageId: { eq: "pag_publication" } } }),
-    );
+    const snapshots = yield* harness.systemApi.executeAggregateQuery({
+      ...owner,
+      query: db.findMany(db.models.pageSnapshot, { where: { pageId: { eq: "pag_publication" } } }),
+    });
     expect(
       snapshots
         .map((snapshot) => [snapshot.id, snapshot.content.title, snapshot.referencedAssetIds])
@@ -446,11 +446,21 @@ it.effect("registers an immutable creator file on its owner and rejects conflict
       })
       .pipe(Effect.flip);
     expect(conflict).toMatchObject({ code: "creator-file-conflict" });
-    const file = db.query.creatorFile.findFirst({ where: { id: { eq: command.payload.fileId } } });
-    expect(yield* harness.query({ release, aggregateId }, file)).toMatchObject({
+    const file = db.findFirst(db.models.creatorFile, { where: { id: { eq: command.payload.fileId } } });
+    expect(yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: release.name,
+      aggregateVersion: release.version,
+      aggregateId,
+      query: file,
+    })).toMatchObject({
       id: command.payload.fileId,
       sha256: command.payload.sha256,
     });
-    expect(yield* harness.query({ release, aggregateId: "user_other" }, file)).toBeUndefined();
+    expect(yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: release.name,
+      aggregateVersion: release.version,
+      aggregateId: "user_other",
+      query: file,
+    })).toBeUndefined();
   }).pipe(Effect.provide(NanoIdFactory)),
 );

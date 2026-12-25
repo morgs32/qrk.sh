@@ -2,12 +2,10 @@ import { brickV1 as brick } from "@qrk.sh/bricks/zerospin/models/brick/BrickV1";
 import { placementV1 as placement } from "@qrk.sh/bricks/zerospin/models/placement/PlacementV1";
 import { measureWallFit, wallBreakpointWidths } from "@qrk.sh/bricks/zerospin/wall/wallSizing";
 import { backendLibrary } from "@qrk.sh/bricks/modules/backendLibrary";
-import { findMany } from "@zerospin/sdk/browser";
 import {
   ContractError,
   defineAggregateContract,
   makeAggregateContractRelease,
-  findFirst,
   prefixId,
   primitives,
 } from "@zerospin/sdk/browser";
@@ -79,9 +77,7 @@ export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract(
   program: Effect.fn("moveStack.program")(function* (props) {
     const { db, payload, operations, failures, claims } = props;
     const { target } = payload;
-    const wallRow = yield* findFirst({
-      db,
-      model: db.models.wall,
+    const wallRow = yield* db.findFirst(db.models.wall, {
       where: { id: { eq: target.wallId } },
     });
     if (
@@ -95,15 +91,15 @@ export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract(
         status: 409,
       });
     const pageId = wallRow.pageId;
-    const pageRow = yield* findFirst({ db, model: db.models.page, where: { id: { eq: pageId } } });
+    const pageRow = yield* db.findFirst(db.models.page, { where: { id: { eq: pageId } } });
     const siteRow =
       pageRow === undefined || pageRow.siteId === null
         ? undefined
-        : yield* findFirst({ db, model: db.models.site, where: { id: { eq: pageRow.siteId } } });
+        : yield* db.findFirst(db.models.site, { where: { id: { eq: pageRow.siteId } } });
     const userRow =
       siteRow === undefined || siteRow.userId === null
         ? undefined
-        : yield* findFirst({ db, model: db.models.user, where: { id: { eq: siteRow.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
     if (
       siteRow === undefined ||
       userRow === undefined ||
@@ -122,9 +118,7 @@ export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract(
     if (Result.isFailure(changed))
       return yield* failures.invalidLayout.make({ message: changed.failure, status: 409 });
     if (changed.success === wallRow.layout) return;
-    const placements = yield* findMany({
-      db,
-      model: db.models.placement,
+    const placements = yield* db.findMany(db.models.placement, {
       where: { wallId: { eq: wallRow.id } },
       with: { brick: true },
     });

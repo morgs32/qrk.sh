@@ -57,6 +57,6 @@ export const KeyboardNavigation = {
     await expect(overview).toHaveAttribute("aria-selected", "true");
     await userEvent.keyboard("{Enter}");
     await expect(details).toHaveAttribute("aria-selected", "true");
-    await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Details content");
+    await expect(canvas.getByRole("tabpanel", { name: "Details" })).toHaveTextContent("Details content");
   },
 } satisfies StoryObj<typeof meta>;

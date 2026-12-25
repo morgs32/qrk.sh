@@ -6,7 +6,7 @@
     "noEmit": true,
     "skipLibCheck": true,
     "strict": true,
-    "types": ["node"]
+    "types": ["./worker-configuration.d.ts", "node"]
   },
   "include": ["*.ts", "*.d.ts"],
   "exclude": ["node_modules", ".wrangler"]

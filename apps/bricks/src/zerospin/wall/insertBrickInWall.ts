@@ -1,6 +1,6 @@
 import type { IContractReadDb } from "@zerospin/core/contracts/make/makeContractReadDb";
 import type { IRecordingOperations } from "@zerospin/core/contracts/operationDefinition";
-import { ContractError, findFirst, findMany, prefixId, type IInferResource } from "@zerospin/sdk/browser";
+import { ContractError, prefixId, type IInferResource } from "@zerospin/sdk/browser";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import { backendLibrary } from "../../modules/backendLibrary";
@@ -18,7 +18,15 @@ import { measureWallFit, wallBreakpointWidths } from "./wallSizing";
 
 export const wallInsertionFailure = ContractError.schema({ code: "wall-insertion-invalid" });
 
-/** Record the four breakpoint Placements and their Wall layouts in the invoking command. */
+/*
+ * Each module's add command records its shared Brick before calling this Effect.
+ * A refusal anywhere in the batch also discards that Brick.
+ *
+ * 1. Check ownership and Page-wide constraints.
+ * 2. Resolve the creator's exact target on the active Wall.
+ * 3. Find a fitting layout for every breakpoint.
+ * 4. Record each Placement together with its Wall edit.
+ */
 export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props: {
   db: IContractReadDb<{
     page: typeof pageV1;
@@ -45,31 +53,34 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
   placementState: unknown;
 }) {
   const { db, operations, claims, brickId, pageId, target, module, layoutId, placementState } = props;
-  const pageRow = yield* findFirst({ db, model: db.models.page, where: { id: { eq: pageId } } });
+
+  // 1 — Reads see the pre-command Page, so the incoming Brick doesn't count toward its own limit.
+  const pageRow = yield* db.findFirst(db.models.page, { where: { id: { eq: pageId } } });
   const siteRow =
     pageRow === undefined || pageRow.siteId === null
       ? undefined
-      : yield* findFirst({ db, model: db.models.site, where: { id: { eq: pageRow.siteId } } });
+      : yield* db.findFirst(db.models.site, { where: { id: { eq: pageRow.siteId } } });
   const userRow =
     siteRow === undefined || siteRow.userId === null
       ? undefined
-      : yield* findFirst({ db, model: db.models.user, where: { id: { eq: siteRow.userId } } });
+      : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
   if (siteRow === undefined || userRow === undefined || userRow.clerkUserId !== claims?.clerkUserId)
     return yield* wallInsertionFailure.make({ message: "This Page is unavailable", status: 403 });
 
-  const walls = yield* findMany({ db, model: db.models.wall, where: { pageId: { eq: pageId } } });
+  const walls = yield* db.findMany(db.models.wall, { where: { pageId: { eq: pageId } } });
   const activeWall = walls.find((entry) => entry.id === target.wallId);
   if (activeWall === undefined)
     return yield* wallInsertionFailure.make({ message: "The Wall does not belong to this Page", status: 409 });
   if (walls.length !== 4)
     return yield* wallInsertionFailure.make({ message: "A Page requires all four breakpoint Walls", status: 409 });
 
-  const existingBricks = yield* findMany({ db, model: db.models.brick, where: { pageId: { eq: pageId } } });
+  const existingBricks = yield* db.findMany(db.models.brick, { where: { pageId: { eq: pageId } } });
   if (existingBricks.some((entry) => entry.id === brickId))
     return yield* wallInsertionFailure.make({ message: "This Brick already exists", status: 409 });
   if (module.maxPerPage !== undefined && existingBricks.filter((entry) => entry.moduleId === module.id).length >= module.maxPerPage)
     return yield* wallInsertionFailure.make({ message: "This module has reached its Page limit", status: 409 });
 
+  // 2 — A stale anchor is a refused drop. A dangling saved reference is a broken Wall.
   const activeChange = insertPlacementInLayout({
     layout: activeWall.layout,
     target,
@@ -86,9 +97,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
   if (target.kind === "row") {
     const destination = activeWall.layout.sections.flatMap((entry) => entry.stacks).flatMap((entry) => entry.rows).find((entry) => entry.id === target.rowId);
     if (destination !== undefined) {
-      const existingPlacements = yield* findMany({
-        db,
-        model: db.models.placement,
+      const existingPlacements = yield* db.findMany(db.models.placement, {
         where: { wallId: { eq: activeWall.id }, id: { in: destination.placementIds } },
         with: { brick: true },
       });
@@ -99,15 +108,15 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
     }
   }
 
-  const existingPlacements = yield* findMany({
-    db,
-    model: db.models.placement,
+  const existingPlacements = yield* db.findMany(db.models.placement, {
     where: { wallId: { in: walls.map((entry) => entry.id) } },
     with: { brick: true },
   });
   if (existingPlacements.some((entry) => entry.brick.pageId !== pageId))
     throw new Error("The Page contains a Placement from another Page");
 
+  // 3 — Only the active Wall has a user-chosen position. Other Walls can try a new Section
+  // if appending to the last Stack would violate a minimum width.
   const changedWalls: Array<{
     wallId: (typeof walls)[number]["id"];
     placementId: ReturnType<typeof makePlacementId>;
@@ -155,6 +164,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
     changedWalls.push({ wallId: currentWall.id, placementId, layout: changed.success });
   }
 
+  // 4 — Layouts store ordered IDs. Each ID needs a separate record for breakpoint-local edits.
   for (const changed of changedWalls) {
     yield* operations.updateWall({ resourceId: changed.wallId, attributes: { layout: changed.layout } });
     yield* operations.createPlacement({

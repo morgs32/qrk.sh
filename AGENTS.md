@@ -2,10 +2,15 @@
 
 ## Daily choices
 
+- For 2026-12-19, work directly on `main`. Codex runs local checks.
+
+- For 2026-12-10, work directly on `main`. Use a branch and PR for MOR-466. Codex performs manual verification.
+
+- For the 2026-12-05 Zerospin alpha.17 upgrade, use a branch and pull request. Codex runs local verification.
+
 - For 2026-12-03, work on local `main`. Codex runs local browser verification.
 
 - For the 2026-12-01 Zerospin alpha.13 upgrade, use a branch and pull request. Codex runs local verification.
-
 - For the 2026-11-21 Zerospin alpha.1 upgrade, commit and push directly to `main`.
 - For the 2026-11-20 Wrangler upgrade, use branches and PRs. The user performs live Cloudflare Preview verification.
 - For 2026-11-18, commit and push the first-principles guidance directly to `main`.
@@ -21,7 +26,7 @@
 - For 2026-11-14, work directly on `main`.
 - For 2026-11-13, work directly on `main`. The user performs manual verification.
 - For 2026-11-12, work directly on `main`. The user performs manual verification.
-- For 2026-11-11, work directly on `main`. The user performs manual verification by default. The agent verifies Plan 068, the Plan 070 asset move, the separate page editor navbar, and Plan 078.
+- For 2026-11-11, work directly on `main`. The user performs manual verification by default. The agent verifies Bricks source organization, the R2 asset move, the separate page editor navbar, and Wall selection.
 
 <!-- intent-skills:start -->
 
@@ -65,7 +70,8 @@ Review changed code and the declarations that define its guarantees:
 - Modules own their module-specific behavior. Before adding module-specific logic or dependencies to application code or shared module contracts, warn the user, identify the proposed coupling, and explain why the module cannot own it.
 - Ask before introducing abstractions, single-call wrappers, barrels, re-exports, or concision refactors; provide the proposed name, purpose, and exact call sites. Import symbols from their defining modules.
 - Treat API simplicity as a correctness requirement. Routine domain code must stay concrete, readable, and inferred. If a change demands factories, wrappers, elaborate generic signatures, or model/version injection merely to accommodate an API or abstraction, stop: identify and explain the underlying API or ownership problem, and address it at its source within the approved scope. If Zerospin's API is forcing complexity, PROPOSE a fix before implementing it. Never conceal that problem with consumer-side machinery or push its complexity onto callers. Feature approval does not authorize this complexity; warn the user before introducing it.
-- Ask before adding named types or interfaces; provide the name, shape, and use sites. Inline single-use shapes and follow [named-type guidance](./wiki/patterns/typescript/named-types.md); do not export a type just to share a small parent/child shape.
+- Ask before adding named types or interfaces; provide the name, shape, and use sites. Inline single-use shapes. Do not export a type just to share a small parent/child shape. Apply the naming rule to new types and types touched by the requested change. Avoid unrelated renames.
+- Keep single-use values and convenience aliases inside the consuming callback, after props destructuring. Prefer direct member access such as `<bioView.Component />`. Keep factory results and sessions at the lifetime that preserves their identity. Never move initialization or side effects into render just to narrow scope.
 - Never add `ALLOWED_CAST` without explicit human authorization. Read the relevant code before adding or retaining casts; ask if a necessary cast requires a marker. No assertion chains that hide mismatches; use `as const` only when requested or demonstrably required.
 - Fix types at their actual model, factory, annotation, or call-site boundary; do not bolt on fields or intersection types to silence errors.
 - Every function that accepts `props` must destructure it as the first statement (`const { foo, bar } = props;`) before doing anything else. Keep `props` as the parameter rather than destructuring in the parameter list, and use the destructured names throughout the body.
@@ -79,7 +85,7 @@ Review changed code and the declarations that define its guarantees:
 
 ## Patterns
 
-Use `$use-morgs32-wiki-patterns` for TypeScript, Effect, RPC, React/Next.js, Cloudflare, runtime, testing, naming, and code-shape work, including proposed capabilities or coordination mechanisms. Read only relevant references. This file and the [local index](./wiki/patterns/index.md) take precedence; consult the [upstream Zerospin index](../zerospin/wiki/patterns/index.md) when the sibling checkout is available for domain guidance.
+Use `$use-morgs32-wiki-patterns` for TypeScript, Effect, RPC, React/Next.js, Cloudflare, runtime, testing, naming, and code-shape work, including proposed capabilities or coordination mechanisms. Read only relevant references. This file takes precedence. Check the installed Intent guidance and the declarations selected by the [QRK System](./apps/zerospin/src/system.ts) for domain behavior.
 
 <!-- patterns configuration end-->
 
@@ -109,11 +115,14 @@ success and rejection paths concise. These tests verify
 authored behavior, not Durable Object delivery, browser synchronization, or production.
 Run the backend `test` script (through Nx when configured).
 
+Keep legacy Library verification manual only. Do not write or run Library tests.
+
 ## Plans
 
-Use `$grill-with-docs` for unsettled decisions, `$to-spec` for the canonical Linear issue in team MOR, and `$to-tickets` for sub-issues. Keep existing wiki plans and specs as historical records. Record a settled decision in `wiki/adrs/` only when it is hard to reverse, surprising without context, and the result of a real trade-off. If no glossary exists, ask before creating one. Revise plans in place and use ordered steps and numbered review findings.
+Use `$grill-with-docs` for unsettled decisions, `$to-spec` for the canonical Linear issue in team MOR, and `$to-tickets` for sub-issues. Revise plans in place and use ordered steps and numbered review findings. Follow `$implement` for verified issue completion.
 
-Follow `$implement` for verified issue completion. Mark a replaced ADR **Superseded** and link its successor; move it to `wiki/archive/adrs/` only when it no longer governs anything and archival is wanted. Completing a plan does not retire its ADRs.
+Document shared vocabulary and workflows in the relevant README. Keep local constraints, failure handling, and the reasons for non-obvious ordering beside the code. Preserve pending acceptance criteria with their owning issue.
+
 Plans created by agents must include gratuitous annotated examples and annotated code snippets.
 
 <!-- nx configuration start-->
@@ -150,8 +159,9 @@ requests it.
 
 Open the [App development sign-in](https://app.qrk.localhost/__dev/log-me-in/morgan.intrator%40gmail.com)
 in the browser used for testing. The route is `/__dev/log-me-in/<email>?returnTo=<path>`.
-Use an existing account in the configured Clerk development application.
-App owns sign-in, sign-up, and the return path. Web links directly to App.
+Use an existing account in the configured Clerk development application. Unknown
+accounts are never created. App owns sign-in, sign-up, and the return path. Web
+links directly to App.
 
 The development page loads Clerk directly, without waiting for domain sessions. A
 same-origin POST looks up the user and issues a 60-second sign-in ticket when needed.

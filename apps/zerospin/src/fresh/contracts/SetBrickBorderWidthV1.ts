@@ -1,7 +1,6 @@
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
   makeAggregateContractRelease,
   modelId,
   primitives,
@@ -82,9 +81,7 @@ export const setBrickBorderWidthV1 = makeAggregateContractRelease(
           status: 403,
         });
       }
-      const brickRow = yield* findFirst({
-        db,
-        model: db.models.brick,
+      const brickRow = yield* db.findFirst(db.models.brick, {
         where: { id: { eq: payload.brickId } },
       });
       if (brickRow === undefined) {
@@ -93,19 +90,17 @@ export const setBrickBorderWidthV1 = makeAggregateContractRelease(
           status: 404,
         });
       }
-      const pageRow = yield* findFirst({
-        db,
-        model: db.models.page,
+      const pageRow = yield* db.findFirst(db.models.page, {
         where: { id: { eq: brickRow.pageId } },
       });
       const siteRow =
         pageRow === undefined || pageRow.siteId === null
           ? undefined
-          : yield* findFirst({ db, model: db.models.site, where: { id: { eq: pageRow.siteId } } });
+          : yield* db.findFirst(db.models.site, { where: { id: { eq: pageRow.siteId } } });
       const userRow =
         siteRow === undefined || siteRow.userId === null
           ? undefined
-          : yield* findFirst({ db, model: db.models.user, where: { id: { eq: siteRow.userId } } });
+          : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
       if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId) {
         return yield* failures.userMismatch.make({
           message: "This Brick does not belong to the authenticated user",

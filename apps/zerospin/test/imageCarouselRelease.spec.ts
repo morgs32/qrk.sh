@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { it } from "@effect/vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
@@ -25,8 +11,12 @@ it.effect(
   () =>
     Effect.gen(function* () {
       const harness = yield* makeSystemHarness({ system });
-      const owner = { release: userAggregateV1, aggregateId: "acct_carousel" };
-      const db = makeQueryDbVersion({ models: owner.release.models });
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_carousel",
+      };
+      const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
         kind: "actor" as const,
         aggregateName: "user",
@@ -108,8 +98,11 @@ it.effect(
         payload: { brickId: "brk_carousel", state: { slides: [first], interval: 5 } },
       });
       yield* harness.flush();
-      const query = db.query.brick.findFirst({ where: { id: { eq: "brk_carousel" } } });
-      expect((yield* harness.query(owner, query))?.state).toEqual({ slides: [first], interval: 5 });
+      const query = db.findFirst(db.models.brick, { where: { id: { eq: "brk_carousel" } } });
+      expect((yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query,
+      }))?.state).toEqual({ slides: [first], interval: 5 });
       const saved = { slides: [second, first], interval: 3 };
       yield* harness.push({
         ...actor,
@@ -139,6 +132,6 @@ it.effect(
         .pipe(Effect.flip);
       expect(interval).toMatchObject({ code: "encode-command-payload-failed" });
       yield* harness.flush();
-      expect((yield* harness.query(owner, query))?.state).toEqual(saved);
+      expect((yield* harness.systemApi.executeAggregateQuery({ ...owner, query }))?.state).toEqual(saved);
     }).pipe(Effect.provide(NanoIdFactory)),
 );

@@ -21,10 +21,10 @@ export const usersActorV1 = makeServiceActorRelease(defineServiceActor({ name: "
   exposedModels: { username: usernameV1, usernameFailure: usernameFailureV1 },
   contracts: {},
   selections: {
-    username: db.query.username.findMany({
+    username: db.findMany(db.models.username, {
       where: { aggregateId: { eq: sql.placeholder("userId") } },
     }),
-    usernameFailure: db.query.usernameFailure.findMany({
+    usernameFailure: db.findMany(db.models.usernameFailure, {
       where: { aggregateId: { eq: sql.placeholder("userId") } },
     }),
   },

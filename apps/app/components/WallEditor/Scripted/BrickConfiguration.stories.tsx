@@ -36,11 +36,16 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await waitFor(() => expect(canvas.getByRole("region", { name: "Images" })).toBeVisible());
-    const images = within(canvas.getByRole("region", { name: "Images" }));
-    expect(images.getByRole("button", { name: "Choose Image" })).toBeVisible();
-    expect(images.getByRole("button", { name: "Choose Image with caption" })).toBeVisible();
-    expect(images.getByRole("button", { name: "Choose Image Carousel" })).toBeVisible();
+    const heading = await canvas.findByRole("heading", { name: "Images" }, { timeout: 10000 });
+    expect(heading).toBeVisible();
+    const section = heading.closest("section");
+    if (!section) throw new Error("Missing Image section");
+    // The looping carousel renders extra copies with tabIndex -1.
+    const choice = { selector: 'button:not([tabindex="-1"])' };
+    const images = within(section);
+    await waitFor(() => expect(images.getByLabelText("Choose Image", choice)).toBeVisible());
+    expect(images.getByLabelText("Choose Image with caption", choice)).toBeVisible();
+    expect(images.getByLabelText("Choose Image Carousel", choice)).toBeVisible();
     expect(modulesHash.image.previewStates?.captionless).toEqual(
       expect.objectContaining({ caption: "" }),
     );
@@ -48,23 +53,25 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
       expect.objectContaining({ caption: "White Bay Power Station" }),
     );
     const plainPreview = images
-      .getByRole("button", { name: "Choose Image" })
+      .getByLabelText("Choose Image", choice)
       .closest<HTMLElement>("[data-catalog-module-id]");
     const captionedPreview = images
-      .getByRole("button", { name: "Choose Image with caption" })
+      .getByLabelText("Choose Image with caption", choice)
       .closest<HTMLElement>("[data-catalog-module-id]");
     if (!plainPreview || !captionedPreview) throw new Error("Missing Image previews");
     expect(within(plainPreview).queryByText("White Bay Power Station")).toBeNull();
     expect(within(captionedPreview).getByText("White Bay Power Station")).toBeVisible();
-    const github = within(canvas.getByRole("region", { name: "GitHub" }));
-    expect(github.getByRole("button", { name: "Choose GitHub Activity" })).toBeVisible();
-    expect(github.getByRole("button", { name: "Choose GitHub Profile" })).toBeVisible();
-    expect(github.getByRole("button", { name: "Choose GitHub Repo" })).toBeVisible();
+    const githubSection = canvas.getByRole("heading", { name: "GitHub" }).closest("section");
+    if (!githubSection) throw new Error("Missing GitHub section");
+    const github = within(githubSection);
+    await waitFor(() => expect(github.getByLabelText("Choose GitHub Activity", choice)).toBeVisible());
+    expect(github.getByLabelText("Choose GitHub Profile", choice)).toBeVisible();
+    expect(github.getByLabelText("Choose GitHub Repo", choice)).toBeVisible();
 
     await userEvent.click(canvas.getByRole("tab", { name: "Music" }));
-    expect(canvas.queryByRole("region", { name: "Images" })).toBeNull();
+    await waitFor(() => expect(canvas.queryByRole("heading", { name: "Images" })).toBeNull());
     await userEvent.click(canvas.getByRole("tab", { name: "All" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Choose Round Image" }));
+    await userEvent.click(canvas.getByLabelText("Choose Round Image", choice));
     const round = canvas.getByRole("checkbox", { name: "Round" });
     const roundCaption = canvas.getByRole("textbox", { name: "Caption" });
     expect(round).toBeChecked();
@@ -77,7 +84,7 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
     await userEvent.type(roundCaption, "A caption");
     expect(round).toHaveAttribute("aria-disabled", "true");
     await userEvent.click(canvas.getByRole("button", { name: "Back" }));
-    await userEvent.click(canvas.getByRole("button", { name: "Choose Image with caption" }));
+    await userEvent.click(canvas.getByLabelText("Choose Image with caption", choice));
     expect(canvas.getByText("Complete the configuration before dragging.")).toBeVisible();
     expect(
       canvasElement.querySelector('[data-catalog-module-id="image"][draggable="true"]'),
@@ -88,7 +95,9 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
     if (!imageSource) throw new Error("Missing configured Image preview");
     await userEvent.type(canvas.getByLabelText("Caption"), "A live caption");
     await userEvent.click(canvas.getByRole("button", { name: /^Image(?: Image)?$/ }));
-    const dialog = within(canvasElement.ownerDocument.body).getByRole("dialog", { name: "Image" });
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog", {
+      name: "Image",
+    });
     const file = new File(
       [
         Uint8Array.from(
@@ -108,8 +117,8 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
     expect(within(dialog).getByRole("button", { name: "Uploading…" })).toBeDisabled();
     expect(imageSource).not.toHaveAttribute("draggable", "true");
     if (finishUpload === undefined) throw new Error("Upload did not start");
-    const imageUrl = URL.createObjectURL(file);
-    finishUpload(imageUrl);
+    // A completed upload returns an HTTP(S) URL for the saved image.
+    finishUpload(new URL("/favicon.svg", canvasElement.ownerDocument.baseURI).href);
     await waitFor(() =>
       expect(
         within(canvasElement.ownerDocument.body).queryByRole("dialog", { name: "Image" }),
@@ -126,11 +135,10 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
     await userEvent.click(canvas.getByRole("button", { name: /^Image(?: Image)?$/ }));
     expect(imageSource).not.toHaveAttribute("draggable", "true");
     await userEvent.click(
-      within(canvasElement.ownerDocument.body).getByRole("button", { name: "Cancel" }),
+      await within(canvasElement.ownerDocument.body).findByRole("button", { name: "Cancel" }),
     );
     await waitFor(() => expect(imageSource).toHaveAttribute("draggable", "true"));
     await userEvent.click(canvas.getByRole("button", { name: "Back" }));
-    URL.revokeObjectURL(imageUrl);
     const swatchButton = canvas.getByRole("button", { name: "Choose Swatch and Icon" });
     const swatchPreview = swatchButton.closest("[data-catalog-module-id]");
     const sampledColor = swatchPreview?.querySelector<HTMLElement>(".brick-content > [style]")
@@ -138,6 +146,7 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
     const sampledIcon = swatchPreview?.querySelector("img")?.getAttribute("src");
     if (!sampledColor || !sampledIcon) throw new Error("Missing sampled Swatch content");
     fireEvent.click(swatchButton);
+    await canvas.findByText("Configure Swatch and Icon");
     const source = canvasElement.querySelector<HTMLElement>(
       '[data-catalog-module-id="swatch-and-icon"]',
     );
@@ -168,7 +177,7 @@ export const ConfigureBrick: StoryObj<typeof meta> = {
       clientY: bounds.top + bounds.height / 2,
     });
     fireEvent.dragEnd(source, { dataTransfer });
-    await waitFor(() => expect(canvas.getByRole("region", { name: "Images" })).toBeVisible());
+    await waitFor(() => expect(canvas.getByRole("heading", { name: "Images" })).toBeVisible());
     expect(wall.querySelector("[data-wall-placement-id]")).not.toBeNull();
   },
 };

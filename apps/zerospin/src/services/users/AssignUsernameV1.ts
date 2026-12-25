@@ -1,7 +1,6 @@
 import { user } from "@qrk.sh/bricks/zerospin/models/user/user";
 import {
   defineServiceContract,
-  findFirst,
   makeServiceContractRelease,
   modelId,
   primitives,
@@ -37,19 +36,13 @@ export const assignUsernameV1 = makeServiceContractRelease(
     program: Effect.fn("users.assignUsername")(function* (props) {
       const { payload, db, operations } = props;
       const { userId, aggregateId, username } = payload;
-      const current = yield* findFirst({
-        db,
-        model: db.models.username,
+      const current = yield* db.findFirst(db.models.username, {
         where: { userId: { eq: userId } },
       });
-      const account = yield* findFirst({
-        db,
-        model: db.models.username,
+      const account = yield* db.findFirst(db.models.username, {
         where: { aggregateId: { eq: aggregateId } },
       });
-      const occupied = yield* findFirst({
-        db,
-        model: db.models.username,
+      const occupied = yield* db.findFirst(db.models.username, {
         where: { username: { eq: username } },
       });
       const message =

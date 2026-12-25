@@ -21,10 +21,10 @@ export default function SettingsPage() {
   const [checkedUsername, setCheckedUsername] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const { data: claim } = useLiveQuery({ session, query: (db) => db.query.username.findFirst({}) });
+  const { data: claim } = useLiveQuery({ session, query: (db) => db.findFirst(db.models.username) });
   const { data: failures } = useLiveQuery({
     session,
-    query: (db) => db.query.usernameFailure.findMany({ orderBy: { createdAt: "desc" } }),
+    query: (db) => db.findMany(db.models.usernameFailure, { orderBy: { createdAt: "desc" } }),
   });
   const value = draft ?? claim?.username ?? "";
   const valid = /^[a-z0-9]{1,56}$/.test(value);

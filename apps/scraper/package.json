@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "types": "wrangler types ./worker-configuration.d.ts"
+    "types": "wrangler types ./worker-configuration.d.ts --env-file .dev.vars.example"
   },
   "dependencies": {
     "@cloudflare/puppeteer": "^1.1.0",
-    "@zerospin/core": "1.0.0-alpha.14",
+    "@zerospin/core": "1.0.0-alpha.21",
     "capnweb": "^0.12.0",
     "drizzle-orm": "1.0.0-rc.6",
     "effect": "4.0.2"

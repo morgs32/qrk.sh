@@ -16,7 +16,7 @@ export default function Page() {
   const { data: site } = useLiveQuery({
     session,
     key: siteId,
-    query: (db, id) => db.query.site.findFirst({ where: { id: { eq: id } } }),
+    query: (db, id) => db.findFirst(db.models.site, { where: { id: { eq: id } } }),
   });
   if (site === undefined) return <NotFound />;
 

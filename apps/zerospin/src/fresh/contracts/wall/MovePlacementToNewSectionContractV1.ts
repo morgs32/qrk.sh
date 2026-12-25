@@ -1,11 +1,9 @@
 import { brickV1 as brick } from "@qrk.sh/bricks/zerospin/models/brick/BrickV1";
 import { measureWallFit, wallBreakpointWidths } from "@qrk.sh/bricks/zerospin/wall/wallSizing";
 import { backendLibrary } from "@qrk.sh/bricks/modules/backendLibrary";
-import { findMany } from "@zerospin/sdk/browser";
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
   makeAggregateContractRelease,
   modelId,
   primitives,
@@ -92,9 +90,7 @@ export const movePlacementToNewSectionV1 = makeAggregateContractRelease(
           message: "Moving a Placement requires an authenticated user",
           status: 403,
         });
-      const moving = yield* findFirst({
-        db,
-        model: db.models.placement,
+      const moving = yield* db.findFirst(db.models.placement, {
         where: { id: { eq: payload.placementId } },
       });
       if (moving === undefined)
@@ -102,9 +98,7 @@ export const movePlacementToNewSectionV1 = makeAggregateContractRelease(
           message: "The Placement no longer exists",
           status: 404,
         });
-      const wallRow = yield* findFirst({
-        db,
-        model: db.models.wall,
+      const wallRow = yield* db.findFirst(db.models.wall, {
         where: { id: { eq: moving.wallId } },
       });
       if (wallRow === undefined)
@@ -112,25 +106,19 @@ export const movePlacementToNewSectionV1 = makeAggregateContractRelease(
           message: "The Placement's Wall no longer exists",
           status: 404,
         });
-      const pageRow = yield* findFirst({
-        db,
-        model: db.models.page,
+      const pageRow = yield* db.findFirst(db.models.page, {
         where: { id: { eq: wallRow.pageId } },
       });
       const siteRow =
         pageRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.site,
+          : yield* db.findFirst(db.models.site, {
               where: { id: { eq: pageRow.siteId } },
             });
       const userRow =
         siteRow === undefined
           ? undefined
-          : yield* findFirst({
-              db,
-              model: db.models.user,
+          : yield* db.findFirst(db.models.user, {
               where: { id: { eq: siteRow.userId } },
             });
       if (
@@ -153,9 +141,7 @@ export const movePlacementToNewSectionV1 = makeAggregateContractRelease(
       if (Result.isFailure(changed))
         return yield* failures.invalidLayout.make({ message: changed.failure, status: 409 });
       if (changed.success === wallRow.layout) return;
-      const placements = yield* findMany({
-        db,
-        model: db.models.placement,
+      const placements = yield* db.findMany(db.models.placement, {
         where: { wallId: { eq: wallRow.id } },
         with: { brick: true },
       });

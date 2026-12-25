@@ -153,7 +153,7 @@ export function WallEditor(props: {
     session,
     key: wallId,
     query: (db, id) =>
-      db.query.wall.findFirstOrThrow({
+      db.findFirstOrThrow(db.models.wall, {
         where: { id: { eq: id } },
         with: {
           page: { with: { site: true } },

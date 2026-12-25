@@ -24,7 +24,6 @@ import { WallEditor } from "./WallEditor";
 import { Button } from "@qrk.sh/bricks/components/button";
 import { BREAKPOINTS, PREVIEW_BORDER_WIDTH } from "../../lib/breakpoints";
 import { makePlacementId } from "@qrk.sh/bricks/zerospin/wall/makePlacementId";
-import { swatchAndIconV1 } from "@qrk.sh/bricks/modules/swatchAndIcon/definition";
 import { modulesHash } from "../../modules/modulesHash";
 import { userSessionDefinition } from "@/zerospin/userSessionDefinition";
 
@@ -122,6 +121,7 @@ function makeResources(
         logoUrl: null,
         faviconLightUrl: null,
         faviconDarkUrl: null,
+        hostname: null,
         isPublished: false,
         cardStyle,
         brickGap,
@@ -294,7 +294,7 @@ function ResizeDiagnostics(props: { wallId: IInferResource<typeof wall>["id"] })
     session,
     key: wallId,
     query: (db, id) =>
-      db.query.wall.findFirstOrThrow({
+      db.findFirstOrThrow(db.models.wall, {
         where: { id: { eq: id } },
         with: { placements: true },
       }),

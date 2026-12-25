@@ -87,8 +87,10 @@ export const CrossRowStickyActions: StoryObj<typeof meta> = {
       await userEvent.click(
         within(stack).getByRole("button", { name: "Stack Destination stack actions" }),
       );
-      expect(within(document.body).getByRole("menuitem", { name: "Insert left" })).toBeVisible();
-      expect(within(document.body).getByRole("menuitem", { name: "Insert right" })).toBeVisible();
+      await waitFor(() => {
+        expect(within(document.body).getByRole("menuitem", { name: "Insert left" })).toBeVisible();
+        expect(within(document.body).getByRole("menuitem", { name: "Insert right" })).toBeVisible();
+      });
       await userEvent.keyboard("{Escape}");
       expect(
         within(article).queryByRole("button", { name: "Brick brk_story-4 actions" }),
@@ -123,5 +125,6 @@ export const CrossRowStickyActions: StoryObj<typeof meta> = {
 
 export const CrossRowStickyActionsWithoutNavbar: StoryObj<typeof meta> = {
   ...CrossRowStickyActions,
+  play: CrossRowStickyActions.play,
   args: { ...CrossRowStickyActions.args, stickyNavbar: false },
 };

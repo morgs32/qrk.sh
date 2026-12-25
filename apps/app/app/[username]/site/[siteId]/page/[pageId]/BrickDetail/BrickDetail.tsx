@@ -40,7 +40,7 @@ export function BrickDetail() {
   const { data: site } = useLiveQuery({
     session,
     key: params.siteId,
-    query: (db, id) => db.query.site.findFirst({ where: { id: { eq: id } } }),
+    query: (db, id) => db.findFirst(db.models.site, { where: { id: { eq: id } } }),
   });
   const router = useRouter();
   const location = useLocation();
@@ -56,7 +56,7 @@ export function BrickDetail() {
     session,
     key: { brickId, pageId: params.pageId, siteId: params.siteId },
     query: (db, key) =>
-      db.query.brick.findFirst({
+      db.findFirst(db.models.brick, {
         where: {
           id: { eq: key.brickId ?? "brk_missing" },
           pageId: { eq: key.pageId },
@@ -68,7 +68,7 @@ export function BrickDetail() {
     session,
     key: { brickId: brickQuery.data?.id ?? null, breakpoint },
     query: (db, key) =>
-      db.query.placement.findFirst({
+      db.findFirst(db.models.placement, {
         where: {
           id: {
             eq:

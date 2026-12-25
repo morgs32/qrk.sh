@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { expect, it } from "@effect/vitest";
 import { swatchAndIconPreviewState } from "@qrk.sh/bricks/modules/swatchAndIcon/definition/swatchAndIconPreviewState";
 import { makePlacementId } from "@qrk.sh/bricks/zerospin/wall/makePlacementId";
@@ -35,6 +21,15 @@ it.effect(
         aggregateVersion: 1,
         aggregateId: "acct_moves",
         payload: { id: "usr_moves", clerkUserId: "user_moves", displayName: null },
+      });
+      yield* harness.push({
+        kind: "system",
+        id: "cmd_moves_username",
+        serviceName: "users",
+        serviceVersion: 1,
+        commandName: "assignUsername",
+        contractVersion: 1,
+        payload: { userId: "usr_moves", aggregateId: "acct_moves", username: "testuser" },
       });
       const actor = {
         kind: "actor" as const,
@@ -88,11 +83,15 @@ it.effect(
       });
       yield* harness.flush();
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
-      const owner = { release: userAggregateV1, aggregateId: "acct_moves" };
-      const initial = yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: "wal_pag_moves_lg" } } }),
-      );
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "acct_moves",
+      };
+      const initial = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_moves_lg" } } }),
+      });
       const section = initial?.layout.sections[0];
       const stack = section?.stacks[0];
       const row = stack?.rows[0];
@@ -159,19 +158,19 @@ it.effect(
         payload: { wallId: "wal_pag_moves_lg", rowId: row.id, alignment: "center" },
       });
       yield* harness.flush();
-      const sized = yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: "wal_pag_moves_lg" } } }),
-      );
+      const sized = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_moves_lg" } } }),
+      });
       expect(sized?.layout.sections[0]?.stacks[0]?.rows[0]).toMatchObject({
         placementIds: [c, a, b],
         preferredWidth: 720,
         alignment: "center",
       });
-      const placements = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { wallId: { eq: "wal_pag_moves_lg" } } }),
-      );
+      const placements = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { wallId: { eq: "wal_pag_moves_lg" } } }),
+      });
       expect(placements.find((p) => p.id === a)?.widthWeight).toBe(240);
       expect(placements.find((p) => p.id === b)?.widthWeight).toBe(280);
       expect(placements.find((p) => p.id === c)?.widthWeight).toBe(200);
@@ -189,10 +188,10 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const snapshot = yield* harness.query(
-        owner,
-        db.query.pageSnapshot.findFirst({ where: { id: { eq: "psn_moves" } } }),
-      );
+      const snapshot = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.pageSnapshot, { where: { id: { eq: "psn_moves" } } }),
+      });
       const savedRow = snapshot?.content.walls.find((wall) => wall.breakpoint === "lg")?.sections[0]
         ?.stacks[0]?.rows[0];
       expect(savedRow).toMatchObject({ preferredWidth: 720, alignment: "center" });
@@ -235,10 +234,10 @@ it.effect(
         .pipe(Effect.flip);
       expect(unauthorized).toMatchObject({ code: "move-placement-invalid-layout" });
       expect(
-        yield* harness.query(
-          owner,
-          db.query.wall.findFirst({ where: { id: { eq: "wal_pag_moves_lg" } } }),
-        ),
+        yield* harness.systemApi.executeAggregateQuery({
+          ...owner,
+          query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_moves_lg" } } }),
+        }),
       ).toEqual(sized);
       yield* harness.push({
         ...actor,
@@ -273,18 +272,18 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const moved = yield* harness.query(
-        owner,
-        db.query.wall.findFirst({ where: { id: { eq: "wal_pag_moves_lg" } } }),
-      );
+      const moved = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.wall, { where: { id: { eq: "wal_pag_moves_lg" } } }),
+      });
       const rows = moved?.layout.sections.flatMap((s) => s.stacks).flatMap((s) => s.rows) ?? [];
       expect(rows.find((r) => r.id === "row_moved")?.placementIds).toEqual([b]);
       expect(rows.find((r) => r.id === "row_stack")?.placementIds).toEqual([c]);
       expect(rows.find((r) => r.id === "row_section")?.placementIds).toEqual([a]);
-      const otherWalls = yield* harness.query(
-        owner,
-        db.query.placement.findMany({ where: { brickId: { eq: "brk_moves_a" } } }),
-      );
+      const otherWalls = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.placement, { where: { brickId: { eq: "brk_moves_a" } } }),
+      });
       expect(otherWalls).toHaveLength(4);
     }).pipe(Effect.provide(NanoIdFactory)),
 );

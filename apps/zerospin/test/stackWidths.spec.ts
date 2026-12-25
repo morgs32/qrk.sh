@@ -1,17 +1,3 @@
-import { vi } from "vitest";
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({ executeServiceQuery: () => Effect.succeed({ username: "testuser" }) }),
-  };
-});
 import { it } from "@effect/vitest";
 import { makeQueryDbVersion, makeSystemSpec, NanoIdFactory } from "@zerospin/sdk";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
@@ -149,10 +135,12 @@ it.effect("registers Stack width in the current System", () =>
     });
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const user = yield* harness.query(
-      { release: userAggregateV1, aggregateId: "acct_stack_width" },
-      db.query.user.findFirst({ where: { id: { eq: "usr_stack_width" } } }),
-    );
+    const user = yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "acct_stack_width",
+      query: db.findFirst(db.models.user, { where: { id: { eq: "usr_stack_width" } } }),
+    });
     expect(user?.clerkUserId).toBe("clerk_stack_width");
   }).pipe(Effect.provide(NanoIdFactory)),
 );

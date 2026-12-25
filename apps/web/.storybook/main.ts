@@ -1,11 +1,10 @@
 import type { StorybookConfig } from "@storybook/react-vite";
+import { mergeConfig } from "vite-plus";
+import { storybookBuild } from "../../storybookBuild.js";
 
 const config = {
-  stories: [
-    "../components/**/*.stories.@(ts|tsx)",
-    "../app/**/*.stories.@(ts|tsx)",
-    "../library/**/*.stories.@(ts|tsx)",
-  ],
+  viteFinal: (config) => mergeConfig(config, { build: storybookBuild }),
+  stories: ["../{components,app,library}/**/*.stories.@(ts|tsx)"],
   addons: ["@storybook/addon-docs"],
   framework: {
     name: "@storybook/react-vite",

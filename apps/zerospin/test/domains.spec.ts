@@ -3,36 +3,17 @@ import { vi } from "vitest";
 import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
 import * as Effect from "effect/Effect";
-import * as Layer from "effect/Layer";
 import { domainsV1 } from "../src/services/domains/domainsV1";
 import { usersV1 } from "../src/services/users/usersV1";
 import { userAggregateV1 } from "../src/fresh/userAggregateV1";
 import { system } from "../src/system";
 
-const mocks = vi.hoisted(() => ({ query: vi.fn() }));
-vi.mock("cloudflare:workers", () => ({
-  env: {
-    ZEROSPIN_SYSTEM_URL: "https://zerospin.qrk.localhost",
-    ZEROSPIN_SECRET_KEY: "test-only-secret",
-  },
-}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return { getSystemApi: () => Effect.succeed({ executeServiceQuery: mocks.query }) };
-});
-
 it.effect(
   "allocates unique stable addresses from the Users observation and records missing-name failures",
   () =>
     Effect.gen(function* () {
-      mocks.query.mockReset();
-      const harness = yield* makeSystemHarness({
-        system,
-        layer: (api) => {
-          mocks.query.mockImplementation(api.executeServiceQuery);
-          return Layer.empty;
-        },
-      });
+      const harness = yield* makeSystemHarness({ system });
+      using findUsername = vi.spyOn(usersV1.api.findUsername, "execute");
       yield* harness.push({
         kind: "system",
         id: "cmd_domain_user",
@@ -42,15 +23,6 @@ it.effect(
         commandName: "createUser",
         contractVersion: 1,
         payload: { id: "usr_one", clerkUserId: "account_one", displayName: null },
-      });
-      yield* harness.push({
-        kind: "system",
-        id: "cmd_domain_username",
-        serviceName: "users",
-        serviceVersion: 1,
-        commandName: "assignUsername",
-        contractVersion: 1,
-        payload: { userId: "usr_one", aggregateId: "account_one", username: "morgs32" },
       });
       const actor = {
         kind: "actor",
@@ -65,10 +37,51 @@ it.effect(
         commandName: "createSite",
         contractVersion: 1,
       } as const;
+      const owner = {
+        aggregateName: userAggregateV1.name,
+        aggregateVersion: userAggregateV1.version,
+        aggregateId: "account_one",
+      };
+      const db = makeQueryDbVersion({ models: userAggregateV1.models });
+      yield* harness.push({
+        ...actor,
+        id: "cmd_site_no_username",
+        pushIndex: 1,
+        payload: {
+          id: "sit_missing",
+          userId: "usr_one",
+          slug: null,
+          name: null,
+          description: null,
+        },
+      });
+      yield* harness.flush();
+      const missing = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.site, { where: { id: { eq: "sit_missing" } } }),
+      });
+      const failure = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.siteFailure, { where: { siteId: { eq: "sit_missing" } } }),
+      });
+      expect(missing).toMatchObject({ hostname: null, isPublished: false });
+      expect(failure).toMatchObject({
+        stage: "domains",
+        message: "Save a username before creating a Site",
+      });
+      yield* harness.push({
+        kind: "system",
+        id: "cmd_domain_username",
+        serviceName: "users",
+        serviceVersion: 1,
+        commandName: "assignUsername",
+        contractVersion: 1,
+        payload: { userId: "usr_one", aggregateId: "account_one", username: "morgs32" },
+      });
       yield* harness.push({
         ...actor,
         id: "cmd_site_first",
-        pushIndex: 1,
+        pushIndex: 2,
         payload: {
           id: "sit_1ar655v",
           userId: "usr_one",
@@ -80,7 +93,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         id: "cmd_site_collision",
-        pushIndex: 2,
+        pushIndex: 3,
         payload: {
           id: "sit_1mo2s42",
           userId: "usr_one",
@@ -90,11 +103,10 @@ it.effect(
         },
       });
       yield* harness.flush();
-      const db = makeQueryDbVersion({ models: userAggregateV1.models });
-      const sites = yield* harness.query(
-        { release: userAggregateV1, aggregateId: "account_one" },
-        db.query.site.findMany({}),
-      );
+      const sites = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findMany(db.models.site, { where: { id: { ne: "sit_missing" } } }),
+      });
       expect(sites).toHaveLength(2);
       expect(
         sites.every(
@@ -102,7 +114,7 @@ it.effect(
         ),
       ).toBe(true);
       expect(new Set(sites.map((site) => site.hostname)).size).toBe(2);
-      expect(mocks.query).toHaveBeenCalledTimes(2);
+      expect(findUsername).toHaveBeenCalledTimes(3);
       const original = sites.find((site) => site.id === "sit_1ar655v")?.hostname;
       yield* harness.push({
         kind: "system",
@@ -123,71 +135,26 @@ it.effect(
         payload: { siteId: "sit_1ar655v", userId: "usr_one", aggregateId: "account_one" },
       });
       yield* harness.flush();
-      expect(mocks.query).toHaveBeenCalledTimes(2);
-      const again = yield* harness.query(
-        { release: userAggregateV1, aggregateId: "account_one" },
-        db.query.site.findFirst({ where: { id: { eq: "sit_1ar655v" } } }),
-      );
+      expect(findUsername).toHaveBeenCalledTimes(3);
+      const again = yield* harness.systemApi.executeAggregateQuery({
+        ...owner,
+        query: db.findFirst(db.models.site, { where: { id: { eq: "sit_1ar655v" } } }),
+      });
       expect(again?.hostname).toBe(original);
-      mocks.query.mockReturnValueOnce(Effect.succeed(undefined));
-      yield* harness.push({
-        ...actor,
-        id: "cmd_site_no_username",
-        pushIndex: 3,
-        payload: {
-          id: "sit_missing",
-          userId: "usr_one",
-          slug: null,
-          name: null,
-          description: null,
-        },
-      });
-      yield* harness.flush();
-      const missing = yield* harness.query(
-        { release: userAggregateV1, aggregateId: "account_one" },
-        db.query.site.findFirst({ where: { id: { eq: "sit_missing" } } }),
-      );
-      const failure = yield* harness.query(
-        { release: userAggregateV1, aggregateId: "account_one" },
-        db.query.siteFailure.findFirst({ where: { siteId: { eq: "sit_missing" } } }),
-      );
-      expect(missing).toMatchObject({ hostname: null, isPublished: false });
-      expect(failure).toMatchObject({
-        stage: "domains",
-        message: "Save a username before creating a Site",
-      });
       const domainsDb = makeQueryDbVersion({ models: domainsV1.models });
       expect(
-        yield* harness.query({ release: domainsV1 }, domainsDb.query.domain.findMany({})),
+        yield* harness.systemApi.executeServiceQuery({
+          serviceName: domainsV1.name,
+          serviceVersion: domainsV1.version,
+          query: domainsDb.findMany(domainsDb.models.domain),
+        }),
       ).toHaveLength(2);
     }).pipe(Effect.provide(NanoIdFactory)),
 );
 
 it.effect("uses the observed username even when its owner renames before domain completion", () =>
   Effect.gen(function* () {
-    mocks.query.mockReset();
-    const harness = yield* makeSystemHarness({
-      system,
-      layer: (api) => {
-        mocks.query.mockImplementation((input) =>
-          api
-            .executeServiceQuery(input)
-            .pipe(
-              Effect.tap(() =>
-                api.executeServiceCommand(usersV1, {
-                  contractName: "assignUsername",
-                  payload: {
-                    userId: "usr_observed",
-                    aggregateId: "account_observed",
-                    username: "after",
-                  },
-                }),
-              ),
-            ),
-        );
-        return Layer.empty;
-      },
-    });
+    const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
       kind: "system",
       id: "cmd_observed_user",
@@ -229,18 +196,43 @@ it.effect("uses the observed username even when its owner renames before domain 
         description: null,
       },
     });
+    const lookup = domainsV1.external.lookupUsername.external;
+    const request = lookup.request;
+    using findUsername = vi.spyOn(usersV1.api.findUsername, "execute");
+    using observedLookup = vi.spyOn(lookup, "request");
+    observedLookup.mockImplementationOnce(props =>
+      request(props).pipe(
+        Effect.tap(() =>
+          harness.push({
+            kind: "system",
+            id: "cmd_rename_after_lookup",
+            serviceName: "users",
+            serviceVersion: 1,
+            commandName: "assignUsername",
+            contractVersion: 1,
+            payload: { userId: "usr_observed", aggregateId: "account_observed", username: "after" },
+          }).pipe(Effect.orDie),
+        ),
+      ),
+    );
     yield* harness.flush();
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
-    const site = yield* harness.query(
-      { release: userAggregateV1, aggregateId: "account_observed" },
-      db.query.site.findFirst({}),
-    );
+    const site = yield* harness.systemApi.executeAggregateQuery({
+      aggregateName: userAggregateV1.name,
+      aggregateVersion: userAggregateV1.version,
+      aggregateId: "account_observed",
+      query: db.findFirst(db.models.site),
+    });
     expect(site?.hostname).toMatch(/^before-[a-z0-9]{6}$/);
     const usersDb = makeQueryDbVersion({ models: usersV1.models });
     expect(
-      (yield* harness.query({ release: usersV1 }, usersDb.query.username.findFirst({})))?.username,
+      (yield* harness.systemApi.executeServiceQuery({
+        serviceName: usersV1.name,
+        serviceVersion: usersV1.version,
+        query: usersDb.findFirst(usersDb.models.username),
+      }))?.username,
     ).toBe("after");
     yield* harness.flush();
-    expect(mocks.query).toHaveBeenCalledTimes(1);
+    expect(findUsername).toHaveBeenCalledTimes(1);
   }).pipe(Effect.provide(NanoIdFactory)),
 );

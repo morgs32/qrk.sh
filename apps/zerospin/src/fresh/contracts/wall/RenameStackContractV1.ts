@@ -1,7 +1,6 @@
 import {
   ContractError,
   defineAggregateContract,
-  findFirst,
   makeAggregateContractRelease,
   modelId,
   primitives,
@@ -75,9 +74,7 @@ export const renameStackV1 = makeAggregateContractRelease(defineAggregateContrac
         message: "Renaming a Stack requires an authenticated user",
         status: 403,
       });
-    const wallRow = yield* findFirst({
-      db,
-      model: db.models.wall,
+    const wallRow = yield* db.findFirst(db.models.wall, {
       where: { id: { eq: payload.wallId } },
     });
     const stack = wallRow?.layout.sections
@@ -88,19 +85,17 @@ export const renameStackV1 = makeAggregateContractRelease(defineAggregateContrac
         message: "This Stack no longer belongs to this Wall",
         status: 404,
       });
-    const pageRow = yield* findFirst({
-      db,
-      model: db.models.page,
+    const pageRow = yield* db.findFirst(db.models.page, {
       where: { id: { eq: wallRow.pageId } },
     });
     const siteRow =
       pageRow === undefined
         ? undefined
-        : yield* findFirst({ db, model: db.models.site, where: { id: { eq: pageRow.siteId } } });
+        : yield* db.findFirst(db.models.site, { where: { id: { eq: pageRow.siteId } } });
     const userRow =
       siteRow === undefined
         ? undefined
-        : yield* findFirst({ db, model: db.models.user, where: { id: { eq: siteRow.userId } } });
+        : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
     if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId)
       return yield* failures.userMismatch.make({
         message: "This Stack does not belong to the authenticated user",

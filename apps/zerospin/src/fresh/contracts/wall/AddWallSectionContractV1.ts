@@ -3,22 +3,21 @@ import {
   modelId,
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   prefixId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { pageV1 as page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { siteV1 as site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 import { wallV1 as wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
 import { sectionIdSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 
-export const addWallSectionV1 = makeAggregateContractRelease(
-  defineAggregateContract("addWallSection"),
+export const addWallSectionV1 = makeContract(
   {
+    definition: defineAggregateContract("addWallSection"),
     version: 1,
     models: {
       page: {
@@ -56,7 +55,6 @@ export const addWallSectionV1 = makeAggregateContractRelease(
       user: { model: user, fields: ["createdAt", "updatedAt", "clerkUserId", "displayName"] },
       wall: { model: wall, fields: ["createdAt", "updatedAt", "pageId", "breakpoint", "layout"] },
     },
-    claims: userClaims,
     operations: { updateWall: wall.operations.update },
     payload: {
       id: primitives.text(),
@@ -65,7 +63,7 @@ export const addWallSectionV1 = makeAggregateContractRelease(
     },
     failures: { invalidLayout: ContractError.schema({ code: "add-wall-section-invalid-layout" }) },
     program: Effect.fn("addWallSection.program")(function* (props) {
-      const { db, payload, operations, failures, claims } = props;
+      const { db, payload, operations, failures, aggregateId } = props;
       const wallRow = yield* db.findFirst(db.models.wall, {
         where: { id: { eq: payload.wallId } },
       });
@@ -86,7 +84,7 @@ export const addWallSectionV1 = makeAggregateContractRelease(
         siteRow === undefined || siteRow.userId === null
           ? undefined
           : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
-      if (userRow === undefined || userRow.clerkUserId !== claims?.clerkUserId)
+      if (userRow === undefined || userRow.clerkUserId !== aggregateId)
         return yield* failures.invalidLayout.make({
           message: "This Page is unavailable",
           status: 403,

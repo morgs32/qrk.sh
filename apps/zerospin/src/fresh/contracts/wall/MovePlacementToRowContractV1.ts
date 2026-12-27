@@ -5,15 +5,14 @@ import { backendLibrary } from "@qrk.sh/bricks/modules/backendLibrary";
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   makeIdSchema,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { rowIdSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 import { movePlacementToRowInLayout } from "@qrk.sh/bricks/zerospin/wall/wallLayout";
 import { pageV1 as page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
@@ -23,11 +22,10 @@ import { siteV1 as site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 import { wallV1 as wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
 
-export const movePlacementToRowV1 = makeAggregateContractRelease(
-  defineAggregateContract("movePlacementToRow"),
+export const movePlacementToRowV1 = makeContract(
   {
+    definition: defineAggregateContract("movePlacementToRow"),
     version: 1,
-    claims: userClaims,
     models: {
       page: {
         model: page,
@@ -82,8 +80,8 @@ export const movePlacementToRowV1 = makeAggregateContractRelease(
     },
     failures: { invalidLayout: ContractError.schema({ code: "move-placement-invalid-layout" }) },
     program: Effect.fn("movePlacementToRow.program")(function* (props) {
-      const { db, payload, operations, failures, claims } = props;
-      if (claims === null)
+      const { db, payload, operations, failures, aggregateId } = props;
+      if (aggregateId.length === 0)
         return yield* failures.invalidLayout.make({
           message: "Moving a Placement requires an authenticated user",
           status: 403,
@@ -123,7 +121,7 @@ export const movePlacementToRowV1 = makeAggregateContractRelease(
       if (
         siteRow === undefined ||
         userRow === undefined ||
-        userRow.clerkUserId !== claims.clerkUserId
+        userRow.clerkUserId !== aggregateId
       )
         return yield* failures.invalidLayout.make({
           message: "This Page is unavailable",
@@ -148,9 +146,8 @@ export const movePlacementToRowV1 = makeAggregateContractRelease(
         with: { brick: true },
       });
       if (
-        moving.brick.pageId !== wallRow.pageId ||
-        existingPlacements.length !== destination.placementIds.length ||
-        existingPlacements.some((entry) => entry.brick.pageId !== wallRow.pageId)
+        moving.brick?.pageId !== wallRow.pageId ||
+        existingPlacements.length !== destination.placementIds.length
       )
         throw new Error("The Row contains a Placement missing from its Wall");
       if (
@@ -158,7 +155,11 @@ export const movePlacementToRowV1 = makeAggregateContractRelease(
           incomingVariant: backendLibrary[moving.brick.moduleId].variants.default,
           existingVariants: existingPlacements
             .filter((entry) => entry.id !== moving.id)
-            .map((entry) => backendLibrary[entry.brick.moduleId].variants.default),
+            .map((entry) => {
+              if (entry.brick?.pageId !== wallRow.pageId)
+                throw new Error("The Row contains a Placement missing a Brick on this Page");
+              return backendLibrary[entry.brick.moduleId].variants.default;
+            }),
         })
       )
         return yield* failures.invalidLayout.make({
@@ -169,16 +170,15 @@ export const movePlacementToRowV1 = makeAggregateContractRelease(
         where: { wallId: { eq: wallRow.id } },
         with: { brick: true },
       });
-      if (placements.some((entry) => entry.brick.pageId !== wallRow.pageId))
-        throw new Error("The Wall contains a Placement from another Page");
+      const placementMinimumWidths = new Map<string, number>();
+      for (const entry of placements) {
+        if (entry.brick?.pageId !== wallRow.pageId)
+          throw new Error("The Wall contains a Placement missing a Brick on this Page");
+        placementMinimumWidths.set(entry.id, backendLibrary[entry.brick.moduleId].variants.default.minWidth);
+      }
       const fit = measureWallFit({
         layout: changed.success,
-        placementMinimumWidths: new Map(
-          placements.map((entry) => [
-            entry.id,
-            backendLibrary[entry.brick.moduleId].variants.default.minWidth,
-          ]),
-        ),
+        placementMinimumWidths,
         wallWidth: wallBreakpointWidths[wallRow.breakpoint],
         brickGap: siteRow.brickGap,
       });

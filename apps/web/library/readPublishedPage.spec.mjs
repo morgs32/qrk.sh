@@ -1,26 +1,53 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { prepareReadQuery } from "@zerospin/core/models/make/makeQueryDbVersion";
+import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
 
 const mocks = vi.hoisted(() => ({
-  makeSystemSpec: vi.fn(),
-  executeServiceQuery: vi.fn(),
-  executeAggregateQuery: vi.fn(),
+  domain: vi.fn(),
+  page: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({
-        makeSystemSpec: mocks.makeSystemSpec,
-        executeServiceQuery: mocks.executeServiceQuery,
-        executeAggregateQuery: mocks.executeAggregateQuery,
-      }),
-  };
-});
+vi.mock("@zerospin/sdk/server", async (importOriginal) => ({
+  ...(await importOriginal()),
+  makeSystemApi: () => ({
+    getServiceApi: (release) => ({
+      queries: {
+        findDomain: (input) => {
+          expect(release).toMatchObject({ name: "domains", version: 1 });
+          const method = release.api.findDomain;
+          return method
+            .execute(
+              { models: release.models, findFirst: mocks.domain },
+              Schema.decodeUnknownSync(method.input)(input),
+            )
+            .pipe(Effect.map((success) => ({ _tag: "Success", success })));
+        },
+      },
+    }),
+    getAggregateApi: (release, aggregateId) => ({
+      queries: {
+        findPublishedPage: (input) => {
+          expect(release).toMatchObject({ name: "user", version: 1 });
+          expect(aggregateId).toBe("user_123");
+          const method = release.api.findPublishedPage;
+          return method
+            .execute(
+              {
+                models: release.models,
+                findFirst: mocks.page,
+                findMany: mocks.page,
+              },
+              Schema.decodeUnknownSync(method.input)(input),
+            )
+            .pipe(Effect.map((success) => ({ _tag: "Success", success })));
+        },
+      },
+    }),
+  }),
+}));
 
+import { userAggregateV1 } from "@qrk.sh/zerospin/src/fresh/userAggregateV1";
 import { readPublishedPage } from "./readPublishedPage";
 
 describe("readPublishedPage", () => {
@@ -28,57 +55,37 @@ describe("readPublishedPage", () => {
     vi.resetAllMocks();
     process.env.ZEROSPIN_SYSTEM_URL = "https://zerospin.qrk.localhost";
     process.env.ZEROSPIN_SECRET_KEY = "test-only-secret";
-    mocks.executeServiceQuery.mockReturnValue(
+    mocks.domain.mockReturnValue(
       Effect.succeed({ siteId: "sit_one", userId: "usr_one", aggregateId: "user_123" }),
-    );
-    mocks.makeSystemSpec.mockReturnValue(
-      Effect.succeed({
-        services: { domains: { canonical: 1, releases: { 1: { models: { domain: 1 } } } } },
-        aggregates: {
-          user: {
-            canonical: 1,
-            releases: {
-              1: {
-                models: { user: 1, site: 1, page: 1, pageSnapshot: 1 },
-              },
-            },
-          },
-        },
-      }),
     );
   });
 
   it("selects only the current published snapshot and public Site fields", async () => {
-    const selections = [];
-    mocks.executeAggregateQuery.mockImplementation(
-      ({ aggregateName, aggregateVersion, aggregateId, query }) => {
-        const read = prepareReadQuery(query).request;
-        selections.push({ aggregateName, aggregateVersion, aggregateId, read });
-        if (read.modelName === "page") {
-          return Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_one" }]);
-        }
-        return Effect.succeed({
-          content: {
-            slug: "about/team",
-            title: "Published",
-            description: null,
-            walls: [],
-            bricks: [],
+    mocks.page.mockImplementation((model) => {
+      if (model.modelName === "page") {
+        return Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_one" }]);
+      }
+      return Effect.succeed({
+        content: {
+          slug: "about/team",
+          title: "Published",
+          description: null,
+          walls: [],
+          bricks: [],
+        },
+        page: {
+          id: "pag_one",
+          site: {
+            name: "My Site",
+            brickGap: 4,
+            cardStyle: false,
+            stickyNavbar: true,
+            faviconLightUrl: null,
+            faviconDarkUrl: null,
           },
-          page: {
-            id: "pag_one",
-            site: {
-              name: "My Site",
-              brickGap: 4,
-              cardStyle: false,
-              stickyNavbar: true,
-              faviconLightUrl: null,
-              faviconDarkUrl: null,
-            },
-          },
-        });
-      },
-    );
+        },
+      });
+    });
 
     const result = await readPublishedPage({
       host: "morgs32-a7b2c3",
@@ -86,36 +93,26 @@ describe("readPublishedPage", () => {
       path: ["about", "team"],
     });
     expect(result?.snapshot.title).toBe("Published");
-    const domainRead = mocks.executeServiceQuery.mock.calls[0][0];
-    expect(domainRead).toMatchObject({ serviceName: "domains", serviceVersion: 1 });
-    expect(prepareReadQuery(domainRead.query).request.config.where).toEqual({
+    expect(mocks.domain.mock.calls[0][1].where).toEqual({
       hostname: { eq: "morgs32-a7b2c3" },
     });
-    expect(selections).toHaveLength(2);
-    expect(selections[0]).toMatchObject({ aggregateName: "user", aggregateVersion: 1 });
-    expect(selections[0].read.config.where.site.hostname).toEqual({ eq: "morgs32-a7b2c3" });
-    expect(selections[1]).toMatchObject({
-      aggregateName: "user",
-      aggregateVersion: 1,
-      aggregateId: "user_123",
-      read: {
-        modelName: "pageSnapshot",
-        config: {
-          columns: { content: true },
-          where: {
-            id: { eq: "psn_one" },
-            page: {
-              id: { eq: "pag_one" },
-              slug: { eq: "about/team" },
-              isPublished: { eq: true },
-              publishedSnapshotId: { eq: "psn_one" },
-              site: {
-                id: { eq: "sit_one" },
-                hostname: { eq: "morgs32-a7b2c3" },
-                isPublished: { eq: true },
-                user: { id: { eq: "usr_one" }, clerkUserId: { eq: "user_123" } },
-              },
-            },
+    expect(mocks.page).toHaveBeenCalledTimes(2);
+    expect(mocks.page.mock.calls[0][1].where.site.hostname).toEqual({ eq: "morgs32-a7b2c3" });
+    expect(mocks.page.mock.calls[1][0].modelName).toBe("pageSnapshot");
+    expect(mocks.page.mock.calls[1][1]).toMatchObject({
+      columns: { content: true },
+      where: {
+        id: { eq: "psn_one" },
+        page: {
+          id: { eq: "pag_one" },
+          slug: { eq: "about/team" },
+          isPublished: { eq: true },
+          publishedSnapshotId: { eq: "psn_one" },
+          site: {
+            id: { eq: "sit_one" },
+            hostname: { eq: "morgs32-a7b2c3" },
+            isPublished: { eq: true },
+            user: { id: { eq: "usr_one" }, clerkUserId: { eq: "user_123" } },
           },
         },
       },
@@ -124,7 +121,7 @@ describe("readPublishedPage", () => {
   });
 
   it("returns unavailable if unpublication commits between reads", async () => {
-    mocks.executeAggregateQuery
+    mocks.page
       .mockReturnValueOnce(Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_one" }]))
       .mockReturnValueOnce(Effect.succeed(undefined))
       .mockReturnValueOnce(Effect.succeed([]));
@@ -138,7 +135,7 @@ describe("readPublishedPage", () => {
   });
 
   it("retries against the current pointer if a Page is republished between reads", async () => {
-    mocks.executeAggregateQuery
+    mocks.page
       .mockReturnValueOnce(Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_old" }]))
       .mockReturnValueOnce(Effect.succeed(undefined))
       .mockReturnValueOnce(Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_new" }]))
@@ -164,13 +161,13 @@ describe("readPublishedPage", () => {
       path: undefined,
     });
     expect(result?.snapshot.title).toBe("New");
-    const lastRead = prepareReadQuery(mocks.executeAggregateQuery.mock.calls[3][0].query).request;
-    expect(lastRead.config.where.id).toEqual({ eq: "psn_new" });
-    expect(lastRead.config.where.page.publishedSnapshotId).toEqual({ eq: "psn_new" });
+    const lastRead = mocks.page.mock.calls[3][1];
+    expect(lastRead.where.id).toEqual({ eq: "psn_new" });
+    expect(lastRead.where.page.publishedSnapshotId).toEqual({ eq: "psn_new" });
   });
 
   it("fails after the published pointer changes twice", async () => {
-    mocks.executeAggregateQuery
+    mocks.page
       .mockReturnValueOnce(Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_old" }]))
       .mockReturnValueOnce(Effect.succeed(undefined))
       .mockReturnValueOnce(Effect.succeed([{ id: "pag_one", publishedSnapshotId: "psn_new" }]))
@@ -182,11 +179,11 @@ describe("readPublishedPage", () => {
         path: undefined,
       }),
     ).rejects.toThrow("Published Page changed while it was being read");
-    expect(mocks.executeAggregateQuery).toHaveBeenCalledTimes(4);
+    expect(mocks.page).toHaveBeenCalledTimes(4);
   });
 
   it("does not retry a failed aggregate query", async () => {
-    mocks.executeAggregateQuery.mockReturnValue(Effect.fail(new Error("User query unavailable")));
+    mocks.page.mockReturnValue(Effect.fail(new Error("User query unavailable")));
     await expect(
       readPublishedPage({
         host: "morgs32-a7b2c3",
@@ -194,7 +191,7 @@ describe("readPublishedPage", () => {
         path: undefined,
       }),
     ).rejects.toThrow("User query unavailable");
-    expect(mocks.executeAggregateQuery).toHaveBeenCalledTimes(1);
+    expect(mocks.page).toHaveBeenCalledTimes(1);
   });
 
   it("rejects forged hosts and invalid paths without querying Domains", async () => {
@@ -208,11 +205,11 @@ describe("readPublishedPage", () => {
         path: ["a/b"],
       }),
     ).resolves.toBeNull();
-    expect(mocks.executeServiceQuery).not.toHaveBeenCalled();
+    expect(mocks.domain).not.toHaveBeenCalled();
   });
 
   it("returns unavailable for an unassigned hostname", async () => {
-    mocks.executeServiceQuery.mockReturnValue(Effect.succeed(undefined));
+    mocks.domain.mockReturnValue(Effect.succeed(undefined));
     await expect(
       readPublishedPage({
         host: "morgs32-a7b2c3",
@@ -220,11 +217,11 @@ describe("readPublishedPage", () => {
         path: undefined,
       }),
     ).resolves.toBeNull();
-    expect(mocks.executeAggregateQuery).not.toHaveBeenCalled();
+    expect(mocks.page).not.toHaveBeenCalled();
   });
 
   it("does not hide a Domains failure as a missing Page", async () => {
-    mocks.executeServiceQuery.mockReturnValue(Effect.fail(new Error("Domains unavailable")));
+    mocks.domain.mockReturnValue(Effect.fail(new Error("Domains unavailable")));
     await expect(
       readPublishedPage({
         host: "morgs32-a7b2c3",
@@ -234,29 +231,17 @@ describe("readPublishedPage", () => {
     ).rejects.toThrow("Domains unavailable");
   });
 
-  it("rejects an incompatible User V1 model graph before reading data", async () => {
-    mocks.makeSystemSpec.mockReturnValue(
-      Effect.succeed({
-        services: { domains: { canonical: 1, releases: { 1: { models: { domain: 1 } } } } },
-        aggregates: {
-          user: {
-            canonical: 1,
-            releases: {
-              1: {
-                models: { user: 1, site: 1, page: 1, pageSnapshot: 2 },
-              },
-            },
-          },
-        },
+  it("rejects an incompatible User V1 model graph before reading data", () => {
+    expect(() =>
+      Schema.decodeUnknownSync(userAggregateV1.api.findPublishedPage.input)({
+        hostname: "morgs32-a7b2c3",
+        pageSlug: null,
+        aggregateId: "user_123",
+        userId: "usr_one",
+        siteId: "sit_one",
+        models: { user: 1, site: 1, page: 1, pageSnapshot: 2 },
       }),
-    );
-    await expect(
-      readPublishedPage({
-        host: "morgs32-a7b2c3",
-        requestHost: "morgs32-a7b2c3.qrk.localhost",
-        path: undefined,
-      }),
-    ).rejects.toThrow("User V1 models");
-    expect(mocks.executeAggregateQuery).not.toHaveBeenCalled();
+    ).toThrow(/pageSnapshot/);
+    expect(mocks.page).not.toHaveBeenCalled();
   });
 });

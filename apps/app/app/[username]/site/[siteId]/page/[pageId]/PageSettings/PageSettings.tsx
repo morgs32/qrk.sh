@@ -7,7 +7,7 @@ import { X } from "lucide-react";
 import { useId, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ISessionModelRow } from "@zerospin/browser/ISessionModelRow";
-import { stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { stageAggregateSessionCommand } from "@zerospin/sdk";
 
 import { userSessionDefinition } from "@/zerospin/userSessionDefinition";
 import { Button } from "@qrk.sh/bricks/components/button";
@@ -25,6 +25,7 @@ export function PageSettings(props: {
   page: ISessionModelRow<typeof userSessionDefinition, "page", { with: { site: true } }>;
 }) {
   const { page } = props;
+  if (page.site === null) throw new Error("Page settings require the owning Site");
   const { faviconLightUrl, faviconDarkUrl } = page.site;
   const lightFaviconSrc = useCreatorImageSrc(faviconLightUrl ?? "");
   const darkFaviconSrc = useCreatorImageSrc(faviconDarkUrl ?? faviconLightUrl ?? "");

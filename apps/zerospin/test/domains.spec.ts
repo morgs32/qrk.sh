@@ -15,7 +15,10 @@ it.effect(
       const harness = yield* makeSystemHarness({ system });
       using findUsername = vi.spyOn(usersV1.api.findUsername, "execute");
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_domain_user",
         aggregateName: "user",
         aggregateVersion: 1,
@@ -26,6 +29,7 @@ it.effect(
       });
       const actor = {
         kind: "actor",
+        origin: "session",
         actorName: "web",
         actorVersion: 1,
         aggregateName: "user",
@@ -33,7 +37,13 @@ it.effect(
         aggregateId: "account_one",
         nodeId: "node_domain",
         sessionName: "userSession",
-        claims: { aggregateId: "account_one", userId: "account_one", clerkUserId: "account_one" },
+        claims: {
+          aggregateId: "account_one",
+          identity: { clerkUserId: "account_one" },
+          claims: {},
+          projection: { clerkUserId: "account_one" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         commandName: "createSite",
         contractVersion: 1,
       } as const;
@@ -70,7 +80,10 @@ it.effect(
         message: "Save a username before creating a Site",
       });
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_domain_username",
         serviceName: "users",
         serviceVersion: 1,
@@ -117,7 +130,10 @@ it.effect(
       expect(findUsername).toHaveBeenCalledTimes(3);
       const original = sites.find((site) => site.id === "sit_1ar655v")?.hostname;
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_domain_rename",
         serviceName: "users",
         serviceVersion: 1,
@@ -126,7 +142,10 @@ it.effect(
         payload: { userId: "usr_one", aggregateId: "account_one", username: "renamed" },
       });
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_domain_again",
         serviceName: "domains",
         serviceVersion: 1,
@@ -156,7 +175,10 @@ it.effect("uses the observed username even when its owner renames before domain 
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_observed_user",
       aggregateName: "user",
       aggregateVersion: 1,
@@ -166,7 +188,10 @@ it.effect("uses the observed username even when its owner renames before domain 
       payload: { id: "usr_observed", clerkUserId: "account_observed", displayName: null },
     });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_observed_username",
       serviceName: "users",
       serviceVersion: 1,
@@ -176,6 +201,7 @@ it.effect("uses the observed username even when its owner renames before domain 
     });
     yield* harness.push({
       kind: "actor",
+      origin: "session",
       actorName: "web",
       actorVersion: 1,
       aggregateName: "user",
@@ -183,7 +209,13 @@ it.effect("uses the observed username even when its owner renames before domain 
       aggregateId: "account_observed",
       nodeId: "node_observed",
       sessionName: "userSession",
-      claims: { aggregateId: "account_observed", userId: "account_observed", clerkUserId: "account_observed" },
+      claims: {
+        aggregateId: "account_observed",
+        identity: { clerkUserId: "account_observed" },
+        claims: {},
+        projection: { clerkUserId: "account_observed" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
       id: "cmd_observed_site",
       pushIndex: 1,
       commandName: "createSite",
@@ -204,7 +236,10 @@ it.effect("uses the observed username even when its owner renames before domain 
       request(props).pipe(
         Effect.tap(() =>
           harness.push({
-            kind: "system",
+            kind: "actor",
+            origin: "system",
+            actorName: "system",
+            actorVersion: 1,
             id: "cmd_rename_after_lookup",
             serviceName: "users",
             serviceVersion: 1,

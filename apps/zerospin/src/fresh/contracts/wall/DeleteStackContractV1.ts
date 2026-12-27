@@ -1,15 +1,14 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   makeIdSchema,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { stackIdSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 import { removePlacementFromLayout } from "@qrk.sh/bricks/zerospin/wall/wallLayout";
 import { brickV1 as brick } from "@qrk.sh/bricks/zerospin/models/brick/BrickV1";
@@ -20,9 +19,9 @@ import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 import { wallV1 as wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
 import { wall as wallIdentity } from "@qrk.sh/bricks/zerospin/models/wall/wall";
 
-export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContract("deleteStack"), {
+export const deleteStackV1 = makeContract({
+  definition: defineAggregateContract("deleteStack"),
   version: 1,
-  claims: userClaims,
   payload: {
     wallId: modelId({ model: wallIdentity }),
     stackId: primitives.json({ schema: stackIdSchema }),
@@ -102,7 +101,7 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
       });
   }),
   program: Effect.fn("deleteStack.program")(function* (props) {
-    const { claims, db, failures, operations, payload } = props;
+    const { aggregateId, db, failures, operations, payload } = props;
     const wallRow = yield* db.findFirst(db.models.wall, {
       where: { id: { eq: payload.wallId } },
     });
@@ -123,7 +122,7 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
       siteRow === undefined
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
-    if (claims === null || userRow?.clerkUserId !== claims.clerkUserId)
+    if (userRow?.clerkUserId !== aggregateId)
       return yield* failures.invalidStack.make({
         message: "This Wall is unavailable",
         status: 403,
@@ -174,7 +173,7 @@ export const deleteStackV1 = makeAggregateContractRelease(defineAggregateContrac
     const changedLayouts = new Map<typeof wallRow.id, typeof wallRow.layout>();
 
     for (const entry of placements) {
-      if (entry.wall.pageId !== wallRow.pageId || entry.brick.pageId !== wallRow.pageId)
+      if (entry.wall?.pageId !== wallRow.pageId || entry.brick?.pageId !== wallRow.pageId)
         return yield* failures.invalidStack.make({
           message: "A Placement belongs to another Page",
           status: 409,

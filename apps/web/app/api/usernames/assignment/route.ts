@@ -1,16 +1,10 @@
 import { verifyToken } from "@clerk/nextjs/server";
-import { SecretKey } from "@zerospin/core/services/SecretKey";
-import { getSystemApi } from "@zerospin/core/utils/getSystemApi/getSystemApi";
-import { makeQueryDbVersion, ZerospinApiUrl } from "@zerospin/sdk";
-import { userV1 } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
+import { makeSystemApi } from "@zerospin/sdk/server";
+import { userAggregateV1 } from "@qrk.sh/zerospin/src/fresh/userAggregateV1";
 import { assignUsernameResult } from "@qrk.sh/zerospin/src/services/users/AssignUsernameV1";
 import { usersV1 } from "@qrk.sh/zerospin/src/services/users/usersV1";
 import * as Effect from "effect/Effect";
-import * as Layer from "effect/Layer";
-import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
-
-const db = makeQueryDbVersion({ models: { user: userV1 } });
 
 export async function OPTIONS(request: Request) {
   const appOrigin = new URL(process.env.NEXT_PUBLIC_APP_ORIGIN ?? "https://app.qrk.localhost")
@@ -61,34 +55,23 @@ export async function POST(request: Request) {
   const secret = process.env.ZEROSPIN_SECRET_KEY;
   if (!endpoint || !secret) throw new Error("The Users System API is not configured");
   try {
-    const result = await Effect.runPromise(
-      Effect.gen(function* () {
-        const api = yield* getSystemApi();
-        const owner = yield* api.executeAggregateQuery({
-          aggregateName: "user",
-          aggregateVersion: 1,
-          aggregateId: clerkUserId,
-          query: db.findFirst(db.models.user, { where: { clerkUserId: { eq: clerkUserId } } }),
-        });
-        if (owner === undefined) return null;
-        return yield* api.executeServiceCommand(usersV1, {
-          contractName: "assignUsername",
-          payload: { userId: owner.id, aggregateId: clerkUserId, username: input.username },
-        });
-      }).pipe(
-        Effect.provide(
-          Layer.mergeAll(
-            Layer.succeed(ZerospinApiUrl, endpoint),
-            Layer.succeed(SecretKey, Redacted.make(secret)),
-          ),
-        ),
-      ),
+    const api = makeSystemApi({ url: endpoint, secretKey: secret });
+    const owner = await Effect.runPromise(
+      api.getAggregateApi(userAggregateV1, clerkUserId).queries.findUserId({ clerkUserId }),
     );
-    if (result === null)
+    if (owner._tag === "Failure") throw new Error("The User lookup failed");
+    if (owner.success === null)
       return Response.json(
         { error: "Open your account before assigning a username" },
         { status: 409, headers },
       );
+    const result = await Effect.runPromise(
+      api.getServiceApi(usersV1).actors.system().assignUsername({
+        userId: owner.success,
+        aggregateId: clerkUserId,
+        username: input.username,
+      }),
+    );
     if (result.result._tag === "Failure")
       return Response.json({ error: "The assignment command failed" }, { status: 502, headers });
     const assignment = Schema.decodeUnknownSync(assignUsernameResult)(result.result.success);

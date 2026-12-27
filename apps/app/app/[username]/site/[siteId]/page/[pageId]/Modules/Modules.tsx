@@ -1,6 +1,6 @@
 "use client";
 
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import { userSessionDefinition } from "@/zerospin/userSessionDefinition";
 import { useLiveQuery, useSession } from "@zerospin/react";
 import { useSearch } from "@tanstack/react-router";

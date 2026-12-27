@@ -11,7 +11,7 @@ import {
   prefixId,
   stageAggregateSessionCommand,
   validateAggregateSessionCommand,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import {
   draggable,
@@ -31,6 +31,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -149,7 +150,7 @@ export function WallEditor(props: {
     moduleId: keyof typeof modulesHash;
   } | null>(null);
   const session = useSession(userSessionDefinition);
-  const { data: wall } = useLiveQuery({
+  const { data: selectedWall } = useLiveQuery({
     session,
     key: wallId,
     query: (db, id) =>
@@ -161,6 +162,16 @@ export function WallEditor(props: {
         },
       }),
   });
+  const wall = useMemo(() => {
+    const site = selectedWall.page?.site;
+    if (site == null) throw new Error("The Wall is missing its Page or Site");
+    const placements = selectedWall.placements.map((placement) => {
+      const { brick } = placement;
+      if (brick === null) throw new Error(`Placement ${placement.id} is missing its Brick`);
+      return { ...placement, brick };
+    });
+    return { ...selectedWall, site, placements };
+  }, [selectedWall]);
   const { sections } = makeWallLayoutView({ wall });
   const deleteStack = (allWidths: boolean) => {
     if (stackToDelete === null) return;
@@ -185,7 +196,7 @@ export function WallEditor(props: {
     setStackToDelete(null);
     if (selectedPlacement !== undefined) onBrickDeleted(selectedPlacement.brickId);
   };
-  const { brickGap } = wall.page.site;
+  const { brickGap } = wall.site;
   const resizeDisabled = nativeDragActive;
   const resize = useWallResize({
     wallId,
@@ -348,7 +359,7 @@ export function WallEditor(props: {
           layout: changed.success,
           placementMinimumWidths,
           wallWidth: wallBreakpointWidths[wall.breakpoint],
-          brickGap: wall.page.site.brickGap,
+          brickGap: wall.site.brickGap,
         }).every((section) => section.fits);
       }
       return { ...target, pageId: wall.pageId, eligible: sharesRow && underLimit && fits };
@@ -950,7 +961,7 @@ export function WallEditor(props: {
           if (resize.preview !== null || resize.stackPreview !== null) event.preventDefault();
         }}
         tabIndex={-1}
-        className={`wall-editor relative flex min-w-0 flex-1 flex-col outline-none ${wall.page.site.stickyNavbar ? "[--wall-actions-sticky-top:7rem]" : "[--wall-actions-sticky-top:3rem]"}`}
+        className={`wall-editor relative flex min-w-0 flex-1 flex-col outline-none ${wall.site.stickyNavbar ? "[--wall-actions-sticky-top:7rem]" : "[--wall-actions-sticky-top:3rem]"}`}
         aria-label={`${wall.breakpoint} Wall editor`}
       >
         {moveFeedback !== null && (
@@ -1280,7 +1291,7 @@ export function WallEditor(props: {
                                                     canEditInline ? selectInlineBrick : undefined
                                                   }
                                                   className={
-                                                    wall.page.site.cardStyle
+                                                    wall.site.cardStyle
                                                       ? "brick-surface-card"
                                                       : undefined
                                                   }

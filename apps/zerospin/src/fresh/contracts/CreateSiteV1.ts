@@ -1,13 +1,11 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { site as siteIdentity } from "@qrk.sh/bricks/zerospin/models/site/site";
 
 import { user as userIdentity } from "@qrk.sh/bricks/zerospin/models/user/user";
 
 import { ContractError } from "@zerospin/error";
 
-import * as sdk from "@zerospin/sdk/browser";
-
-import { modelId, makeAggregateContractRelease, primitives } from "@zerospin/sdk/browser";
+import { modelId, makeContract, primitives } from "@zerospin/sdk";
 
 import * as Effect from "effect/Effect";
 
@@ -31,7 +29,8 @@ const createSitePayload = {
   }),
 };
 
-export const createSiteV1 = makeAggregateContractRelease(createSite, {
+export const createSiteV1 = makeContract({
+  definition: createSite,
   operations: {
     createSite: Site.operations.create,
   },
@@ -64,15 +63,14 @@ export const createSiteV1 = makeAggregateContractRelease(createSite, {
     },
   },
   guard: Effect.fn("createSite.guard")(function* (props) {
-    const { payload, claims, db, failures } = props;
-    const clerkUserId = claims?.clerkUserId;
-    if (typeof clerkUserId !== "string")
+    const { payload, aggregateId, db, failures } = props;
+    if (aggregateId.length === 0)
       return yield* failures.createSiteUserMismatch.make({
         message: "Creating a Site requires authentication",
         status: 403,
       });
     const owner = yield* db.findFirst(db.models.user, {
-      where: { id: { eq: payload.userId }, clerkUserId: { eq: clerkUserId } },
+      where: { id: { eq: payload.userId }, clerkUserId: { eq: aggregateId } },
     });
     if (owner === undefined)
       return yield* failures.createSiteUserMismatch.make({
@@ -81,8 +79,8 @@ export const createSiteV1 = makeAggregateContractRelease(createSite, {
       });
   }),
   program: Effect.fn("createSiteV1")(function* (props) {
-    const { operations, failures, payload, claims } = props;
-    if (typeof claims?.clerkUserId !== "string") {
+    const { operations, failures, payload, aggregateId } = props;
+    if (aggregateId.length === 0) {
       return yield* failures.createSiteUserMismatch.make({
         message: "Creating a site requires an authenticated user",
         status: 403,

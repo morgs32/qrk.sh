@@ -13,35 +13,48 @@ it.effect(
     Effect.gen(function* () {
       const harness = yield* makeSystemHarness({ system });
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_moves_user",
         commandName: "createUser",
         contractVersion: 1,
         aggregateName: "user",
         aggregateVersion: 1,
-        aggregateId: "acct_moves",
+        aggregateId: "user_moves",
         payload: { id: "usr_moves", clerkUserId: "user_moves", displayName: null },
       });
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_moves_username",
         serviceName: "users",
         serviceVersion: 1,
         commandName: "assignUsername",
         contractVersion: 1,
-        payload: { userId: "usr_moves", aggregateId: "acct_moves", username: "testuser" },
+        payload: { userId: "usr_moves", aggregateId: "user_moves", username: "testuser" },
       });
       const actor = {
         kind: "actor" as const,
+        origin: "session" as const,
         aggregateName: "user",
         aggregateVersion: 1,
-        aggregateId: "acct_moves",
+        aggregateId: "user_moves",
         actorName: "web",
         actorVersion: 1,
         contractVersion: 1,
         nodeId: "node_moves",
         sessionName: "userSession",
-        claims: { aggregateId: "acct_moves", userId: "user_moves", clerkUserId: "user_moves" },
+        claims: {
+          aggregateId: "user_moves",
+          identity: { clerkUserId: "user_moves" },
+          claims: {},
+          projection: { clerkUserId: "user_moves" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
       };
       yield* harness.push({
         ...actor,
@@ -86,7 +99,7 @@ it.effect(
       const owner = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_moves",
+        aggregateId: "user_moves",
       };
       const initial = yield* harness.systemApi.executeAggregateQuery({
         ...owner,
@@ -228,11 +241,17 @@ it.effect(
           id: "cmd_moves_unauthorized",
           pushIndex: pushIndex++,
           commandName: "movePlacementToRow",
-          claims: { aggregateId: "acct_moves", userId: "user_other", clerkUserId: "user_other" },
+          claims: {
+            aggregateId: "user_moves",
+            identity: { clerkUserId: "user_other" },
+            claims: {},
+            projection: { clerkUserId: "user_other" },
+            identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+          },
           payload: { placementId: a, rowId: row.id, beforePlacementId: b },
         })
         .pipe(Effect.flip);
-      expect(unauthorized).toMatchObject({ code: "move-placement-invalid-layout" });
+      expect(unauthorized).toMatchObject({ code: "session-access-revoked" });
       expect(
         yield* harness.systemApi.executeAggregateQuery({
           ...owner,

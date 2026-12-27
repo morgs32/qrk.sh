@@ -1,6 +1,6 @@
 import { defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
-import * as sdk from "@zerospin/sdk";
+import * as sdk from "@zerospin/sdk/server";
 import { createJiti } from "jiti";
 
 export default defineConfig(async () => {

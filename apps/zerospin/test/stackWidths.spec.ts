@@ -1,5 +1,6 @@
+import { makeSystemSpec } from "@zerospin/sdk/server";
 import { it } from "@effect/vitest";
-import { makeQueryDbVersion, makeSystemSpec, NanoIdFactory } from "@zerospin/sdk";
+import { makeQueryDbVersion, NanoIdFactory } from "@zerospin/sdk";
 import { makeSystemHarness } from "@zerospin/sdk/testing";
 import { prepareAggregateInvocation } from "@zerospin/core/contracts/prepare/prepareAggregateInvocation";
 import * as Effect from "effect/Effect";
@@ -32,13 +33,20 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
       contract: setStackWidthWeightsV1,
       command: {
         id: "cmd_stack_width",
-        aggregateId: "acct_stack_width",
+        aggregateId: "clerk_stack_width",
         aggregateName: "user",
         aggregateVersion: 1,
         kind: "actor",
+        origin: "session",
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
+        claims: {
+          aggregateId: "clerk_stack_width",
+          identity: { clerkUserId: "clerk_stack_width" },
+          claims: {},
+          projection: { clerkUserId: "clerk_stack_width" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         nodeId: "node_stack_width",
         sessionName: "userSession",
         pushIndex: 1,
@@ -46,7 +54,6 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
         contractVersion: 1,
         payload,
       },
-      claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
     });
     expect(accepted.payload).toEqual(payload);
     for (const weight of [0, -1]) {
@@ -54,13 +61,20 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
         contract: setStackWidthWeightsV1,
         command: {
           id: "cmd_stack_width_invalid",
-          aggregateId: "acct_stack_width",
+          aggregateId: "clerk_stack_width",
           aggregateName: "user",
           aggregateVersion: 1,
           kind: "actor",
+          origin: "session",
           actorName: "web",
           actorVersion: 1,
-          claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
+          claims: {
+            aggregateId: "clerk_stack_width",
+            identity: { clerkUserId: "clerk_stack_width" },
+            claims: {},
+            projection: { clerkUserId: "clerk_stack_width" },
+            identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+          },
           nodeId: "node_stack_width",
           sessionName: "userSession",
           pushIndex: 1,
@@ -68,7 +82,6 @@ it.effect("validates positive finite Stack weights at the command boundary", () 
           contractVersion: 1,
           payload: { ...payload, leftWeight: weight },
         },
-        claims: { aggregateId: "acct_stack_width", userId: "clerk_stack_width", clerkUserId: "clerk_stack_width" },
       }).pipe(Effect.flip);
       expect(rejected).toMatchObject({ code: "encode-command-json-payload-field-failed" });
     }
@@ -120,13 +133,16 @@ it.effect("registers Stack width in the current System", () =>
 
     const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_stack_width_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_stack_width",
+      aggregateId: "clerk_stack_width",
       payload: {
         id: "usr_stack_width",
         clerkUserId: "clerk_stack_width",
@@ -138,7 +154,7 @@ it.effect("registers Stack width in the current System", () =>
     const user = yield* harness.systemApi.executeAggregateQuery({
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_stack_width",
+      aggregateId: "clerk_stack_width",
       query: db.findFirst(db.models.user, { where: { id: { eq: "usr_stack_width" } } }),
     });
     expect(user?.clerkUserId).toBe("clerk_stack_width");

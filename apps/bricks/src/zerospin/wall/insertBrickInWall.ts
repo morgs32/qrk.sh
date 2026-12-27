@@ -1,6 +1,6 @@
 import type { IContractReadDb } from "@zerospin/core/contracts/make/makeContractReadDb";
 import type { IRecordingOperations } from "@zerospin/core/contracts/operationDefinition";
-import { ContractError, prefixId, type IInferResource } from "@zerospin/sdk/browser";
+import { ContractError, prefixId, type IInferResource } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
 import { backendLibrary } from "../../modules/backendLibrary";
@@ -40,7 +40,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
     updateWall: typeof wallV1.operations.update;
     createPlacement: typeof placementV1.operations.create;
   }>;
-  claims: { clerkUserId: string } | null;
+  aggregateId: string;
   brickId: IInferResource<typeof brickV1>["id"];
   pageId: IInferResource<typeof pageV1>["id"];
   target: typeof wallInsertionTargetSchema.Type;
@@ -52,7 +52,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
   layoutId: string;
   placementState: unknown;
 }) {
-  const { db, operations, claims, brickId, pageId, target, module, layoutId, placementState } = props;
+  const { db, operations, aggregateId, brickId, pageId, target, module, layoutId, placementState } = props;
 
   // 1 — Reads see the pre-command Page, so the incoming Brick doesn't count toward its own limit.
   const pageRow = yield* db.findFirst(db.models.page, { where: { id: { eq: pageId } } });
@@ -64,7 +64,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
     siteRow === undefined || siteRow.userId === null
       ? undefined
       : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
-  if (siteRow === undefined || userRow === undefined || userRow.clerkUserId !== claims?.clerkUserId)
+  if (siteRow === undefined || userRow === undefined || userRow.clerkUserId !== aggregateId)
     return yield* wallInsertionFailure.make({ message: "This Page is unavailable", status: 403 });
 
   const walls = yield* db.findMany(db.models.wall, { where: { pageId: { eq: pageId } } });
@@ -101,9 +101,14 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
         where: { wallId: { eq: activeWall.id }, id: { in: destination.placementIds } },
         with: { brick: true },
       });
-      if (existingPlacements.length !== destination.placementIds.length || existingPlacements.some((entry) => entry.brick.pageId !== pageId))
+      if (existingPlacements.length !== destination.placementIds.length)
         throw new Error("The Row contains a Placement missing from its Wall");
-      if (!canShareRow({ incomingVariant: module.variants.default, existingVariants: existingPlacements.map((entry) => backendLibrary[entry.brick.moduleId].variants.default) }))
+      const existingVariants = existingPlacements.map((entry) => {
+        if (entry.brick?.pageId !== pageId)
+          throw new Error("The Row contains a Placement missing a Brick on this Page");
+        return backendLibrary[entry.brick.moduleId].variants.default;
+      });
+      if (!canShareRow({ incomingVariant: module.variants.default, existingVariants }))
         return yield* wallInsertionFailure.make({ message: "Variable-height Bricks require their own Row", status: 409 });
     }
   }
@@ -112,8 +117,11 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
     where: { wallId: { in: walls.map((entry) => entry.id) } },
     with: { brick: true },
   });
-  if (existingPlacements.some((entry) => entry.brick.pageId !== pageId))
-    throw new Error("The Page contains a Placement from another Page");
+  const placements = existingPlacements.map((entry) => {
+    if (entry.brick?.pageId !== pageId)
+      throw new Error("The Page contains a Placement missing a Brick on this Page");
+    return { id: entry.id, wallId: entry.wallId, minWidth: backendLibrary[entry.brick.moduleId].variants.default.minWidth };
+  });
 
   // 3 — Only the active Wall has a user-chosen position. Other Walls can try a new Section
   // if appending to the last Stack would violate a minimum width.
@@ -145,7 +153,7 @@ export const insertBrickInWall = Effect.fn("insertBrickInWall")(function* (props
     if (Result.isFailure(changed))
       return yield* wallInsertionFailure.make({ message: changed.failure, status: 409 });
 
-    const placementMinimumWidths = new Map<string, number>(existingPlacements.filter((entry) => entry.wallId === currentWall.id).map((entry) => [entry.id, backendLibrary[entry.brick.moduleId].variants.default.minWidth]));
+    const placementMinimumWidths = new Map<string, number>(placements.filter((entry) => entry.wallId === currentWall.id).map((entry) => [entry.id, entry.minWidth]));
     placementMinimumWidths.set(placementId, module.variants.default.minWidth);
     let fit = measureWallFit({ layout: changed.success, placementMinimumWidths, wallWidth: wallBreakpointWidths[currentWall.breakpoint], brickGap: siteRow.brickGap });
     if (currentWall.id !== activeWall.id && fit.some((section) => !section.fits)) {

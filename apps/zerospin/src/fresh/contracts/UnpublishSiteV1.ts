@@ -1,11 +1,11 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { site as siteIdentity } from "@qrk.sh/bricks/zerospin/models/site/site";
 
 import {
   modelId,
   ContractError,
-  makeAggregateContractRelease,
-} from "@zerospin/sdk/browser";
+  makeContract,
+} from "@zerospin/sdk";
 
 import * as Effect from "effect/Effect";
 
@@ -15,7 +15,8 @@ import { userV1 as User } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 
 const unpublishSite = defineAggregateContract("unpublishSite");
 
-export const unpublishSiteV1 = makeAggregateContractRelease(unpublishSite, {
+export const unpublishSiteV1 = makeContract({
+  definition: unpublishSite,
   version: 1,
   payload: { siteId: modelId({ model: siteIdentity }) },
   models: {
@@ -48,9 +49,8 @@ export const unpublishSiteV1 = makeAggregateContractRelease(unpublishSite, {
     unpublishSiteNotFound: ContractError.schema({ code: "unpublish-site-not-found" }),
   },
   guard: Effect.fn("unpublishSite.guard")(function* (props) {
-    const { payload, claims, failures, db } = props;
-    const clerkUserId = claims?.clerkUserId;
-    if (typeof clerkUserId !== "string") {
+    const { payload, aggregateId, failures, db } = props;
+    if (aggregateId.length === 0) {
       return yield* failures.unpublishSiteUserMismatch.make({
         message: "Unpublishing requires an authenticated user",
         status: 403,
@@ -69,9 +69,9 @@ export const unpublishSiteV1 = makeAggregateContractRelease(unpublishSite, {
       site.userId === null
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
-    if (user === undefined || user.clerkUserId !== clerkUserId) {
+    if (user === undefined || user.clerkUserId !== aggregateId) {
       return yield* failures.unpublishSiteUserMismatch.make({
-        message: `Site ${site.id} does not belong to identity ${clerkUserId}`,
+        message: `Site ${site.id} does not belong to identity ${aggregateId}`,
         status: 403,
       });
     }

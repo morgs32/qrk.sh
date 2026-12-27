@@ -1,4 +1,4 @@
-import { makeId, stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { makeId, stageAggregateSessionCommand } from "@zerospin/sdk";
 import { makeEffectSchema } from "@zerospin/shapes";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";

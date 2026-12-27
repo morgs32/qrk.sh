@@ -10,25 +10,35 @@ it.effect("enforces unique, unambiguous Page paths within each Site", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_paths_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_paths",
+      aggregateId: "user_paths",
       payload: { id: "usr_paths", clerkUserId: "user_paths", displayName: null },
     });
     const actor = {
       kind: "actor" as const,
+      origin: "session" as const,
       actorName: "web",
       actorVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_paths",
+      aggregateId: "user_paths",
       nodeId: "node_paths",
       sessionName: "userSession",
-      claims: { aggregateId: "acct_paths", userId: "user_paths", clerkUserId: "user_paths" },
+      claims: {
+        aggregateId: "user_paths",
+        identity: { clerkUserId: "user_paths" },
+        claims: {},
+        projection: { clerkUserId: "user_paths" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
     };
     for (const [index, id] of ["sit_paths", "sit_second"].entries()) {
       yield* harness.push({
@@ -137,7 +147,13 @@ it.effect("enforces unique, unambiguous Page paths within each Site", () =>
     const forbidden = yield* harness
       .push({
         ...actor,
-        claims: { aggregateId: "acct_paths", userId: "other_user", clerkUserId: "other_user" },
+        claims: {
+          aggregateId: "user_paths",
+          identity: { clerkUserId: "other_user" },
+          claims: {},
+          projection: { clerkUserId: "other_user" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         id: "cmd_path_other_owner",
         pushIndex: 14,
         commandName: "createPage",
@@ -151,7 +167,7 @@ it.effect("enforces unique, unambiguous Page paths within each Site", () =>
         },
       })
       .pipe(Effect.flip);
-    expect(forbidden).toMatchObject({ code: "create-page-site-not-found" });
+    expect(forbidden).toMatchObject({ code: "session-access-revoked" });
     const duplicateIndex = yield* harness
       .push({
         ...actor,
@@ -175,7 +191,7 @@ it.effect("enforces unique, unambiguous Page paths within each Site", () =>
     const pages = yield* harness.systemApi.executeAggregateQuery({
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_paths",
+      aggregateId: "user_paths",
       query: db.findMany(db.models.page, { where: { siteId: { eq: "sit_paths" } } }),
     });
     expect(pages.map((page) => page.id).sort()).toEqual(["pag_case", "pag_first", "pag_index"]);
@@ -186,25 +202,35 @@ it.effect("rejects backslashes in Page paths on the initial release", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_backslash_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_backslash",
+      aggregateId: "user_backslash",
       payload: { id: "usr_backslash", clerkUserId: "user_backslash", displayName: null },
     });
     const actor = {
       kind: "actor" as const,
+      origin: "session" as const,
       actorName: "web",
       actorVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_backslash",
+      aggregateId: "user_backslash",
       nodeId: "node_backslash",
       sessionName: "userSession",
-      claims: { aggregateId: "acct_backslash", userId: "user_backslash", clerkUserId: "user_backslash" },
+      claims: {
+        aggregateId: "user_backslash",
+        identity: { clerkUserId: "user_backslash" },
+        claims: {},
+        projection: { clerkUserId: "user_backslash" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
     };
     yield* harness.push({
       ...actor,
@@ -257,7 +283,7 @@ it.effect("rejects backslashes in Page paths on the initial release", () =>
     const pages = yield* harness.systemApi.executeAggregateQuery({
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_backslash",
+      aggregateId: "user_backslash",
       query: db.findMany(db.models.page, { where: { siteId: { eq: "sit_backslash" } } }),
     });
     expect(pages.map((page) => page.id)).toEqual(["pag_valid"]);

@@ -9,7 +9,10 @@ it.effect("keeps one global claim and preserves failed assignments after a succe
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
     const common = {
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       serviceName: "users",
       serviceVersion: 1,
       commandName: "assignUsername",

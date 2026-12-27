@@ -1,7 +1,7 @@
 "use client";
 
 import { MarkdownView } from "@meowdown/react";
-import { stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { stageAggregateSessionCommand } from "@zerospin/sdk";
 import { useCallback, useContext } from "react";
 import { BrickSessionContext } from "../../react/BrickSessionContext";
 import { makeComponentView } from "../../react/makeComponentView";

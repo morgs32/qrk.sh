@@ -1,4 +1,4 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { creatorImageSourceSchema } from "@qrk.sh/bricks/creatorFile/creatorFileId";
 import { pageV1 as Page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { wallV1 as Wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
@@ -10,9 +10,7 @@ import { site as siteIdentity } from "@qrk.sh/bricks/zerospin/models/site/site";
 
 import { ContractError } from "@zerospin/error";
 
-import * as sdk from "@zerospin/sdk/browser";
-
-import { modelId, makeAggregateContractRelease, primitives } from "@zerospin/sdk/browser";
+import { modelId, makeContract, primitives } from "@zerospin/sdk";
 
 import * as Effect from "effect/Effect";
 
@@ -49,7 +47,8 @@ const updateSiteSettingsPayload = {
   }),
 };
 
-export const updateSiteSettingsV1 = makeAggregateContractRelease(updateSiteSettings, {
+export const updateSiteSettingsV1 = makeContract({
+  definition: updateSiteSettings,
   operations: {
     updateSite: Site.operations.update,
   },
@@ -112,10 +111,9 @@ export const updateSiteSettingsV1 = makeAggregateContractRelease(updateSiteSetti
     },
   },
   guard: Effect.fn("updateSiteSettingsV1.guard")(function* (props) {
-    const { failures, claims, db, payload } = props;
-    const clerkUserId = claims?.clerkUserId;
+    const { failures, aggregateId, db, payload } = props;
 
-    if (typeof clerkUserId !== "string") {
+    if (aggregateId.length === 0) {
       return yield* failures.updateSiteSettingsUserMismatch.make({
         message: "Updating site settings requires an authenticated user",
         status: 403,
@@ -138,9 +136,9 @@ export const updateSiteSettingsV1 = makeAggregateContractRelease(updateSiteSetti
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
 
-    if (user === undefined || user.clerkUserId !== clerkUserId) {
+    if (user === undefined || user.clerkUserId !== aggregateId) {
       return yield* failures.updateSiteSettingsUserMismatch.make({
-        message: `Site ${payload.id} does not belong to identity ${clerkUserId}`,
+        message: `Site ${payload.id} does not belong to identity ${aggregateId}`,
         status: 403,
       });
     }
@@ -172,16 +170,15 @@ export const updateSiteSettingsV1 = makeAggregateContractRelease(updateSiteSetti
           });
     for (const currentWall of walls) {
       const wallPlacements = placements.filter((entry) => entry.wallId === currentWall.id);
-      if (wallPlacements.some((entry) => entry.brick.pageId !== currentWall.pageId))
-        throw new Error("The Wall contains a Placement from another Page");
+      const placementMinimumWidths = new Map<string, number>();
+      for (const entry of wallPlacements) {
+        if (entry.brick?.pageId !== currentWall.pageId)
+          throw new Error("The Wall contains a Placement missing a Brick on this Page");
+        placementMinimumWidths.set(entry.id, backendLibrary[entry.brick.moduleId].variants.default.minWidth);
+      }
       const fit = measureWallFit({
         layout: currentWall.layout,
-        placementMinimumWidths: new Map(
-          wallPlacements.map((entry) => [
-            entry.id,
-            backendLibrary[entry.brick.moduleId].variants.default.minWidth,
-          ]),
-        ),
+        placementMinimumWidths,
         wallWidth: wallBreakpointWidths[currentWall.breakpoint],
         brickGap: payload.brickGap,
       });

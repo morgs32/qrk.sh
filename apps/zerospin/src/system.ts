@@ -1,4 +1,4 @@
-import { makeSystem } from "@zerospin/sdk";
+import { makeSystem } from "@zerospin/sdk/server";
 import { userAggregateV1 } from "./fresh/userAggregateV1";
 import { domainsV1 } from "./services/domains/domainsV1";
 import { usersV1 } from "./services/users/usersV1";

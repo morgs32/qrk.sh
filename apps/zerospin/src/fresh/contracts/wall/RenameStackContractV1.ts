@@ -1,12 +1,11 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { stackIdSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 import { pageV1 as page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { siteV1 as site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
@@ -14,9 +13,9 @@ import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 import { wallV1 as wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
 import { wall as wallIdentity } from "@qrk.sh/bricks/zerospin/models/wall/wall";
 
-export const renameStackV1 = makeAggregateContractRelease(defineAggregateContract("renameStack"), {
+export const renameStackV1 = makeContract({
+  definition: defineAggregateContract("renameStack"),
   version: 1,
-  claims: userClaims,
   models: {
     page: {
       model: page,
@@ -65,11 +64,11 @@ export const renameStackV1 = makeAggregateContractRelease(defineAggregateContrac
     userMismatch: ContractError.schema({ code: "rename-stack-user-mismatch" }),
   },
   program: Effect.fn("renameStack.program")(function* (props) {
-    const { db, payload, operations, failures, claims } = props;
+    const { db, payload, operations, failures, aggregateId } = props;
     const name = payload.name.trim();
     if (name.length === 0)
       return yield* failures.invalidName.make({ message: "Enter a Stack name", status: 400 });
-    if (claims === null)
+    if (aggregateId.length === 0)
       return yield* failures.userMismatch.make({
         message: "Renaming a Stack requires an authenticated user",
         status: 403,
@@ -96,7 +95,7 @@ export const renameStackV1 = makeAggregateContractRelease(defineAggregateContrac
       siteRow === undefined
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
-    if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId)
+    if (userRow === undefined || userRow.clerkUserId !== aggregateId)
       return yield* failures.userMismatch.make({
         message: "This Stack does not belong to the authenticated user",
         status: 403,

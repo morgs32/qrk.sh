@@ -6,7 +6,7 @@ import type { ComponentRegistry } from "@json-render/react";
 import type { IShape } from "@zerospin/shapes";
 import type { makeModuleVersion } from "../../definition/makeModuleVersion";
 import type { categories } from "./categories";
-import type { IInferResource } from "@zerospin/sdk/browser";
+import type { IInferResource } from "@zerospin/sdk";
 import type { brickV1 } from "../../zerospin/models/brick/BrickV1";
 import type { pageV1 } from "../../zerospin/models/page/PageV1";
 import type { wallInsertionTargetSchema } from "../../zerospin/wall/wallInsertionTargetSchema";

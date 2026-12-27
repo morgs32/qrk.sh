@@ -16,20 +16,26 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     const owner = {
       aggregateName: release.name,
       aggregateVersion: release.version,
-      aggregateId: "acct_publication",
+      aggregateId: "user_publication",
     };
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_publication_user",
       commandName: "createUser",
-      contractVersion: release.system.createUser.version,
+      contractVersion: release.actors.system.contracts.createUser.version,
       aggregateName: "user",
       aggregateVersion: release.version,
       aggregateId: owner.aggregateId,
       payload: { id: "usr_publication", clerkUserId: "user_publication", displayName: null },
     });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_publication_username",
       serviceName: "users",
       serviceVersion: 1,
@@ -39,6 +45,7 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     });
     const actor = {
       kind: "actor" as const,
+      origin: "session" as const,
       actorName: "web",
       actorVersion: release.actors.web.version,
       aggregateName: "user",
@@ -48,8 +55,10 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
       sessionName: "userSession",
       claims: {
         aggregateId: owner.aggregateId,
-        userId: "user_publication",
-        clerkUserId: "user_publication",
+        identity: { clerkUserId: "user_publication" },
+        claims: {},
+        projection: { clerkUserId: "user_publication" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
       },
     };
     yield* harness.push({
@@ -107,7 +116,10 @@ it.effect("publishes, unpublishes, and republishes the current saved Page snapsh
     expect(yield* uploadSite("other_user")).toBe(false);
     expect(yield* read(null).pipe(Effect.flip)).toBe("file-not-found");
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_register_publication_file",
       commandName: "registerCreatorFile",
       contractVersion: 1,
@@ -422,7 +434,10 @@ it.effect("registers an immutable creator file on its owner and rejects conflict
     const db = makeQueryDbVersion({ models: release.models });
     const aggregateId = "user_publication";
     const command = {
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       commandName: "registerCreatorFile",
       aggregateName: "user",
       aggregateVersion: 1,

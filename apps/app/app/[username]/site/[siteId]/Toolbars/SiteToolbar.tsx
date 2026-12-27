@@ -6,7 +6,7 @@ import { File, Globe, Plus } from "lucide-react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Button } from "@qrk.sh/bricks/components/button";
 import { TabsList, TabsTrigger } from "@qrk.sh/bricks/components/tabs";
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import { siteV1 as Site } from "@qrk.sh/zerospin/src/aggregates/user/models/site/SiteV1";
 import { useValidatedParams } from "@/hooks/useValidatedParams";
 

@@ -21,7 +21,7 @@ The route is development-only. It checks the original host even when a
 request arrives at the internal path. The index Page has a null slug.
 
 [readPublishedPage](library/readPublishedPage.ts) looks up the reserved
-label in Domains, then queries User V1 for a published Site and Page with
+label with `Domains.findDomain`, then calls `User.findPublishedPage` for a Site and Page with
 the matching owner and path. It follows the current snapshot pointer and
 rechecks those conditions on the snapshot read. If the pointer moved it
 tries the Page lookup once more. A missing or unpublished route produces

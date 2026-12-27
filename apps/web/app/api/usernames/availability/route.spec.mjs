@@ -1,27 +1,49 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { prepareReadQuery } from "@zerospin/core/models/make/makeQueryDbVersion";
 import * as Effect from "effect/Effect";
 
 const mocks = vi.hoisted(() => ({
   verifyToken: vi.fn(),
-  makeSystemSpec: vi.fn(),
-  executeServiceQuery: vi.fn(),
-  executeAggregateQuery: vi.fn(),
-  executeServiceCommand: vi.fn(),
+  username: vi.fn(),
+  user: vi.fn(),
+  assignUsername: vi.fn(),
 }));
 vi.mock("@clerk/nextjs/server", () => ({ verifyToken: mocks.verifyToken }));
-vi.mock("@zerospin/core/utils/getSystemApi/getSystemApi", async () => {
-  const Effect = await import("effect/Effect");
-  return {
-    getSystemApi: () =>
-      Effect.succeed({
-        makeSystemSpec: mocks.makeSystemSpec,
-        executeServiceQuery: mocks.executeServiceQuery,
-        executeAggregateQuery: mocks.executeAggregateQuery,
-        executeServiceCommand: mocks.executeServiceCommand,
-      }),
-  };
-});
+vi.mock("@zerospin/sdk/server", async (importOriginal) => ({
+  ...(await importOriginal()),
+  makeSystemApi: () => ({
+    getServiceApi: (release) => ({
+      queries: {
+        isUsernameAvailable: (input) =>
+          release.api.isUsernameAvailable
+            .execute(
+              {
+                models: release.models,
+                findFirst: mocks.username,
+              },
+              input,
+            )
+            .pipe(Effect.map((success) => ({ _tag: "Success", success }))),
+      },
+      actors: { system: () => ({ assignUsername: mocks.assignUsername }) },
+    }),
+    getAggregateApi: (release, aggregateId) => ({
+      queries: {
+        findUserId: (input) => {
+          expect(aggregateId).toBe(input.clerkUserId);
+          return release.api.findUserId
+            .execute(
+              {
+                models: release.models,
+                findFirst: mocks.user,
+              },
+              input,
+            )
+            .pipe(Effect.map((success) => ({ _tag: "Success", success })));
+        },
+      },
+    }),
+  }),
+}));
 
 import { GET, OPTIONS } from "./route";
 import { POST } from "../assignment/route";
@@ -34,12 +56,7 @@ describe("username availability", () => {
     process.env.NEXT_PUBLIC_APP_ORIGIN = "https://app.qrk.localhost";
     process.env.CLERK_SECRET_KEY = "test-only-clerk-secret";
     mocks.verifyToken.mockResolvedValue({ sub: "user_one" });
-    mocks.makeSystemSpec.mockReturnValue(
-      Effect.succeed({
-        services: { users: { canonical: 1, releases: { 1: { models: { username: 1 } } } } },
-      }),
-    );
-    mocks.executeServiceQuery.mockReturnValue(Effect.succeed(undefined));
+    mocks.username.mockReturnValue(Effect.succeed(undefined));
   });
   it("authenticates and reads only the requested name", async () => {
     const request = new Request(
@@ -55,12 +72,10 @@ describe("username availability", () => {
       secretKey: "test-only-clerk-secret",
       authorizedParties: ["https://app.qrk.localhost"],
     });
-    expect(
-      prepareReadQuery(mocks.executeServiceQuery.mock.calls[0][0].query).request.config.where,
-    ).toEqual({ username: { eq: "morgan" } });
-    mocks.executeServiceQuery.mockReturnValue(Effect.succeed({ aggregateId: "user_two" }));
+    expect(mocks.username.mock.calls[0][1].where).toEqual({ username: { eq: "morgan" } });
+    mocks.username.mockReturnValue(Effect.succeed({ aggregateId: "user_two" }));
     expect(await (await GET(request)).json()).toEqual({ available: false });
-    mocks.executeServiceQuery.mockReturnValue(Effect.succeed({ aggregateId: "user_one" }));
+    mocks.username.mockReturnValue(Effect.succeed({ aggregateId: "user_one" }));
     expect(await (await GET(request)).json()).toEqual({ available: true });
   });
   it("rejects unauthenticated, malformed and foreign-origin requests", async () => {
@@ -96,7 +111,7 @@ describe("username availability", () => {
         )
       ).status,
     ).toBe(401);
-    expect(mocks.executeServiceQuery).not.toHaveBeenCalled();
+    expect(mocks.username).not.toHaveBeenCalled();
   });
   it("allows preflight only from the configured App origin", async () => {
     expect(
@@ -130,10 +145,8 @@ describe("username assignment", () => {
     process.env.NEXT_PUBLIC_APP_ORIGIN = "https://app.qrk.localhost";
     process.env.CLERK_SECRET_KEY = "test-only-clerk-secret";
     mocks.verifyToken.mockResolvedValue({ sub: "account_one" });
-    mocks.executeAggregateQuery.mockReturnValue(
-      Effect.succeed({ id: "usr_one", clerkUserId: "account_one" }),
-    );
-    mocks.executeServiceCommand.mockReturnValue(
+    mocks.user.mockReturnValue(Effect.succeed({ id: "usr_one", clerkUserId: "account_one" }));
+    mocks.assignUsername.mockReturnValue(
       Effect.succeed({
         result: { _tag: "Success", success: { status: "assigned", username: "morgan" } },
         finalizedAt: new Date(),
@@ -154,9 +167,11 @@ describe("username assignment", () => {
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ status: "assigned", username: "morgan" });
-    expect(mocks.executeServiceCommand.mock.calls[0][1]).toEqual({
-      contractName: "assignUsername",
-      payload: { userId: "usr_one", aggregateId: "account_one", username: "morgan" },
+    expect(mocks.user.mock.calls[0][1].where).toEqual({ clerkUserId: { eq: "account_one" } });
+    expect(mocks.assignUsername).toHaveBeenCalledWith({
+      userId: "usr_one",
+      aggregateId: "account_one",
+      username: "morgan",
     });
     expect(response.headers.get("cache-control")).toBe("no-store");
   });
@@ -169,8 +184,8 @@ describe("username assignment", () => {
       }),
     );
     expect(forged.status).toBe(400);
-    expect(mocks.executeServiceCommand).not.toHaveBeenCalled();
-    mocks.executeServiceCommand.mockReturnValue(Effect.fail(new Error("Disconnected")));
+    expect(mocks.assignUsername).not.toHaveBeenCalled();
+    mocks.assignUsername.mockReturnValue(Effect.fail(new Error("Disconnected")));
     const unavailable = await POST(
       new Request("https://qrk.localhost/api/usernames/assignment", {
         method: "POST",
@@ -179,6 +194,6 @@ describe("username assignment", () => {
       }),
     );
     expect(unavailable.status).toBe(503);
-    expect(mocks.executeServiceCommand).toHaveBeenCalledTimes(1);
+    expect(mocks.assignUsername).toHaveBeenCalledTimes(1);
   });
 });

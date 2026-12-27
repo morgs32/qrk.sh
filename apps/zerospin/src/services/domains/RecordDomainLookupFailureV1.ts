@@ -1,5 +1,5 @@
 import {
-  makeServiceContractRelease,
+  makeContract,
   defineServiceContract,
   makeCommandOperation,
 } from "@zerospin/sdk";
@@ -11,9 +11,9 @@ const complete = makeCommandOperation({
   destination: { aggregate: userAggregate, version: 1 },
   contract: applyDomainAssignmentV1,
 });
-export const recordDomainLookupFailureV1 = makeServiceContractRelease(
-  defineServiceContract("recordDomainLookupFailure"),
+export const recordDomainLookupFailureV1 = makeContract(
   {
+    definition: defineServiceContract("recordDomainLookupFailure"),
     version: 1,
     payload: lookupUsername.payload,
     operations: { complete },

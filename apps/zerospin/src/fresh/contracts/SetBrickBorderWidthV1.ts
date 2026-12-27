@@ -1,23 +1,21 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { brick } from "@qrk.sh/bricks/zerospin/models/brick/brick";
 import { brickV1 } from "@qrk.sh/bricks/zerospin/models/brick/BrickV1";
 import { pageV1 } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { siteV1 } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 
-export const setBrickBorderWidthV1 = makeAggregateContractRelease(
-  defineAggregateContract("setBrickBorderWidth"),
+export const setBrickBorderWidthV1 = makeContract(
   {
+    definition: defineAggregateContract("setBrickBorderWidth"),
     version: 1,
-    claims: userClaims,
     payload: {
       brickId: modelId({ model: brick }),
       borderWidth: primitives.integer(),
@@ -68,14 +66,14 @@ export const setBrickBorderWidthV1 = makeAggregateContractRelease(
       userMismatch: ContractError.schema({ code: "set-brick-border-width-user-mismatch" }),
     },
     guard: Effect.fn("setBrickBorderWidth.guard")(function* (props) {
-      const { payload, claims, db, failures } = props;
+      const { payload, aggregateId, db, failures } = props;
       if (payload.borderWidth < 0 || payload.borderWidth > 12) {
         return yield* failures.invalidWidth.make({
           message: "Border width must be a whole number from 0 to 12 pixels",
           status: 400,
         });
       }
-      if (claims === null) {
+      if (aggregateId.length === 0) {
         return yield* failures.userMismatch.make({
           message: "Changing a Brick border requires an authenticated user",
           status: 403,
@@ -101,7 +99,7 @@ export const setBrickBorderWidthV1 = makeAggregateContractRelease(
         siteRow === undefined || siteRow.userId === null
           ? undefined
           : yield* db.findFirst(db.models.user, { where: { id: { eq: siteRow.userId } } });
-      if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId) {
+      if (userRow === undefined || userRow.clerkUserId !== aggregateId) {
         return yield* failures.userMismatch.make({
           message: "This Brick does not belong to the authenticated user",
           status: 403,

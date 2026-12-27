@@ -14,33 +14,46 @@ it.effect("saves and snapshots both portfolio Bricks", () =>
     const owner = {
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_portfolio_bricks",
+      aggregateId: "user_portfolio_bricks",
     };
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
     const actor = {
       kind: "actor" as const,
+      origin: "session" as const,
       aggregateName: "user",
       aggregateVersion: 1,
       aggregateId: owner.aggregateId,
       actorName: "web",
       actorVersion: 1,
-      claims: { aggregateId: owner.aggregateId, userId: "user_portfolio_bricks", clerkUserId: "user_portfolio_bricks" },
+      claims: {
+        aggregateId: owner.aggregateId,
+        identity: { clerkUserId: "user_portfolio_bricks" },
+        claims: {},
+        projection: { clerkUserId: "user_portfolio_bricks" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
       nodeId: "node_portfolio_bricks",
       sessionName: "userSession",
       contractVersion: 1,
     };
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_portfolio_create_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
       aggregateId: owner.aggregateId,
-      payload: { id: "usr_portfolio", clerkUserId: actor.claims.clerkUserId, displayName: null },
+      payload: { id: "usr_portfolio", clerkUserId: actor.claims.identity.clerkUserId, displayName: null },
     });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_portfolio_username",
       serviceName: "users",
       serviceVersion: 1,

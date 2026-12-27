@@ -1,9 +1,10 @@
-import { makeModelVersion, modelRef, primitives } from "@zerospin/sdk/browser";
+import { makeModel, modelRef, primitives } from "@zerospin/sdk";
 import * as Schema from "effect/Schema";
 import { page } from "../page/page";
 import { brick } from "./brick";
 
-export const brickV1 = makeModelVersion(brick, {
+export const brickV1 = makeModel({
+  definition: brick,
   version: 1,
   attributes: {
     pageId: modelRef({ model: page, relation: "page", inverse: "bricks" }),

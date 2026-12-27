@@ -1,14 +1,13 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   makeIdSchema,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { rowIdSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 import { placement as placementIdentity } from "@qrk.sh/bricks/zerospin/models/placement/placement";
 import { wall as wallIdentity } from "@qrk.sh/bricks/zerospin/models/wall/wall";
@@ -18,11 +17,10 @@ import { pageV1 as page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { siteV1 as site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 
-export const setRowWidthWeightsV1 = makeAggregateContractRelease(
-  defineAggregateContract("setRowWidthWeights"),
+export const setRowWidthWeightsV1 = makeContract(
   {
+    definition: defineAggregateContract("setRowWidthWeights"),
     version: 1,
-    claims: userClaims,
     payload: {
       wallId: modelId({ model: wallIdentity }),
       rowId: primitives.json({ schema: rowIdSchema }),
@@ -78,8 +76,8 @@ export const setRowWidthWeightsV1 = makeAggregateContractRelease(
     operations: { updatePlacement: placement.operations.update },
     failures: { invalidSizing: ContractError.schema({ code: "row-width-weights-invalid" }) },
     program: Effect.fn("setRowWidthWeights.program")(function* (props) {
-      const { payload, claims, db, operations, failures } = props;
-      if (claims === null)
+      const { payload, aggregateId, db, operations, failures } = props;
+      if (aggregateId.length === 0)
         return yield* failures.invalidSizing.make({
           message: "Changing Row widths requires an authenticated user",
           status: 403,
@@ -107,7 +105,7 @@ export const setRowWidthWeightsV1 = makeAggregateContractRelease(
           : yield* db.findFirst(db.models.user, {
               where: { id: { eq: siteRow.userId } },
             });
-      if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId)
+      if (userRow === undefined || userRow.clerkUserId !== aggregateId)
         return yield* failures.invalidSizing.make({
           message: "This Page is unavailable",
           status: 403,

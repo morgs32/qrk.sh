@@ -1,4 +1,4 @@
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import * as Schema from "effect/Schema";
 import { placement } from "../placement/placement";
 

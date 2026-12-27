@@ -1,13 +1,9 @@
 import { creatorFileIdSchema } from "@qrk.sh/bricks/creatorFile/creatorFileId";
 import { site } from "@qrk.sh/bricks/zerospin/models/site/site";
-import { SecretKey } from "@zerospin/core/services/SecretKey";
-import { getSystemApi } from "@zerospin/core/utils/getSystemApi/getSystemApi";
 import { userAggregateV1 } from "@qrk.sh/zerospin/src/fresh/userAggregateV1";
-import { createServerClient } from "@zerospin/sdk/server";
-import { ZerospinApiUrl } from "@zerospin/sdk";
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeSystemApi, type ISystemApi } from "@zerospin/sdk/server";
+import { makeIdSchema } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
-import * as Redacted from "effect/Redacted";
 import * as Schema from "effect/Schema";
 import { corsHeaders, jsonResponse, requireClerkUserId, UploadHttpError } from "../http";
 
@@ -29,18 +25,13 @@ const upload = Effect.fn("creatorFiles.upload")(function* (props: {
   fileId: typeof creatorFileIdSchema.Type;
   file: File;
   bucket: R2Bucket;
+  api: ISystemApi;
 }) {
-  const { owner, siteId, fileId, file, bucket } = props;
+  const { owner, siteId, fileId, file, bucket, api } = props;
 
   // 1 — The form supplies a Site ID. The addressed User decides whether it belongs to this creator.
-  const instance = createServerClient({
-    url: yield* ZerospinApiUrl,
-    secretKey: Redacted.value(yield* SecretKey),
-  });
-  const user = instance.getAggregateApi(userAggregateV1, owner);
-  const { result: uploadSite } = yield* Effect.promise(() =>
-    user.ownsUploadSite({ owner, siteId }),
-  );
+  const user = api.getAggregateApi(userAggregateV1, owner);
+  const uploadSite = yield* user.queries.ownsUploadSite({ owner, siteId });
   if (uploadSite._tag === "Failure") {
     return yield* Effect.fail(
       new UploadHttpError(503, "files-unavailable", "Site ownership query failed"),
@@ -91,11 +82,12 @@ const upload = Effect.fn("creatorFiles.upload")(function* (props: {
 
   // 3 — An object alone grants no read access. A lost response can follow a successful
   // registration, so failure here must leave the object in place.
-  const api = yield* getSystemApi();
-  const { result } = yield* api.executeSystemAggregateCommand(userAggregateV1, {
-    aggregateId: owner,
-    contractName: "registerCreatorFile",
-    payload: { fileId, siteId, contentType: file.type, size: file.size, sha256 },
+  const { result } = yield* user.actors.system().registerCreatorFile({
+    fileId,
+    siteId,
+    contentType: file.type,
+    size: file.size,
+    sha256,
   });
   if (result._tag === "Failure")
     return yield* Effect.fail(
@@ -121,8 +113,9 @@ const read = Effect.fn("creatorFiles.read")(function* (props: {
   owner: string | null;
   fileId: typeof creatorFileIdSchema.Type;
   bucket: R2Bucket;
+  api: ISystemApi;
 }) {
-  const { request, owner, fileId, bucket } = props;
+  const { request, owner, fileId, bucket, api } = props;
 
   // 1 — Here owner is the requesting identity, possibly null. Only storedOwner routes the query.
   const objectKey = `creator/${fileId}`;
@@ -132,14 +125,12 @@ const read = Effect.fn("creatorFiles.read")(function* (props: {
     return yield* Effect.fail(new UploadHttpError(404, "file-not-found", "File not found"));
 
   // 2 — A failed authorization query must prevent the body fetch even for a known key.
-  const instance = createServerClient({
-    url: yield* ZerospinApiUrl,
-    secretKey: Redacted.value(yield* SecretKey),
+  const user = api.getAggregateApi(userAggregateV1, storedOwner);
+  const result = yield* user.queries.findReadableCreatorFile({
+    owner: storedOwner,
+    viewer: owner,
+    fileId,
   });
-  const user = instance.getAggregateApi(userAggregateV1, storedOwner);
-  const { result } = yield* Effect.promise(() =>
-    user.findReadableCreatorFile({ owner: storedOwner, viewer: owner, fileId }),
-  );
   if (result._tag === "Failure") {
     if (result.failure === "file-not-found")
       return yield* Effect.fail(new UploadHttpError(404, "file-not-found", "File not found"));
@@ -177,6 +168,7 @@ export async function handleCreatorFiles(request: Request, env: Env, pathname: s
     if (!bucket || !endpoint || !secret) {
       throw new UploadHttpError(503, "files-unavailable", "Creator files are not configured");
     }
+    const api = makeSystemApi({ url: endpoint, secretKey: secret });
     if (pathname === "/files" && request.method === "POST") {
       const owner = await requireClerkUserId(request, env);
       if (
@@ -211,12 +203,7 @@ export async function handleCreatorFiles(request: Request, env: Env, pathname: s
           "Choose a PNG, JPEG, WebP, or SVG image",
         );
       }
-      const result = await Effect.runPromise(
-        upload({ ...fields.value, owner, file, bucket }).pipe(
-          Effect.provideService(ZerospinApiUrl, endpoint),
-          Effect.provideService(SecretKey, Redacted.make(secret)),
-        ),
-      );
+      const result = await Effect.runPromise(upload({ ...fields.value, owner, file, bucket, api }));
       response = jsonResponse(request, result, 200);
     } else if (pathname.startsWith("/files/") && request.method === "GET") {
       const id = pathname.slice("/files/".length);
@@ -228,10 +215,7 @@ export async function handleCreatorFiles(request: Request, env: Env, pathname: s
         ? await requireClerkUserId(request, env)
         : null;
       response = await Effect.runPromise(
-        read({ request, owner, fileId: decoded.value, bucket }).pipe(
-          Effect.provideService(ZerospinApiUrl, endpoint),
-          Effect.provideService(SecretKey, Redacted.make(secret)),
-        ),
+        read({ request, owner, fileId: decoded.value, bucket, api }),
       );
     } else {
       throw new UploadHttpError(405, "method-not-allowed", "Use POST /files or GET /files/:fileId");

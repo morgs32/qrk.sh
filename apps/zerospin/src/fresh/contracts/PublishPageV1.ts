@@ -1,4 +1,4 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { page as pageIdentity } from "@qrk.sh/bricks/zerospin/models/page/page";
 
 import { pageSnapshot as pageSnapshotIdentity } from "@qrk.sh/bricks/zerospin/models/pageSnapshot/pageSnapshot";
@@ -12,9 +12,9 @@ import { placementV1 as Placement } from "@qrk.sh/bricks/zerospin/models/placeme
 import {
   modelId,
   ContractError,
-  makeAggregateContractRelease,
+  makeContract,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 
 import * as Effect from "effect/Effect";
 
@@ -31,7 +31,8 @@ import { makePageSnapshotV1 } from "../makePageSnapshotV1";
 
 const publishPage = defineAggregateContract("publishPage");
 
-export const publishPageV1 = makeAggregateContractRelease(publishPage, {
+export const publishPageV1 = makeContract({
+  definition: publishPage,
   version: 1,
   payload: {
     pageId: modelId({ model: pageIdentity }),
@@ -97,9 +98,8 @@ export const publishPageV1 = makeAggregateContractRelease(publishPage, {
     publishPageUnavailable: ContractError.schema({ code: "publish-page-unavailable" }),
   },
   guard: Effect.fn("publishPage.guard")(function* (props) {
-    const { payload, claims, failures, db } = props;
-    const clerkUserId = claims?.clerkUserId;
-    if (typeof clerkUserId !== "string") {
+    const { payload, aggregateId, failures, db } = props;
+    if (aggregateId.length === 0) {
       return yield* failures.publishPageUserMismatch.make({
         message: "Publishing requires an authenticated user",
         status: 403,
@@ -127,9 +127,9 @@ export const publishPageV1 = makeAggregateContractRelease(publishPage, {
       site.userId === null
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
-    if (user === undefined || user.clerkUserId !== clerkUserId) {
+    if (user === undefined || user.clerkUserId !== aggregateId) {
       return yield* failures.publishPageUserMismatch.make({
-        message: `Page ${page.id} does not belong to identity ${clerkUserId}`,
+        message: `Page ${page.id} does not belong to identity ${aggregateId}`,
         status: 403,
       });
     }

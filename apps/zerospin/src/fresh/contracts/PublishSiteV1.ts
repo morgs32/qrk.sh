@@ -1,4 +1,4 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { site as siteIdentity } from "@qrk.sh/bricks/zerospin/models/site/site";
 
 import { wallV1 as Wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
@@ -10,9 +10,9 @@ import { placementV1 as Placement } from "@qrk.sh/bricks/zerospin/models/placeme
 import {
   modelId,
   ContractError,
-  makeAggregateContractRelease,
+  makeContract,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 
 import { makeAbbreviationIdSchema } from "@zerospin/shapes";
 
@@ -32,7 +32,8 @@ import { makePageSnapshotV1 } from "../makePageSnapshotV1";
 
 const publishSite = defineAggregateContract("publishSite");
 
-export const publishSiteV1 = makeAggregateContractRelease(publishSite, {
+export const publishSiteV1 = makeContract({
+  definition: publishSite,
   version: 1,
   payload: {
     siteId: modelId({ model: siteIdentity }),
@@ -107,9 +108,8 @@ export const publishSiteV1 = makeAggregateContractRelease(publishSite, {
     publishSitePagesInvalid: ContractError.schema({ code: "publish-site-pages-invalid" }),
   },
   guard: Effect.fn("publishSite.guard")(function* (props) {
-    const { payload, claims, failures, db } = props;
-    const clerkUserId = claims?.clerkUserId;
-    if (typeof clerkUserId !== "string") {
+    const { payload, aggregateId, failures, db } = props;
+    if (aggregateId.length === 0) {
       return yield* failures.publishSiteUserMismatch.make({
         message: "Publishing requires an authenticated user",
         status: 403,
@@ -128,9 +128,9 @@ export const publishSiteV1 = makeAggregateContractRelease(publishSite, {
       site.userId === null
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
-    if (user === undefined || user.clerkUserId !== clerkUserId) {
+    if (user === undefined || user.clerkUserId !== aggregateId) {
       return yield* failures.publishSiteUserMismatch.make({
-        message: `Site ${site.id} does not belong to identity ${clerkUserId}`,
+        message: `Site ${site.id} does not belong to identity ${aggregateId}`,
         status: 403,
       });
     }

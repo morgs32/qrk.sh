@@ -9,7 +9,10 @@ Domains Services at V1. The [web Actor](src/fresh/userActorV1.ts) grants
 the editor commands, including the [module commands](../bricks/src/zerospin/brickContracts.ts).
 The [User release](src/fresh/userAggregateV1.ts) also registers server-only
 work such as provisioning the User, applying a domain and registering a file.
-The Clerk subject addresses the Aggregate. The User row ID identifies its
+The web Actor checks the verified Clerk subject against the Aggregate address
+in `authorize`. Fresh Sessions provision the User through the system Actor in
+`session.initialize`. Editor commands compare the addressed Aggregate ID to
+the Clerk subject on the owning User. The User row ID identifies its
 owner in Site relationships. The creator can change their QRK username
 without changing either identity.
 
@@ -74,9 +77,9 @@ pnpm --filter @qrk.sh/zerospin dev
 
 ### Keep an older local history
 
-Alpha.21 requires `ordered-recorded-commands-v1` storage. If the CLI reports
-`foreground-external-attempts-v1`, preserve that history and start the new
-System in a separate directory. This starts an empty history and leaves the
+Alpha.32 requires `actor-projections-v2` storage. Finish pending commands and
+sign out on the previous runtime first. For an incompatible layout, preserve
+the original history and start the upgraded System in a separate directory. This starts an empty history and leaves the
 old data in place. Use a separate browser profile to keep pending local work
 with its original history.
 
@@ -84,7 +87,7 @@ From the repository root, with the existing `zerospin.qrk` Portless alias
 pointing to port 8788, start the System in one terminal.
 
 ```sh
-pnpm nx run @qrk.sh/zerospin:dev:app -- --state-dir "$PWD/apps/zerospin/.wrangler/zerospin/alpha-21"
+pnpm nx run @qrk.sh/zerospin:dev:app -- --state-dir "$PWD/apps/zerospin/.wrangler/zerospin/alpha-32"
 ```
 
 After the System spec is accepted, start the other applications from the
@@ -97,7 +100,7 @@ PORTLESS_HTTPS=1 PORTLESS_PORT=443 PORTLESS_WILDCARD=1 pnpm nx run-many -t dev -
 
 ### Local V1 reboot
 
-QRK uses the published `1.0.0-alpha.21` runtime. Its V1 System registers the
+QRK uses the published `1.0.0-alpha.32` runtime. Its V1 System registers the
 User Aggregate and the Domains and Users Services. File metadata lives on the
 owner’s User Aggregate and file bytes live in the API Worker’s private R2 bucket.
 
@@ -151,6 +154,6 @@ show the authored Declaration Board. Restart Studio after declaration changes.
 Deployment credentials are unnecessary. Repo/table inspection belongs in
 Zerospin Cloud under Organization → System → Instance → Studio.
 
-The consumer framework packages use the exact `1.0.0-alpha.21` release. The Studio
+The consumer framework packages use the exact `1.0.0-alpha.32` release. The Studio
 process is separate from the existing development scripts and does not deploy
 or reset application storage.

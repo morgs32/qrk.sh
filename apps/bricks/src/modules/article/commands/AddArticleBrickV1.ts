@@ -1,9 +1,9 @@
 import {
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { brick } from "../../../zerospin/models/brick/brick";
@@ -14,16 +14,14 @@ import { placementV1 } from "../../../zerospin/models/placement/PlacementV1";
 import { siteV1 } from "../../../zerospin/models/site/SiteV1";
 import { userV1 } from "../../../zerospin/models/user/UserV1";
 import { wallV1 } from "../../../zerospin/models/wall/WallV1";
-import { userClaims } from "../../../zerospin/userClaims";
 import { insertBrickInWall, wallInsertionFailure } from "../../../zerospin/wall/insertBrickInWall";
 import { wallInsertionTargetSchema } from "../../../zerospin/wall/wallInsertionTargetSchema";
 import { completeStateSchema, articleV1 } from "../definition/articleV1";
 
-export const addArticleBrickV1 = makeAggregateContractRelease(
-  defineAggregateContract("addArticleBrick"),
+export const addArticleBrickV1 = makeContract(
   {
+    definition: defineAggregateContract("addArticleBrick"),
     version: 1,
-    claims: userClaims,
     payload: {
       brickId: modelId({ model: brick }),
       pageId: modelId({ model: page }),
@@ -81,7 +79,7 @@ export const addArticleBrickV1 = makeAggregateContractRelease(
     },
     failures: { invalidLayout: wallInsertionFailure },
     program: Effect.fn("addArticleBrick.program")(function* (props) {
-      const { payload, operations, db, claims } = props;
+      const { payload, operations, db, aggregateId } = props;
       yield* operations.createBrick({
         resourceId: payload.brickId,
         attributes: {
@@ -94,7 +92,7 @@ export const addArticleBrickV1 = makeAggregateContractRelease(
       yield* insertBrickInWall({
         db,
         operations,
-        claims,
+        aggregateId,
         brickId: payload.brickId,
         pageId: payload.pageId,
         target: payload.target,

@@ -1,24 +1,22 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import { brick } from "../../../zerospin/models/brick/brick";
 import { brickV1 } from "../../../zerospin/models/brick/BrickV1";
 import { pageV1 } from "../../../zerospin/models/page/PageV1";
 import { siteV1 } from "../../../zerospin/models/site/SiteV1";
 import { userV1 } from "../../../zerospin/models/user/UserV1";
-import { userClaims } from "../../../zerospin/userClaims";
 import { completeStateSchema } from "../definition/articleV1";
 
-export const updateArticleBrickV1 = makeAggregateContractRelease(
-  defineAggregateContract("updateArticleBrick"),
+export const updateArticleBrickV1 = makeContract(
   {
+    definition: defineAggregateContract("updateArticleBrick"),
     version: 1,
-    claims: userClaims,
     payload: {
       brickId: modelId({ model: brick }),
       state: primitives.json({ schema: completeStateSchema }),
@@ -65,7 +63,7 @@ export const updateArticleBrickV1 = makeAggregateContractRelease(
     operations: { updateBrick: brickV1.operations.update },
     failures: { unavailable: ContractError.schema({ code: "update-article-brick-unavailable" }) },
     guard: Effect.fn("updateArticleBrick.guard")(function* (props) {
-      const { payload, claims, db, failures } = props;
+      const { payload, aggregateId, db, failures } = props;
       const brickRow = yield* db.findFirst(db.models.brick, {
         where: { id: { eq: payload.brickId } },
       });
@@ -91,8 +89,7 @@ export const updateArticleBrickV1 = makeAggregateContractRelease(
         brickRow === undefined ||
         brickRow.moduleId !== "article" ||
         userRow === undefined ||
-        claims === null ||
-        userRow.clerkUserId !== claims.clerkUserId
+        userRow.clerkUserId !== aggregateId
       ) {
         return yield* failures.unavailable.make({
           message: "This Article Brick is unavailable",

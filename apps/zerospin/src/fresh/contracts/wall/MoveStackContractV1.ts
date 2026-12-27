@@ -5,13 +5,12 @@ import { backendLibrary } from "@qrk.sh/bricks/modules/backendLibrary";
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   prefixId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { pageV1 as page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { siteV1 as site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
@@ -20,7 +19,8 @@ import { moveStackInLayout } from "@qrk.sh/bricks/zerospin/wall/wallLayout";
 import { stackMoveTargetSchema } from "@qrk.sh/bricks/zerospin/wall/stackMoveTargetSchema";
 import { stackIdSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 
-export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract("moveStack"), {
+export const moveStackV1 = makeContract({
+  definition: defineAggregateContract("moveStack"),
   version: 1,
   models: {
     page: {
@@ -66,7 +66,6 @@ export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract(
       fields: ["createdAt", "updatedAt", "state", "brickId", "wallId", "layoutId", "widthWeight"],
     },
   },
-  claims: userClaims,
   operations: { updateWall: wall.operations.update },
   payload: {
     id: primitives.text(),
@@ -75,7 +74,7 @@ export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract(
   },
   failures: { invalidLayout: ContractError.schema({ code: "move-stack-invalid-layout" }) },
   program: Effect.fn("moveStack.program")(function* (props) {
-    const { db, payload, operations, failures, claims } = props;
+    const { db, payload, operations, failures, aggregateId } = props;
     const { target } = payload;
     const wallRow = yield* db.findFirst(db.models.wall, {
       where: { id: { eq: target.wallId } },
@@ -103,7 +102,7 @@ export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract(
     if (
       siteRow === undefined ||
       userRow === undefined ||
-      userRow.clerkUserId !== claims?.clerkUserId
+      userRow.clerkUserId !== aggregateId
     )
       return yield* failures.invalidLayout.make({
         message: "This Page is unavailable",
@@ -122,16 +121,15 @@ export const moveStackV1 = makeAggregateContractRelease(defineAggregateContract(
       where: { wallId: { eq: wallRow.id } },
       with: { brick: true },
     });
-    if (placements.some((entry) => entry.brick.pageId !== wallRow.pageId))
-      throw new Error("The Wall contains a Placement from another Page");
+    const placementMinimumWidths = new Map<string, number>();
+    for (const entry of placements) {
+      if (entry.brick?.pageId !== wallRow.pageId)
+        throw new Error("The Wall contains a Placement missing a Brick on this Page");
+      placementMinimumWidths.set(entry.id, backendLibrary[entry.brick.moduleId].variants.default.minWidth);
+    }
     const fit = measureWallFit({
       layout: changed.success,
-      placementMinimumWidths: new Map(
-        placements.map((entry) => [
-          entry.id,
-          backendLibrary[entry.brick.moduleId].variants.default.minWidth,
-        ]),
-      ),
+      placementMinimumWidths,
       wallWidth: wallBreakpointWidths[wallRow.breakpoint],
       brickGap: siteRow.brickGap,
     });

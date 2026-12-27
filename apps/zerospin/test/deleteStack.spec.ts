@@ -12,7 +12,7 @@ it.effect("deletes a Stack at one width or all widths and rejects a stale confir
     const owner = {
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_delete_stack",
+      aggregateId: "user_delete_stack",
     };
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
     const scope = {
@@ -23,21 +23,31 @@ it.effect("deletes a Stack at one width or all widths and rejects a stale confir
     const actor = {
       ...scope,
       kind: "actor" as const,
+      origin: "session" as const,
       actorName: "web",
       actorVersion: 1,
-      claims: { aggregateId: owner.aggregateId, userId: "user_delete_stack", clerkUserId: "user_delete_stack" },
+      claims: {
+        aggregateId: owner.aggregateId,
+        identity: { clerkUserId: "user_delete_stack" },
+        claims: {},
+        projection: { clerkUserId: "user_delete_stack" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
       nodeId: "node_delete_stack",
       sessionName: "userSession",
     };
     yield* harness.push({
       ...scope,
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_stack_create_user",
       commandName: "createUser",
       contractVersion: 1,
       payload: {
         id: "usr_delete_stack",
-        clerkUserId: actor.claims.clerkUserId,
+        clerkUserId: actor.claims.identity.clerkUserId,
         displayName: null,
       },
     });

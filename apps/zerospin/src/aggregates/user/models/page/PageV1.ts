@@ -1,4 +1,4 @@
-import { modelRef, makeModelVersion, primitives, modelId } from "@zerospin/sdk/browser";
+import { modelRef, makeModel, primitives, modelId } from "@zerospin/sdk";
 
 import { site as Site } from "../site/site";
 
@@ -6,7 +6,8 @@ import { page } from "./page";
 
 import { pageSnapshot } from "../pageSnapshot/pageSnapshot";
 
-export const pageV1 = makeModelVersion(page, {
+export const pageV1 = makeModel({
+  definition: page,
   attributes: {
     siteId: modelRef({
       model: Site,

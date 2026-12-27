@@ -164,7 +164,7 @@ it.effect(
       const owner = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_fit",
+        aggregateId: "user_fit",
       };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
@@ -173,13 +173,22 @@ it.effect(
         aggregateId: owner.aggregateId,
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: owner.aggregateId, userId: "user_fit", clerkUserId: "user_fit" },
+        claims: {
+          aggregateId: owner.aggregateId,
+          identity: { clerkUserId: "user_fit" },
+          claims: {},
+          projection: { clerkUserId: "user_fit" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         nodeId: "node_fit",
         sessionName: "userSession",
       };
       let pushIndex = 1;
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_fit_user",
         commandName: "createUser",
         contractVersion: 1,
@@ -191,6 +200,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_fit_site",
         commandName: "createSite",
         contractVersion: 1,
@@ -204,6 +214,7 @@ it.effect(
         yield* harness.push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: `cmd_fit_${id}`,
           commandName: "createPage",
           contractVersion: 1,
@@ -214,6 +225,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_fit_swatch",
         commandName: "addSwatchAndIconBrick",
         contractVersion: 1,
@@ -239,6 +251,7 @@ it.effect(
         yield* harness.push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: `cmd_fit_insert_${side}`,
           commandName: "insertStack",
           contractVersion: 1,
@@ -249,6 +262,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_fit_small_stack",
         commandName: "insertStack",
         contractVersion: 1,
@@ -283,6 +297,7 @@ it.effect(
           .push({
             ...actor,
             kind: "actor",
+            origin: "session",
             id: `cmd_${id}_refusal`,
             commandName: "insertStack",
             contractVersion: 1,
@@ -296,11 +311,18 @@ it.effect(
         .push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: "cmd_fit_foreign",
           commandName: "insertStack",
           contractVersion: 1,
           pushIndex: pushIndex++,
-          claims: { aggregateId: owner.aggregateId, userId: "user_other", clerkUserId: "user_other" },
+          claims: {
+            aggregateId: owner.aggregateId,
+            identity: { clerkUserId: "user_other" },
+            claims: {},
+            projection: { clerkUserId: "user_other" },
+            identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+          },
           payload: {
             id: "fit_foreign",
             wallId: large.id,
@@ -319,6 +341,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_fit_link",
         commandName: "addLinkBrick",
         contractVersion: 1,
@@ -361,6 +384,7 @@ it.effect(
         .push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: "cmd_fit_overflow_add",
           commandName: "addSwatchAndIconBrick",
           contractVersion: 1,
@@ -384,6 +408,7 @@ it.effect(
         .push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: "cmd_fit_overflow_move",
           commandName: "movePlacementToRow",
           contractVersion: 1,
@@ -418,6 +443,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_fit_move_row",
         commandName: "movePlacementToNewRow",
         contractVersion: 1,
@@ -449,6 +475,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_fit_full_section",
         commandName: "addWallSection",
         contractVersion: 1,
@@ -459,6 +486,7 @@ it.effect(
         yield* harness.push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: `cmd_fit_full_${index}`,
           commandName: "insertStack",
           contractVersion: 1,
@@ -481,6 +509,7 @@ it.effect(
         .push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: "cmd_fit_gap_refused",
           commandName: "updateSiteSettings",
           contractVersion: 1,

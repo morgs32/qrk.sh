@@ -1,11 +1,12 @@
-import { makeModelVersion, modelRef, primitives } from "@zerospin/sdk/browser";
+import { makeModel, modelRef, primitives } from "@zerospin/sdk";
 import * as Schema from "effect/Schema";
 import { creatorFileIdSchema } from "../../../creatorFile/creatorFileId";
 import { page } from "../page/page";
 import { pageSnapshot } from "./pageSnapshot";
 import { pageSnapshotSchema } from "./pageSnapshotSchema";
 
-export const pageSnapshotV1 = makeModelVersion(pageSnapshot, {
+export const pageSnapshotV1 = makeModel({
+  definition: pageSnapshot,
   version: 1,
   attributes: {
     pageId: modelRef({ model: page, relation: "page", inverse: "snapshots" }),

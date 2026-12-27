@@ -1,6 +1,6 @@
 import { user } from "@qrk.sh/bricks/zerospin/models/user/user";
 import { site } from "@qrk.sh/bricks/zerospin/models/site/site";
-import { defineServiceExternalContract, modelId, primitives } from "@zerospin/sdk/browser";
+import { defineServiceExternalContract, modelId, primitives } from "@zerospin/sdk";
 import * as Schema from "effect/Schema";
 
 export const lookupUsername = defineServiceExternalContract({

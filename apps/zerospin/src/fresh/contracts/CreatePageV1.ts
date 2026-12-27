@@ -1,17 +1,15 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { page as pageIdentity } from "@qrk.sh/bricks/zerospin/models/page/page";
 
 import { site as siteIdentity } from "@qrk.sh/bricks/zerospin/models/site/site";
 
-import * as sdk from "@zerospin/sdk/browser";
-
 import {
   modelId,
-  makeAggregateContractRelease,
+  makeContract,
   prefixId,
   primitives,
   ContractError,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 
 import * as Effect from "effect/Effect";
 
@@ -23,12 +21,11 @@ import { userV1 as User } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 
 const createPage = defineAggregateContract("createPage");
 
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 
 import { wallV1 as Wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
 
-export const createPageV1 = makeAggregateContractRelease(createPage, {
-  claims: userClaims,
+export const createPageV1 = makeContract({
+  definition: createPage,
   operations: {
     createWall: Wall.operations.create,
     createPage: Page.operations.create,
@@ -84,9 +81,8 @@ export const createPageV1 = makeAggregateContractRelease(createPage, {
     wall: { model: Wall, fields: ["createdAt", "updatedAt", "pageId", "breakpoint", "layout"] },
   },
   guard: Effect.fn("createPageV1.guard")(function* (props) {
-    const { failures, claims, db, payload } = props;
-    const clerkUserId = claims?.clerkUserId;
-    if (typeof clerkUserId !== "string") {
+    const { failures, aggregateId, db, payload } = props;
+    if (aggregateId.length === 0) {
       return yield* failures.createPageUserMismatch.make({
         message: "A Clerk user is required",
         status: 403,
@@ -109,9 +105,9 @@ export const createPageV1 = makeAggregateContractRelease(createPage, {
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
 
-    if (user === undefined || user.clerkUserId !== clerkUserId) {
+    if (user === undefined || user.clerkUserId !== aggregateId) {
       return yield* failures.createPageUserMismatch.make({
-        message: `Site ${payload.siteId} does not belong to identity ${clerkUserId}`,
+        message: `Site ${payload.siteId} does not belong to identity ${aggregateId}`,
         status: 403,
       });
     }

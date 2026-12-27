@@ -16,13 +16,20 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
       contract: setBrickBorderWidthV1,
       command: {
         id: "cmd_border_fraction",
-        aggregateId: "acct_border",
+        aggregateId: "user_border",
         aggregateName: "user",
         aggregateVersion: 1,
         kind: "actor",
+        origin: "session",
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
+        claims: {
+          aggregateId: "user_border",
+          identity: { clerkUserId: "user_border" },
+          claims: {},
+          projection: { clerkUserId: "user_border" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         nodeId: "node_border",
         sessionName: "userSession",
         pushIndex: 1,
@@ -30,7 +37,6 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
         contractVersion: 1,
         payload: { brickId: "brk_border", borderWidth: 1.5 },
       },
-      claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
     }).pipe(Effect.flip);
     expect(rejected).toMatchObject({ code: "validate-command-payload-failed" });
 
@@ -39,13 +45,20 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
         contract: setBrickBorderWidthV1,
         command: {
           id: "cmd_border_whole",
-          aggregateId: "acct_border",
+          aggregateId: "user_border",
           aggregateName: "user",
           aggregateVersion: 1,
           kind: "actor",
+          origin: "session",
           actorName: "web",
           actorVersion: 1,
-          claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
+          claims: {
+            aggregateId: "user_border",
+            identity: { clerkUserId: "user_border" },
+            claims: {},
+            projection: { clerkUserId: "user_border" },
+            identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+          },
           nodeId: "node_border",
           sessionName: "userSession",
           pushIndex: 1,
@@ -53,7 +66,6 @@ it.effect("decodes whole-pixel widths and rejects fractions at the actor command
           contractVersion: 1,
           payload: { brickId: "brk_border", borderWidth },
         },
-        claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
       });
       expect(accepted.payload).toEqual({ brickId: "brk_border", borderWidth });
     }
@@ -65,13 +77,16 @@ it.effect("keeps border changes unavailable to System commands", () =>
     const harness = yield* makeSystemHarness({ system });
     const rejected = yield* harness
       .push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_border_system",
         commandName: "setBrickBorderWidth",
         contractVersion: 1,
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_border",
+        aggregateId: "user_border",
         payload: { brickId: "brk_border", borderWidth: 1 },
       })
       .pipe(Effect.flip);
@@ -82,7 +97,7 @@ it.effect("keeps border changes unavailable to System commands", () =>
       yield* harness.systemApi.executeAggregateQuery({
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_border",
+        aggregateId: "user_border",
         query: db.findMany(db.models.brick),
       }),
     ).toEqual([]);
@@ -97,27 +112,36 @@ it.effect(
       const owner = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_border",
+        aggregateId: "user_border",
       };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_border",
+        aggregateId: "user_border",
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: "acct_border", userId: "user_border", clerkUserId: "user_border" },
+        claims: {
+          aggregateId: "user_border",
+          identity: { clerkUserId: "user_border" },
+          claims: {},
+          projection: { clerkUserId: "user_border" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         nodeId: "node_border",
         sessionName: "userSession",
       };
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_border_user",
         commandName: "createUser",
         contractVersion: 1,
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_border",
+        aggregateId: "user_border",
         payload: {
           id: "usr_border",
           clerkUserId: "user_border",
@@ -127,6 +151,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_border_site",
         commandName: "createSite",
         contractVersion: 1,
@@ -142,6 +167,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_border_page",
         commandName: "createPage",
         contractVersion: 1,
@@ -162,6 +188,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_border_brick",
         commandName: "addSwatchAndIconBrick",
         contractVersion: 1,
@@ -189,7 +216,7 @@ it.effect(
         ...owner,
         query: db.findMany(db.models.placement, { with: { brick: true } }),
       });
-      expect(placedBricks.map((entry) => entry.brick.state)).toEqual([
+      expect(placedBricks.map((entry) => entry.brick?.state)).toEqual([
         capturedState,
         capturedState,
         capturedState,
@@ -205,6 +232,7 @@ it.effect(
         yield* harness.push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: `cmd_border_width_${borderWidth}`,
           commandName: "setBrickBorderWidth",
           contractVersion: 1,
@@ -225,7 +253,7 @@ it.effect(
           ...owner,
           query: db.findMany(db.models.placement, { with: { brick: true } }),
         });
-        expect(placements.map((placement) => placement.brick.borderWidth)).toEqual([
+        expect(placements.map((placement) => placement.brick?.borderWidth)).toEqual([
           borderWidth,
           borderWidth,
           borderWidth,
@@ -237,6 +265,7 @@ it.effect(
           .push({
             ...actor,
             kind: "actor",
+            origin: "session",
             id: `cmd_border_invalid_${borderWidth}`,
             commandName: "setBrickBorderWidth",
             contractVersion: 1,
@@ -272,6 +301,7 @@ it.effect(
           .push({
             ...actor,
             kind: "actor",
+            origin: "session",
             id: `cmd_${entry.id}`,
             commandName: "addSwatchAndIconBrick",
             contractVersion: 1,
@@ -290,6 +320,7 @@ it.effect(
         .push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: "cmd_null_swatch_update",
           commandName: "updateSwatchAndIconBrick",
           contractVersion: 1,
@@ -321,6 +352,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_unconfigured_link",
         commandName: "addLinkBrick",
         contractVersion: 1,

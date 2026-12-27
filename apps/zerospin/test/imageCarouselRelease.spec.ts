@@ -14,23 +14,33 @@ it.effect(
       const owner = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_carousel",
+        aggregateId: "user_carousel",
       };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
         kind: "actor" as const,
+        origin: "session" as const,
         aggregateName: "user",
         aggregateVersion: 1,
         aggregateId: owner.aggregateId,
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: owner.aggregateId, userId: "user_carousel", clerkUserId: "user_carousel" },
+        claims: {
+          aggregateId: owner.aggregateId,
+          identity: { clerkUserId: "user_carousel" },
+          claims: {},
+          projection: { clerkUserId: "user_carousel" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         nodeId: "node_carousel",
         sessionName: "userSession",
         contractVersion: 1,
       };
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_carousel_user",
         commandName: "createUser",
         contractVersion: 1,

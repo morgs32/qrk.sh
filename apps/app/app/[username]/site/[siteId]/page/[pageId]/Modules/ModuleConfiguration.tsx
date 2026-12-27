@@ -10,7 +10,7 @@ import * as Schema from "effect/Schema";
 import { isEqual } from "es-toolkit";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useSession } from "@zerospin/react";
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import { pageV1 } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { wallInsertionTargetSchema } from "@qrk.sh/bricks/zerospin/wall/wallInsertionTargetSchema";
 import { resolveBrickLayout } from "@qrk.sh/bricks/modules/freshLibrary";

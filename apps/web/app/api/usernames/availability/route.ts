@@ -1,13 +1,7 @@
 import { verifyToken } from "@clerk/nextjs/server";
-import { SecretKey } from "@zerospin/core/services/SecretKey";
-import { getSystemApi } from "@zerospin/core/utils/getSystemApi/getSystemApi";
-import { makeQueryDbVersion, ZerospinApiUrl } from "@zerospin/sdk";
-import { usernameV1 } from "@qrk.sh/zerospin/src/services/users/UsernameV1";
+import { makeSystemApi } from "@zerospin/sdk/server";
+import { usersV1 } from "@qrk.sh/zerospin/src/services/users/usersV1";
 import * as Effect from "effect/Effect";
-import * as Layer from "effect/Layer";
-import * as Redacted from "effect/Redacted";
-
-const db = makeQueryDbVersion({ models: { username: usernameV1 } });
 
 export async function OPTIONS(request: Request) {
   const origin = request.headers.get("origin");
@@ -59,26 +53,10 @@ export async function GET(request: Request) {
   const secret = process.env.ZEROSPIN_SECRET_KEY;
   const endpoint = process.env.ZEROSPIN_SYSTEM_URL;
   if (!secret || !endpoint) throw new Error("The Users System API is not configured");
-  const available = await Effect.runPromise(
-    Effect.gen(function* () {
-      const api = yield* getSystemApi();
-      const existing = yield* api.executeServiceQuery({
-        serviceName: "users",
-        serviceVersion: 1,
-        query: db.findFirst(db.models.username, {
-          columns: { aggregateId: true },
-          where: { username: { eq: username } },
-        }),
-      });
-      return existing === undefined || existing.aggregateId === userId;
-    }).pipe(
-      Effect.provide(
-        Layer.mergeAll(
-          Layer.succeed(ZerospinApiUrl, endpoint),
-          Layer.succeed(SecretKey, Redacted.make(secret)),
-        ),
-      ),
-    ),
+  const api = makeSystemApi({ url: endpoint, secretKey: secret });
+  const result = await Effect.runPromise(
+    api.getServiceApi(usersV1).queries.isUsernameAvailable({ username, aggregateId: userId }),
   );
-  return Response.json({ available }, { headers });
+  if (result._tag === "Failure") throw new Error("The availability lookup failed");
+  return Response.json({ available: result.success }, { headers });
 }

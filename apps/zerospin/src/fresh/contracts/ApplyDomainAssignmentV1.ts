@@ -5,15 +5,15 @@ import { siteV1 } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { siteFailureV1 } from "@qrk.sh/bricks/zerospin/models/siteFailure/SiteFailureV1";
 import {
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
 } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 
-export const applyDomainAssignmentV1 = makeAggregateContractRelease(
-  defineAggregateContract("applyDomainAssignment"),
+export const applyDomainAssignmentV1 = makeContract(
   {
+    definition: defineAggregateContract("applyDomainAssignment"),
     version: 1,
     payload: {
       siteId: modelId({ model: site }),

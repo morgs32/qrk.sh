@@ -6,7 +6,7 @@ import {
   useMockAggregateSession,
   useSession,
 } from "@zerospin/react";
-import { prefixId, stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { prefixId, stageAggregateSessionCommand } from "@zerospin/sdk";
 import type { IInferResource } from "@zerospin/core/models/types";
 import { aggregateSessionRepoDbConfig } from "@zerospin/core/aggregateSession/aggregateSessionRepoDbConfig";
 import { makeShapeCodecs } from "@zerospin/shapes";
@@ -31,7 +31,7 @@ const { user, site, page, wall, brick, placement } = userSessionDefinition.model
 const userId = prefixId(user, "story");
 const siteId = prefixId(site, "story");
 const pageId = prefixId(page, "story");
-const claims = { userId: "wall-story", aggregateId: "wall-story", clerkUserId: "wall-story" };
+const identity = { clerkUserId: "wall-story" };
 
 function makeResources(
   emptyWall: boolean,
@@ -104,7 +104,7 @@ function makeResources(
         modelName: user.modelName,
         version: user.version,
         id: userId,
-        clerkUserId: claims.clerkUserId,
+        clerkUserId: identity.clerkUserId,
         displayName: "Storybook",
       }),
     ],
@@ -500,7 +500,7 @@ function WallEditorStory(props: {
     minHeight: "100%",
   };
 
-  const session = useMockAggregateSession(userSessionDefinition, { claims, resources });
+  const session = useMockAggregateSession(userSessionDefinition, { identity, aggregateId: identity.clerkUserId, resources });
   if (session.error) return (
           <div role="alert">
             {session.error.message}

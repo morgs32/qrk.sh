@@ -1,24 +1,22 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import { brick } from "../../../zerospin/models/brick/brick";
 import { brickV1 } from "../../../zerospin/models/brick/BrickV1";
 import { pageV1 } from "../../../zerospin/models/page/PageV1";
 import { siteV1 } from "../../../zerospin/models/site/SiteV1";
 import { userV1 } from "../../../zerospin/models/user/UserV1";
-import { userClaims } from "../../../zerospin/userClaims";
 import { completeStateSchema } from "../definition/githubRepoV1";
 
-export const updateGithubRepoBrickV1 = makeAggregateContractRelease(
-  defineAggregateContract("updateGithubRepoBrick"),
+export const updateGithubRepoBrickV1 = makeContract(
   {
+    definition: defineAggregateContract("updateGithubRepoBrick"),
     version: 1,
-    claims: userClaims,
     payload: {
       brickId: modelId({ model: brick }),
       state: primitives.json({ schema: completeStateSchema }),
@@ -67,7 +65,7 @@ export const updateGithubRepoBrickV1 = makeAggregateContractRelease(
       unavailable: ContractError.schema({ code: "update-github-repo-brick-unavailable" }),
     },
     guard: Effect.fn("updateGithubRepoBrick.guard")(function* (props) {
-      const { payload, claims, db, failures } = props;
+      const { payload, aggregateId, db, failures } = props;
       const brickRow = yield* db.findFirst(db.models.brick, {
         where: { id: { eq: payload.brickId } },
       });
@@ -93,8 +91,7 @@ export const updateGithubRepoBrickV1 = makeAggregateContractRelease(
         brickRow === undefined ||
         brickRow.moduleId !== "github-repo" ||
         userRow === undefined ||
-        claims === null ||
-        userRow.clerkUserId !== claims.clerkUserId
+        userRow.clerkUserId !== aggregateId
       ) {
         return yield* failures.unavailable.make({
           message: "This GithubRepo Brick is unavailable",

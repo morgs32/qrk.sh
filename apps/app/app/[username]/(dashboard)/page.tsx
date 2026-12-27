@@ -4,7 +4,7 @@ import { usersSessionDefinition } from "@/zerospin/usersSessionDefinition";
 import { Link } from "@tanstack/react-router";
 import { UnderlinedLink } from "@qrk.sh/web/components/UnderlinedLink";
 
-import { makeId, stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { makeId, stageAggregateSessionCommand } from "@zerospin/sdk";
 
 import { useLayoutEffect, useState } from "react";
 import { toast } from "sonner";
@@ -34,12 +34,8 @@ export default function UsernameDashboardPage() {
   const { data: user } = useLiveQuery({
     session,
     query: (db) => {
-      const state = session.store.getState();
-      if (state.initialized === null) {
-        throw new Error("Your session is not ready");
-      }
       return db.findFirstOrThrow(db.models.user, {
-        where: { clerkUserId: { eq: state.initialized.claims.clerkUserId } },
+        where: { clerkUserId: { eq: session.identity.clerkUserId } },
         with: { sites: { with: { pages: true, failures: true } } },
       });
     },

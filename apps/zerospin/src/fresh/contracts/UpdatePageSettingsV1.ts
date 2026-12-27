@@ -1,11 +1,9 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { page as pageIdentity } from "@qrk.sh/bricks/zerospin/models/page/page";
 
 import { ContractError } from "@zerospin/error";
 
-import * as sdk from "@zerospin/sdk/browser";
-
-import { modelId, makeAggregateContractRelease, primitives } from "@zerospin/sdk/browser";
+import { modelId, makeContract, primitives } from "@zerospin/sdk";
 
 import * as Effect from "effect/Effect";
 
@@ -29,7 +27,8 @@ const updatePageSettingsPayload = {
   }),
 };
 
-export const updatePageSettingsV1 = makeAggregateContractRelease(updatePageSettings, {
+export const updatePageSettingsV1 = makeContract({
+  definition: updatePageSettings,
   operations: {
     updatePage: Page.operations.update,
   },
@@ -79,10 +78,9 @@ export const updatePageSettingsV1 = makeAggregateContractRelease(updatePageSetti
     },
   },
   guard: Effect.fn("updatePageSettingsV1.guard")(function* (props) {
-    const { failures, claims, db, payload } = props;
-    const clerkUserId = claims?.clerkUserId;
+    const { failures, aggregateId, db, payload } = props;
 
-    if (typeof clerkUserId !== "string") {
+    if (aggregateId.length === 0) {
       return yield* failures.updatePageSettingsUserMismatch.make({
         message: "Updating page settings requires an authenticated user",
         status: 403,
@@ -123,9 +121,9 @@ export const updatePageSettingsV1 = makeAggregateContractRelease(updatePageSetti
         ? undefined
         : yield* db.findFirst(db.models.user, { where: { id: { eq: site.userId } } });
 
-    if (user === undefined || user.clerkUserId !== clerkUserId) {
+    if (user === undefined || user.clerkUserId !== aggregateId) {
       return yield* failures.updatePageSettingsUserMismatch.make({
-        message: `Page ${payload.id} does not belong to identity ${clerkUserId}`,
+        message: `Page ${payload.id} does not belong to identity ${aggregateId}`,
         status: 403,
       });
     }

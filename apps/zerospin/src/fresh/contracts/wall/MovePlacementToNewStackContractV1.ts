@@ -4,13 +4,12 @@ import { backendLibrary } from "@qrk.sh/bricks/modules/backendLibrary";
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import {
   sectionIdSchema,
   stackIdSchema,
@@ -24,11 +23,10 @@ import { siteV1 as site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 import { wallV1 as wall } from "@qrk.sh/bricks/zerospin/models/wall/WallV1";
 
-export const movePlacementToNewStackV1 = makeAggregateContractRelease(
-  defineAggregateContract("movePlacementToNewStack"),
+export const movePlacementToNewStackV1 = makeContract(
   {
+    definition: defineAggregateContract("movePlacementToNewStack"),
     version: 1,
-    claims: userClaims,
     models: {
       page: {
         model: page,
@@ -82,8 +80,8 @@ export const movePlacementToNewStackV1 = makeAggregateContractRelease(
     },
     failures: { invalidLayout: ContractError.schema({ code: "move-placement-invalid-layout" }) },
     program: Effect.fn("movePlacementToNewStack.program")(function* (props) {
-      const { db, payload, operations, failures, claims } = props;
-      if (claims === null)
+      const { db, payload, operations, failures, aggregateId } = props;
+      if (aggregateId.length === 0)
         return yield* failures.invalidLayout.make({
           message: "Moving a Placement requires an authenticated user",
           status: 403,
@@ -122,7 +120,7 @@ export const movePlacementToNewStackV1 = makeAggregateContractRelease(
       if (
         siteRow === undefined ||
         userRow === undefined ||
-        userRow.clerkUserId !== claims.clerkUserId
+        userRow.clerkUserId !== aggregateId
       )
         return yield* failures.invalidLayout.make({
           message: "This Page is unavailable",
@@ -142,16 +140,15 @@ export const movePlacementToNewStackV1 = makeAggregateContractRelease(
         where: { wallId: { eq: wallRow.id } },
         with: { brick: true },
       });
-      if (placements.some((entry) => entry.brick.pageId !== wallRow.pageId))
-        throw new Error("The Wall contains a Placement from another Page");
+      const placementMinimumWidths = new Map<string, number>();
+      for (const entry of placements) {
+        if (entry.brick?.pageId !== wallRow.pageId)
+          throw new Error("The Wall contains a Placement missing a Brick on this Page");
+        placementMinimumWidths.set(entry.id, backendLibrary[entry.brick.moduleId].variants.default.minWidth);
+      }
       const fit = measureWallFit({
         layout: changed.success,
-        placementMinimumWidths: new Map(
-          placements.map((entry) => [
-            entry.id,
-            backendLibrary[entry.brick.moduleId].variants.default.minWidth,
-          ]),
-        ),
+        placementMinimumWidths,
         wallWidth: wallBreakpointWidths[wallRow.breakpoint],
         brickGap: siteRow.brickGap,
       });

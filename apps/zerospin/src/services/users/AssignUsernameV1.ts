@@ -1,11 +1,11 @@
 import { user } from "@qrk.sh/bricks/zerospin/models/user/user";
 import {
   defineServiceContract,
-  makeServiceContractRelease,
+  makeContract,
   modelId,
   primitives,
   makeId,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { usernameV1 } from "./UsernameV1";
@@ -16,9 +16,9 @@ export const assignUsernameResult = Schema.Union([
   Schema.Struct({ status: Schema.Literal("rejected"), message: Schema.String }),
 ]);
 
-export const assignUsernameV1 = makeServiceContractRelease(
-  defineServiceContract("assignUsername"),
+export const assignUsernameV1 = makeContract(
   {
+    definition: defineServiceContract("assignUsername"),
     version: 1,
     payload: {
       userId: modelId({ model: user }),

@@ -1,12 +1,11 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
-import { userClaims } from "@qrk.sh/bricks/zerospin/userClaims";
 import { rowPreferredWidthSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 import { rowIdSchema } from "@qrk.sh/bricks/zerospin/models/wall/wallLayoutSchema";
 import { wall as wallIdentity } from "@qrk.sh/bricks/zerospin/models/wall/wall";
@@ -15,11 +14,10 @@ import { pageV1 as page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { siteV1 as site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { userV1 as user } from "@qrk.sh/bricks/zerospin/models/user/UserV1";
 
-export const setRowPreferredWidthV1 = makeAggregateContractRelease(
-  defineAggregateContract("setRowPreferredWidth"),
+export const setRowPreferredWidthV1 = makeContract(
   {
+    definition: defineAggregateContract("setRowPreferredWidth"),
     version: 1,
-    claims: userClaims,
     payload: {
       wallId: modelId({ model: wallIdentity }),
       rowId: primitives.json({ schema: rowIdSchema }),
@@ -64,8 +62,8 @@ export const setRowPreferredWidthV1 = makeAggregateContractRelease(
     operations: { updateWall: wall.operations.update },
     failures: { invalidSizing: ContractError.schema({ code: "row-preferred-width-invalid" }) },
     program: Effect.fn("setRowPreferredWidth.program")(function* (props) {
-      const { payload, claims, db, operations, failures } = props;
-      if (claims === null)
+      const { payload, aggregateId, db, operations, failures } = props;
+      if (aggregateId.length === 0)
         return yield* failures.invalidSizing.make({
           message: "Resizing the Row requires an authenticated user",
           status: 403,
@@ -93,7 +91,7 @@ export const setRowPreferredWidthV1 = makeAggregateContractRelease(
           : yield* db.findFirst(db.models.user, {
               where: { id: { eq: siteRow.userId } },
             });
-      if (userRow === undefined || userRow.clerkUserId !== claims.clerkUserId)
+      if (userRow === undefined || userRow.clerkUserId !== aggregateId)
         return yield* failures.invalidSizing.make({
           message: "This Page is unavailable",
           status: 403,

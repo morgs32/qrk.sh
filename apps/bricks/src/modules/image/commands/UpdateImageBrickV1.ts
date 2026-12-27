@@ -1,24 +1,22 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import { brick } from "../../../zerospin/models/brick/brick";
 import { brickV1 } from "../../../zerospin/models/brick/BrickV1";
 import { pageV1 } from "../../../zerospin/models/page/PageV1";
 import { siteV1 } from "../../../zerospin/models/site/SiteV1";
 import { userV1 } from "../../../zerospin/models/user/UserV1";
-import { userClaims } from "../../../zerospin/userClaims";
 import { completeImageStateSchemaV4 } from "../definition/imageV4";
 
-export const updateImageBrickV1 = makeAggregateContractRelease(
-  defineAggregateContract("updateImageBrick"),
+export const updateImageBrickV1 = makeContract(
   {
+    definition: defineAggregateContract("updateImageBrick"),
     version: 1,
-    claims: userClaims,
     payload: {
       brickId: modelId({ model: brick }),
       state: primitives.json({ schema: completeImageStateSchemaV4 }),
@@ -65,7 +63,7 @@ export const updateImageBrickV1 = makeAggregateContractRelease(
     operations: { updateBrick: brickV1.operations.update },
     failures: { unavailable: ContractError.schema({ code: "update-image-brick-unavailable" }) },
     guard: Effect.fn("updateImageBrick.guard")(function* (props) {
-      const { payload, claims, db, failures } = props;
+      const { payload, aggregateId, db, failures } = props;
       const brickRow = yield* db.findFirst(db.models.brick, {
         where: { id: { eq: payload.brickId } },
       });
@@ -91,8 +89,7 @@ export const updateImageBrickV1 = makeAggregateContractRelease(
         brickRow === undefined ||
         brickRow.moduleId !== "image" ||
         userRow === undefined ||
-        claims === null ||
-        userRow.clerkUserId !== claims.clerkUserId
+        userRow.clerkUserId !== aggregateId
       ) {
         return yield* failures.unavailable.make({
           message: "This Image Brick is unavailable",

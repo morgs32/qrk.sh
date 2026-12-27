@@ -1,7 +1,7 @@
 import {
   defineServiceContract,
   makeCommandOperation,
-  makeServiceContractRelease,
+  makeContract,
   primitives,
 } from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
@@ -23,9 +23,9 @@ const complete = makeCommandOperation({
  * 2. For a valid unassigned Site, try a bounded sequence of labels.
  * 3. Send the result to the owning User Aggregate.
  */
-export const completeDomainLookupV1 = makeServiceContractRelease(
-  defineServiceContract("completeDomainLookup"),
+export const completeDomainLookupV1 = makeContract(
   {
+    definition: defineServiceContract("completeDomainLookup"),
     version: 1,
     payload: { ...lookupUsername.payload, username: primitives.text({ nullable: true }) },
     models: { domain: { model: domainV1, fields: ["siteId", "userId", "aggregateId", "hostname"] } },

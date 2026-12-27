@@ -11,7 +11,7 @@ import {
 import { useAuth } from "@clerk/react";
 import { ClerkOfflineError } from "@clerk/react/errors";
 import { useLiveQuery, useSession } from "@zerospin/react";
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import * as Schema from "effect/Schema";
 import { SWRConfig } from "swr";
 import { Tabs, TabsContent } from "@qrk.sh/bricks/components/tabs";

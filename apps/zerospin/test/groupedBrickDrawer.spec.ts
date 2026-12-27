@@ -25,26 +25,36 @@ it.effect(
     Effect.gen(function* () {
       const harness = yield* makeSystemHarness({ system });
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_drawer_user",
         commandName: "createUser",
         contractVersion: 1,
         aggregateName: "user",
         aggregateVersion: 1,
-        aggregateId: "acct_drawer",
+        aggregateId: "user_drawer",
         payload: { id: "usr_drawer", clerkUserId: "user_drawer", displayName: null },
       });
       const actor = {
         kind: "actor" as const,
+        origin: "session" as const,
         actorName: "web",
         actorVersion: 1,
         contractVersion: 1,
         aggregateName: "user",
         aggregateVersion: 1,
-        aggregateId: "acct_drawer",
+        aggregateId: "user_drawer",
         nodeId: "node_drawer",
         sessionName: "userSession",
-        claims: { aggregateId: "acct_drawer", userId: "user_drawer", clerkUserId: "user_drawer" },
+        claims: {
+          aggregateId: "user_drawer",
+          identity: { clerkUserId: "user_drawer" },
+          claims: {},
+          projection: { clerkUserId: "user_drawer" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
       };
       yield* harness.push({
         ...actor,
@@ -97,7 +107,7 @@ it.effect(
       const owner = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_drawer",
+        aggregateId: "user_drawer",
       };
       const placements = yield* harness.systemApi.executeAggregateQuery({
         ...owner,

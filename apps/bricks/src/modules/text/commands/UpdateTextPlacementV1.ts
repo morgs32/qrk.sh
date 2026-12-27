@@ -1,10 +1,10 @@
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import { brickV1 } from "../../../zerospin/models/brick/BrickV1";
 import { pageV1 } from "../../../zerospin/models/page/PageV1";
@@ -13,14 +13,12 @@ import { placementV1 } from "../../../zerospin/models/placement/PlacementV1";
 import { siteV1 } from "../../../zerospin/models/site/SiteV1";
 import { userV1 } from "../../../zerospin/models/user/UserV1";
 import { wallV1 } from "../../../zerospin/models/wall/WallV1";
-import { userClaims } from "../../../zerospin/userClaims";
 import { textPlacementStateSchema } from "./textPlacementState";
 
-export const updateTextPlacementV1 = makeAggregateContractRelease(
-  defineAggregateContract("updateTextPlacement"),
+export const updateTextPlacementV1 = makeContract(
   {
+    definition: defineAggregateContract("updateTextPlacement"),
     version: 1,
-    claims: userClaims,
     payload: {
       placementId: modelId({ model: placement }),
       state: primitives.json({ schema: textPlacementStateSchema }),
@@ -72,7 +70,7 @@ export const updateTextPlacementV1 = makeAggregateContractRelease(
     operations: { updatePlacement: placementV1.operations.update },
     failures: { unavailable: ContractError.schema({ code: "update-text-placement-unavailable" }) },
     guard: Effect.fn("updateTextPlacement.guard")(function* (props) {
-      const { payload, claims, db, failures } = props;
+      const { payload, aggregateId, db, failures } = props;
       const placementRow = yield* db.findFirst(db.models.placement, {
         where: { id: { eq: payload.placementId } },
       });
@@ -118,8 +116,7 @@ export const updateTextPlacementV1 = makeAggregateContractRelease(
           ),
         ) ||
         userRow === undefined ||
-        claims === null ||
-        userRow.clerkUserId !== claims.clerkUserId
+        userRow.clerkUserId !== aggregateId
       ) {
         return yield* failures.unavailable.make({
           message: "This Text Placement is unavailable",

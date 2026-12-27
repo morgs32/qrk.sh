@@ -1,6 +1,6 @@
 "use client";
 
-import type { IAggregateCommandSession, IInferResource } from "@zerospin/sdk/browser";
+import type { IAggregateCommandSession, IInferResource } from "@zerospin/sdk";
 import { createContext } from "react";
 import type { brickContracts } from "../../zerospin/brickContracts";
 import type { brickV1 } from "../../zerospin/models/brick/BrickV1";

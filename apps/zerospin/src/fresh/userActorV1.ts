@@ -1,16 +1,15 @@
 import {
-  CuidFactory,
-  defineAggregateActor,
-  makeAggregateActorRelease,
+  NanoIdFactory,
+  type IAnyError,
   makeId,
   makeQueryDbVersion,
   makeZerospinError,
   resolveFailure,
 } from "@zerospin/sdk";
 import { authenticateClerk } from "../authenticateClerk";
-import type { IAnyError } from "@zerospin/error";
+import { ActorAccessDenied, defineAggregateActor, makeActor } from "@zerospin/sdk/server";
 import * as Effect from "effect/Effect";
-import * as Schema from "effect/Schema";
+import { webIdentity } from "@qrk.sh/bricks/zerospin/webIdentity";
 import { siteFailureV1 } from "@qrk.sh/bricks/zerospin/models/siteFailure/SiteFailureV1";
 import { signature } from "../signature";
 import { createUserV1 } from "./contracts/CreateUserV1";
@@ -60,66 +59,62 @@ const db = makeQueryDbVersion({
   },
 });
 
-export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name: "web" }), {
+export const userActorV1 = makeActor({
+  definition: defineAggregateActor({ name: "web" }),
   version: 1,
   db,
   authentication: {
     credentialsSchema: signature,
-    claimsSchema: Schema.Struct({ clerkUserId: Schema.String }),
+    identity: webIdentity,
     authenticate: authenticateClerk,
   },
-  authorize: Effect.fn("userActor.authorize")(function* (props): Effect.fn.Return<
-    void,
-    IAnyError,
-    CuidFactory
-  > {
-    const { claims, db, executeCommand, aggregateId } = props;
-    if (aggregateId !== claims.userId) return yield* makeZerospinError("user-aggregate-mismatch");
-    const existingUser = yield* db.findFirst(db.models.user, {
-      where: { clerkUserId: { eq: claims.clerkUserId } },
-    });
-    if (existingUser !== undefined) return;
-
-    const outcome = yield* executeCommand({
-      commandName: createUserV1.commandName,
-      contractVersion: createUserV1.version,
-      payload: {
-        id: yield* makeId(User),
-        clerkUserId: claims.clerkUserId,
-        displayName: null,
-      },
-    });
-    if (outcome.result._tag === "Failure") {
-      const failure = yield* resolveFailure(createUserV1, outcome.result.failure);
-      if (
-        !(
-          "scope" in failure &&
-          failure.scope === "contract" &&
-          failure.code === "user-already-exists"
-        )
-      ) {
-        return yield* makeZerospinError(outcome.result.failure);
-      }
-    }
-    const provisionedUser = yield* db.findFirst(db.models.user, {
-      where: { clerkUserId: { eq: claims.clerkUserId } },
-    });
-    if (provisionedUser === undefined) {
-      return yield* makeZerospinError({
-        code: "user-provisioning-failed",
-        message: "User provisioning completed without an authenticated user row",
-      });
-    }
+  authorize: Effect.fn("userActor.authorize")(function* (props) {
+    const { aggregateId, identity } = props;
+    if (aggregateId !== identity.clerkUserId) return yield* new ActorAccessDenied();
   }),
-  exposedModels: {
-    wall: Wall,
-    brick: Brick,
-    placement: Placement,
-    page: Page,
-    pageSnapshot: PageSnapshot,
-    site: Site,
-    user: User,
-    siteFailure: siteFailureV1,
+  session: {
+    exposedModels: db.models,
+    initialize: Effect.fn("userActor.initialize")(function* (props): Effect.fn.Return<
+      void,
+      IAnyError
+    > {
+      const { identity, db, executeCommand } = props;
+      const existingUser = yield* db.findFirst(db.models.user, {
+        where: { clerkUserId: { eq: identity.clerkUserId } },
+      });
+      if (existingUser !== undefined) return;
+
+      const outcome = yield* executeCommand({
+        commandName: createUserV1.commandName,
+        contractVersion: createUserV1.version,
+        payload: {
+          id: yield* makeId(User).pipe(Effect.provide(NanoIdFactory)),
+          clerkUserId: identity.clerkUserId,
+          displayName: null,
+        },
+      });
+      if (outcome.result._tag === "Failure") {
+        const failure = yield* resolveFailure(createUserV1, outcome.result.failure);
+        if (
+          !(
+            "scope" in failure &&
+            failure.scope === "contract" &&
+            failure.code === "user-already-exists"
+          )
+        ) {
+          return yield* makeZerospinError(outcome.result.failure);
+        }
+      }
+      const provisionedUser = yield* db.findFirst(db.models.user, {
+        where: { clerkUserId: { eq: identity.clerkUserId } },
+      });
+      if (provisionedUser === undefined) {
+        return yield* makeZerospinError({
+          code: "user-provisioning-failed",
+          message: "User provisioning completed without an authenticated user row",
+        });
+      }
+    }),
   },
   contracts: {
     deleteBrick,
@@ -149,39 +144,39 @@ export const userActorV1 = makeAggregateActorRelease(defineAggregateActor({ name
   },
   selections: {
     siteFailure: db.findMany(db.models.siteFailure, {
-      where: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
+      where: { site: { user: { clerkUserId: { eq: sql.placeholder("clerkUserId") } } } },
     }),
     wall: db.findMany(db.models.wall, {
       where: {
-        page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
+        page: { site: { user: { clerkUserId: { eq: sql.placeholder("clerkUserId") } } } },
       },
     }),
     brick: db.findMany(db.models.brick, {
       where: {
-        page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
+        page: { site: { user: { clerkUserId: { eq: sql.placeholder("clerkUserId") } } } },
       },
     }),
     placement: db.findMany(db.models.placement, {
       where: {
         wall: {
           page: {
-            site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } },
+            site: { user: { clerkUserId: { eq: sql.placeholder("clerkUserId") } } },
           },
         },
       },
     }),
     page: db.findMany(db.models.page, {
-      where: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
+      where: { site: { user: { clerkUserId: { eq: sql.placeholder("clerkUserId") } } } },
     }),
     site: db.findMany(db.models.site, {
-      where: { user: { clerkUserId: { eq: sql.placeholder("userId") } } },
+      where: { user: { clerkUserId: { eq: sql.placeholder("clerkUserId") } } },
     }),
     user: db.findMany(db.models.user, {
-      where: { clerkUserId: { eq: sql.placeholder("userId") } },
+      where: { clerkUserId: { eq: sql.placeholder("clerkUserId") } },
     }),
     pageSnapshot: db.findMany(db.models.pageSnapshot, {
       where: {
-        page: { site: { user: { clerkUserId: { eq: sql.placeholder("userId") } } } },
+        page: { site: { user: { clerkUserId: { eq: sql.placeholder("clerkUserId") } } } },
         RAW: (snapshot) =>
           sql`exists (select 1 from ${db.config.schema.page} where ${db.config.schema.page.id} = ${snapshot.pageId} and ${db.config.schema.page.publishedSnapshotId} = ${snapshot.id})`,
       },

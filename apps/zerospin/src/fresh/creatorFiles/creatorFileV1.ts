@@ -1,8 +1,9 @@
 import { site } from "@qrk.sh/bricks/zerospin/models/site/site";
-import { defineModel, makeModelVersion, modelId, primitives } from "@zerospin/sdk/browser";
+import { defineModel, makeModel, modelId, primitives } from "@zerospin/sdk";
 
 export const creatorFile = defineModel({ name: "creatorFile", abbreviation: "ast" });
-export const creatorFileV1 = makeModelVersion(creatorFile, {
+export const creatorFileV1 = makeModel({
+  definition: creatorFile,
   version: 1,
   attributes: {
     siteId: modelId({ model: site }),

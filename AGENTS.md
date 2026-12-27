@@ -188,10 +188,11 @@ Reuse named models, actors and contracts as values inside the literal.
 For example, `userAggregateReleaseV2.ts` declares its own release.
 
 ```ts
-export const userAggregateReleaseV2 = sdk.makeAggregateRelease(user, {
+import * as server from '@zerospin/sdk/server';
+export const userAggregateReleaseV2 = server.upgradeAggregate({
+  rebuildFrom: userAggregateReleaseV1,
   version: 2,
-  models: { profile: profileV1 },
-  actors: { user: userActorV1 },
+  actors: { user: userActorV2 },
 });
 ```
 

@@ -1,8 +1,9 @@
 import { user } from "@qrk.sh/bricks/zerospin/models/user/user";
-import { makeModelVersion, modelId, primitives } from "@zerospin/sdk/browser";
+import { makeModel, modelId, primitives } from "@zerospin/sdk";
 import { username } from "./username";
 
-export const usernameV1 = makeModelVersion(username, {
+export const usernameV1 = makeModel({
+  definition: username,
   version: 1,
   attributes: {
     username: primitives.text({ unique: true }),

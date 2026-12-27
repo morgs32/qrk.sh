@@ -1,9 +1,10 @@
-import { makeModelVersion, modelRef, primitives } from "@zerospin/sdk/browser";
+import { makeModel, modelRef, primitives } from "@zerospin/sdk";
 import { page } from "../page/page";
 import { wall } from "./wall";
 import { wallLayoutSchema } from "./wallLayoutSchema";
 
-export const wallV1 = makeModelVersion(wall, {
+export const wallV1 = makeModel({
+  definition: wall,
   version: 1,
   attributes: {
     pageId: modelRef({ model: page, relation: "page", inverse: "walls" }),

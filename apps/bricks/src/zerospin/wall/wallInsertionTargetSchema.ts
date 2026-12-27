@@ -1,4 +1,4 @@
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import { wall } from "../models/wall/wall";
 import * as Schema from "effect/Schema";
 

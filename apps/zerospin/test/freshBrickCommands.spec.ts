@@ -193,27 +193,37 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_bricks_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_bricks",
+      aggregateId: "user_bricks",
       payload: { id: "usr_bricks", clerkUserId: "user_bricks", displayName: null },
     });
     yield* harness.flush();
     const actor = {
       kind: "actor" as const,
+      origin: "session" as const,
       actorName: "web",
       actorVersion: 1,
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_bricks",
+      aggregateId: "user_bricks",
       nodeId: "node_bricks",
       sessionName: "userSession",
-      claims: { aggregateId: "acct_bricks", userId: "user_bricks", clerkUserId: "user_bricks" },
+      claims: {
+        aggregateId: "user_bricks",
+        identity: { clerkUserId: "user_bricks" },
+        claims: {},
+        projection: { clerkUserId: "user_bricks" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
     };
     yield* harness.push({
       ...actor,
@@ -245,7 +255,7 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
     const owner = {
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_bricks",
+      aggregateId: "user_bricks",
     };
     let pushIndex = 3;
     for (const [index, entry] of cases.entries()) {
@@ -354,11 +364,17 @@ it.effect("adds and updates every non-Text Brick through the fresh owner", () =>
         id: "cmd_wrong_owner",
         pushIndex: pushIndex++,
         commandName: "updateSpotifyBrick",
-        claims: { aggregateId: "acct_bricks", userId: "user_other", clerkUserId: "user_other" },
+        claims: {
+          aggregateId: "user_bricks",
+          identity: { clerkUserId: "user_other" },
+          claims: {},
+          projection: { clerkUserId: "user_other" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         payload: { brickId: "brk_case_12", state: { url: "https://open.spotify.com/track/2" } },
       })
       .pipe(Effect.flip);
-    expect(wrongOwner).toMatchObject({ code: "update-spotify-brick-unavailable" });
+    expect(wrongOwner).toMatchObject({ code: "session-access-revoked" });
     const wrongModule = yield* harness
       .push({
         ...actor,

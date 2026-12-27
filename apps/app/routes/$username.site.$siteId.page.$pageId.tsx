@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import { brickV6 } from "@qrk.sh/zerospin/src/aggregates/user/models/brick/BrickV6";
 import {
   rowIdSchema,

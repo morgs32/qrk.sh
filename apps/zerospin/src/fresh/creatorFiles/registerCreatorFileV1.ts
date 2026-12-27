@@ -2,16 +2,16 @@ import { site } from "@qrk.sh/bricks/zerospin/models/site/site";
 import {
   ContractError,
   defineAggregateContract,
-  makeAggregateContractRelease,
+  makeContract,
   modelId,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 import * as Effect from "effect/Effect";
 import { creatorFile, creatorFileV1 } from "./creatorFileV1";
 
-export const registerCreatorFileV1 = makeAggregateContractRelease(
-  defineAggregateContract("registerCreatorFile"),
+export const registerCreatorFileV1 = makeContract(
   {
+    definition: defineAggregateContract("registerCreatorFile"),
     version: 1,
     payload: {
       fileId: modelId({ model: creatorFile }),

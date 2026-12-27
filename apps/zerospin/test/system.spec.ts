@@ -11,33 +11,42 @@ it.effect(
     Effect.gen(function* () {
       const harness = yield* makeSystemHarness({ system });
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_system_user",
         commandName: "createUser",
         contractVersion: 1,
         aggregateName: "user",
         aggregateVersion: 1,
-        aggregateId: "acct_system",
+        aggregateId: "user_system",
         payload: { id: "usr_system", clerkUserId: "user_system", displayName: null },
       });
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_system_username",
         serviceName: "users",
         serviceVersion: 1,
         commandName: "assignUsername",
         contractVersion: 1,
-        payload: { userId: "usr_system", aggregateId: "acct_system", username: "testuser" },
+        payload: { userId: "usr_system", aggregateId: "user_system", username: "testuser" },
       });
       const forbidden = yield* harness
         .push({
-          kind: "system",
+          kind: "actor",
+          origin: "system",
+          actorName: "system",
+          actorVersion: 1,
           id: "cmd_system_site",
           commandName: "createSite",
           contractVersion: 1,
           aggregateName: "user",
           aggregateVersion: 1,
-          aggregateId: "acct_system",
+          aggregateId: "user_system",
           payload: {
             id: "sit_forbidden",
             userId: "usr_system",
@@ -50,15 +59,22 @@ it.effect(
       expect(forbidden).toMatchObject({ code: "system-harness-command-forbidden" });
       const actor = {
         kind: "actor" as const,
+        origin: "session" as const,
         actorName: "web",
         actorVersion: 1,
         contractVersion: 1,
         aggregateName: "user",
         aggregateVersion: 1,
-        aggregateId: "acct_system",
+        aggregateId: "user_system",
         nodeId: "node_system",
         sessionName: "userSession",
-        claims: { aggregateId: "acct_system", userId: "user_system", clerkUserId: "user_system" },
+        claims: {
+          aggregateId: "user_system",
+          identity: { clerkUserId: "user_system" },
+          claims: {},
+          projection: { clerkUserId: "user_system" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
       };
       yield* harness.push({
         ...actor,
@@ -91,7 +107,7 @@ it.effect(
       const owner = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_system",
+        aggregateId: "user_system",
       };
       expect(
         yield* harness.systemApi.executeAggregateQuery({

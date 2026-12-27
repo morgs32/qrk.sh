@@ -36,8 +36,7 @@ export const authenticateClerk = Effect.fn("authenticateClerk")(function* (props
       }),
   });
   return {
-    aggregateId: verifiedToken.sub,
-    userId: verifiedToken.sub,
-    clerkUserId: verifiedToken.sub,
+    identity: { clerkUserId: verifiedToken.sub },
+    claims: {},
   };
 });

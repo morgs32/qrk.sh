@@ -9,13 +9,16 @@ it.effect("creates a user in the isolated fresh owner", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_fresh_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_fresh",
+      aggregateId: "user_fresh",
       payload: { id: "usr_fresh", clerkUserId: "user_fresh", displayName: null },
     });
     yield* harness.flush();
@@ -24,7 +27,7 @@ it.effect("creates a user in the isolated fresh owner", () =>
       yield* harness.systemApi.executeAggregateQuery({
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_fresh",
+        aggregateId: "user_fresh",
         query: db.findFirst(db.models.user, { where: { id: { eq: "usr_fresh" } } }),
       }),
     ).toMatchObject({ clerkUserId: "user_fresh" });
@@ -35,36 +38,49 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
   Effect.gen(function* () {
     const harness = yield* makeSystemHarness({ system });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_text_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_text",
+      aggregateId: "user_text",
       payload: { id: "usr_text", clerkUserId: "user_text", displayName: null },
     });
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_text_username",
       serviceName: "users",
       serviceVersion: 1,
       commandName: "assignUsername",
       contractVersion: 1,
-      payload: { userId: "usr_text", aggregateId: "acct_text", username: "testuser" },
+      payload: { userId: "usr_text", aggregateId: "user_text", username: "testuser" },
     });
     yield* harness.flush();
     const actor = {
       kind: "actor",
+      origin: "session",
       actorName: "web",
       actorVersion: 1,
       aggregateName: "user",
       aggregateVersion: 1,
-      aggregateId: "acct_text",
+      aggregateId: "user_text",
       nodeId: "node_text",
       sessionName: "userSession",
       contractVersion: 1,
-      claims: { aggregateId: "acct_text", userId: "user_text", clerkUserId: "user_text" },
+      claims: {
+        aggregateId: "user_text",
+        identity: { clerkUserId: "user_text" },
+        claims: {},
+        projection: { clerkUserId: "user_text" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
     } as const;
     yield* harness.push({
       ...actor,
@@ -113,7 +129,7 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
     const owner = {
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_text",
+      aggregateId: "user_text",
     };
     expect(
       yield* harness.systemApi.executeAggregateQuery({
@@ -175,11 +191,17 @@ it.effect("adds Text atomically and changes only the selected Placement", () =>
         id: "cmd_text_wrong_owner",
         pushIndex: 7,
         commandName: "updateTextBrick",
-        claims: { aggregateId: "acct_text", userId: "user_other", clerkUserId: "user_other" },
+        claims: {
+          aggregateId: "user_text",
+          identity: { clerkUserId: "user_other" },
+          claims: {},
+          projection: { clerkUserId: "user_other" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         payload: { brickId: "brk_text", state: { content: "Unauthorized" } },
       })
       .pipe(Effect.flip);
-    expect(wrongOwner).toMatchObject({ code: "update-text-brick-unavailable" });
+    expect(wrongOwner).toMatchObject({ code: "session-access-revoked" });
     yield* harness.flush();
     yield* harness.push({
       ...actor,

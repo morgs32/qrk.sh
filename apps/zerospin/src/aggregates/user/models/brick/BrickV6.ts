@@ -1,7 +1,8 @@
-import { primitives, upgradeModelVersion } from "@zerospin/sdk/browser";
+import { primitives, upgradeModel } from "@zerospin/sdk";
 import { brickV5 } from "./BrickV5";
 
-export const brickV6 = upgradeModelVersion(brickV5, {
+export const brickV6 = upgradeModel({
+  from: brickV5,
   version: 6,
   attributes: {
     moduleId: primitives.enum({

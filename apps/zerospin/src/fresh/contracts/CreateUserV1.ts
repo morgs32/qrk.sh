@@ -1,11 +1,11 @@
-import { defineAggregateContract } from "@zerospin/sdk/browser";
+import { defineAggregateContract } from "@zerospin/sdk";
 import { user as userIdentity } from "@qrk.sh/bricks/zerospin/models/user/user";
 
 import {
   modelId,
-  makeAggregateContractRelease,
+  makeContract,
   primitives,
-} from "@zerospin/sdk/browser";
+} from "@zerospin/sdk";
 
 import { ContractError } from "@zerospin/error";
 
@@ -23,7 +23,8 @@ const createUserPayload = {
   }),
 };
 
-export const createUserV1 = makeAggregateContractRelease(createUser, {
+export const createUserV1 = makeContract({
+  definition: createUser,
   operations: { createUser: User.operations.create },
   payload: createUserPayload,
   models: {

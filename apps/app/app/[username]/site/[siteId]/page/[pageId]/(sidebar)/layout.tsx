@@ -10,7 +10,7 @@ import { useHotkey } from "@tanstack/react-hotkeys";
 import * as Schema from "effect/Schema";
 import { isEqual, omit } from "es-toolkit";
 import { useLiveQuery, useSession } from "@zerospin/react";
-import { makeId, makeIdSchema, stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { makeId, makeIdSchema, stageAggregateSessionCommand } from "@zerospin/sdk";
 import { pageV1 as Page } from "@qrk.sh/bricks/zerospin/models/page/PageV1";
 import { siteV1 as Site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { pageSnapshotV1 as PageSnapshot } from "@qrk.sh/bricks/zerospin/models/pageSnapshot/PageSnapshotV1";

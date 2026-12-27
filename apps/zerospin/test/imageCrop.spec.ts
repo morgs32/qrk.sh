@@ -15,7 +15,7 @@ it.effect(
       const owner = {
         aggregateName: userAggregateV1.name,
         aggregateVersion: userAggregateV1.version,
-        aggregateId: "acct_image_crop",
+        aggregateId: "user_image_crop",
       };
       const db = makeQueryDbVersion({ models: userAggregateV1.models });
       const actor = {
@@ -24,12 +24,21 @@ it.effect(
         aggregateId: owner.aggregateId,
         actorName: "web",
         actorVersion: 1,
-        claims: { aggregateId: owner.aggregateId, userId: "user_image_crop", clerkUserId: "user_image_crop" },
+        claims: {
+          aggregateId: owner.aggregateId,
+          identity: { clerkUserId: "user_image_crop" },
+          claims: {},
+          projection: { clerkUserId: "user_image_crop" },
+          identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+        },
         nodeId: "node_image_crop",
         sessionName: "userSession",
       };
       yield* harness.push({
-        kind: "system",
+        kind: "actor",
+        origin: "system",
+        actorName: "system",
+        actorVersion: 1,
         id: "cmd_image_crop_create_user",
         commandName: "createUser",
         contractVersion: 1,
@@ -38,13 +47,14 @@ it.effect(
         aggregateId: owner.aggregateId,
         payload: {
           id: "usr_image_crop",
-          clerkUserId: actor.claims.clerkUserId,
+          clerkUserId: actor.claims.identity.clerkUserId,
           displayName: null,
         },
       });
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_image_crop_create_site",
         commandName: "createSite",
         contractVersion: 1,
@@ -60,6 +70,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_image_crop_create_page",
         commandName: "createPage",
         contractVersion: 1,
@@ -82,6 +93,7 @@ it.effect(
       yield* harness.push({
         ...actor,
         kind: "actor",
+        origin: "session",
         id: "cmd_image_crop_add",
         commandName: "addImageBrick",
         contractVersion: 1,
@@ -108,6 +120,7 @@ it.effect(
       const update = {
         ...actor,
         kind: "actor" as const,
+        origin: "session" as const,
         commandName: "updateImageBrick" as const,
         contractVersion: 1,
       };

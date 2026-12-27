@@ -1,7 +1,7 @@
 import { useSession } from "@zerospin/react";
 ("use client");
 
-import { stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { stageAggregateSessionCommand } from "@zerospin/sdk";
 
 /* oxlint-disable next/no-img-element -- App uses Vite, so Next image optimization is unavailable. */
 

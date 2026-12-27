@@ -13,27 +13,36 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
     const owner = {
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_stack",
+      aggregateId: "user_stack",
     };
     const db = makeQueryDbVersion({ models: userAggregateV1.models });
     const actor = {
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_stack",
+      aggregateId: "user_stack",
       actorName: "web",
       actorVersion: 1,
-      claims: { aggregateId: "acct_stack", userId: "user_stack", clerkUserId: "user_stack" },
+      claims: {
+        aggregateId: "user_stack",
+        identity: { clerkUserId: "user_stack" },
+        claims: {},
+        projection: { clerkUserId: "user_stack" },
+        identityBindings: system.aggregates.user.releases[1].actors.web.identityBindings,
+      },
       nodeId: "node_stack",
       sessionName: "userSession",
     };
     yield* harness.push({
-      kind: "system",
+      kind: "actor",
+      origin: "system",
+      actorName: "system",
+      actorVersion: 1,
       id: "cmd_stack_user",
       commandName: "createUser",
       contractVersion: 1,
       aggregateName: userAggregateV1.name,
       aggregateVersion: userAggregateV1.version,
-      aggregateId: "acct_stack",
+      aggregateId: "user_stack",
       payload: {
         id: "usr_stack",
         clerkUserId: "user_stack",
@@ -43,6 +52,7 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
     yield* harness.push({
       ...actor,
       kind: "actor",
+      origin: "session",
       id: "cmd_stack_site",
       commandName: "createSite",
       contractVersion: 1,
@@ -58,6 +68,7 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
     yield* harness.push({
       ...actor,
       kind: "actor",
+      origin: "session",
       id: "cmd_stack_page",
       commandName: "createPage",
       contractVersion: 1,
@@ -73,6 +84,7 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
     yield* harness.push({
       ...actor,
       kind: "actor",
+      origin: "session",
       id: "cmd_stack_brick",
       commandName: "addSwatchAndIconBrick",
       contractVersion: 1,
@@ -102,6 +114,7 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
     yield* harness.push({
       ...actor,
       kind: "actor",
+      origin: "session",
       id: "cmd_stack_rename",
       commandName: "renameStack",
       contractVersion: 1,
@@ -135,6 +148,7 @@ it.effect("renames only the owning Wall's Stack and rejects blank or mismatched 
         .push({
           ...actor,
           kind: "actor",
+          origin: "session",
           id: `cmd_stack_rejected_${index}`,
           commandName: "renameStack",
           contractVersion: 1,

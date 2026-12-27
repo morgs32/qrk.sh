@@ -1,4 +1,4 @@
-import { prefixId } from "@zerospin/sdk/browser";
+import { prefixId } from "@zerospin/sdk";
 import type { StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 

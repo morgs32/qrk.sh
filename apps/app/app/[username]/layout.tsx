@@ -111,10 +111,8 @@ function UserSessionReadiness() {
   useLiveQuery({
     session,
     query: (db) => {
-      const state = session.store.getState();
-      if (state.initialized === null) throw new Error("Your session is not ready");
       return db.findFirstOrThrow(db.models.user, {
-        where: { clerkUserId: { eq: state.initialized.claims.clerkUserId } },
+        where: { clerkUserId: { eq: session.identity.clerkUserId } },
       });
     },
   });

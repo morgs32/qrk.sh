@@ -8,7 +8,7 @@ import {
   type RefObject,
 } from "react";
 import { useSession } from "@zerospin/react";
-import { stageAggregateSessionCommand } from "@zerospin/sdk/browser";
+import { stageAggregateSessionCommand } from "@zerospin/sdk";
 import { toast } from "sonner";
 import { allocateStackWidths } from "@qrk.sh/bricks/zerospin/wall/wallSizing";
 import type { IInferModelRow } from "@zerospin/core/models/types";

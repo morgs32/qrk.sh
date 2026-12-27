@@ -1,6 +1,6 @@
 import {
   defineServiceContract,
-  makeServiceContractRelease,
+  makeContract,
   modelId,
   primitives,
   makeCommandOperation,
@@ -20,7 +20,8 @@ import { applyDomainAssignmentV1 } from "../../fresh/contracts/ApplyDomainAssign
  * Only a new reservation needs a Users lookup. Reuse the same owner's label
  * on repeat requests, even after a username change.
  */
-export const assignDomainV1 = makeServiceContractRelease(defineServiceContract("assignDomain"), {
+export const assignDomainV1 = makeContract({
+  definition: defineServiceContract("assignDomain"),
   version: 1,
   payload: {
     siteId: modelId({ model: site }),

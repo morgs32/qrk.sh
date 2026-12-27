@@ -1,5 +1,5 @@
 import { useLiveQuery, useSession } from "@zerospin/react";
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import * as Schema from "effect/Schema";
 import { siteV1 } from "@qrk.sh/zerospin/src/aggregates/user/models/site/SiteV1";
 

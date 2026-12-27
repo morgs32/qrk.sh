@@ -9,7 +9,7 @@ import { siteV1 as Site } from "@qrk.sh/bricks/zerospin/models/site/SiteV1";
 import { resolveBrickLayout } from "@qrk.sh/bricks/modules/freshLibrary";
 import { BREAKPOINTS } from "../../../../../../../lib/breakpoints";
 import { useLocation, useRouter, useSearch } from "@tanstack/react-router";
-import { makeIdSchema } from "@zerospin/sdk/browser";
+import { makeIdSchema } from "@zerospin/sdk";
 import { useLiveQuery, useSession } from "@zerospin/react";
 import * as Schema from "effect/Schema";
 import { useLayoutEffect, useRef, useState } from "react";
